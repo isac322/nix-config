@@ -91,7 +91,7 @@ compaction:
 tier:
   advisor: inherit
   google: priority
-  openai: priority
+  openai: ultrafast
 cycleOrder:
   - default
 browser:
