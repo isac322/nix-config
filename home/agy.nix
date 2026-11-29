@@ -93,22 +93,30 @@ let
           }
         ];
       };
-      herdr-session = {
-        SessionStart = [
-          {
-            type = "command";
-            command = "${lib.getExe pkgs.herdr-keepd} hook agy";
-            timeout = 5;
-          }
-        ];
-        PreInvocation = [
-          {
-            type = "command";
-            command = "${lib.getExe pkgs.herdr-keepd} hook agy";
-            timeout = 5;
-          }
-        ];
-      };
+      herdr-session =
+        let
+          herdrKeepdCmd =
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              "${config.home.homeDirectory}/.local/libexec/herdr-keepd/herdr-keepd"
+            else
+              lib.getExe pkgs.herdr-keepd;
+        in
+        {
+          SessionStart = [
+            {
+              type = "command";
+              command = "${herdrKeepdCmd} hook agy";
+              timeout = 5;
+            }
+          ];
+          PreInvocation = [
+            {
+              type = "command";
+              command = "${herdrKeepdCmd} hook agy";
+              timeout = 5;
+            }
+          ];
+        };
     }
   );
 

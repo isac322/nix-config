@@ -307,8 +307,15 @@ GPT `/bg` 프로필이 켜진 세션에만 등록하고, 다른 세션은 OMP �
 - **`herdr-keep` (`herdr-keepd`, `herdr-keep-client`)** — `pkgs/release-snapshots.json`으로
   고정된 `herdr-keepd` 바이너리를 모든 호스트(`home/herdr-keep.nix`)에 설치하고
   상시 데몬(`home/darwin.nix`의 `herdr-keepd` LaunchAgent, `home/linux.nix`의 systemd
-  사용자 서비스)으로 실행한다. 랩탑은 로컬 허브 역할까지 겸하며
-  `home/roles/darwin-laptop.nix`에서 `local.herdrKeep.guiClient = true`를 켜
+  사용자 서비스)으로 실행한다. Mac에서는 `herdrKeepdStableBinary`가 바이너리와 런처를
+  고정 경로(`~/.local/libexec/herdr-keepd/herdr-keepd`,
+  `~/.local/libexec/herdr-keepd/herdr-keepd-serve`)에 복사하고 최초 1회 불변 네이티브 부모
+  바이너리(`~/.local/libexec/herdr-keepd/herdr-keepd-supervisor`, `/usr/lib/libSystem.B.dylib`만
+  링크하며 업데이트 시 덮어쓰지 않음)를 설치한 뒤 `herdrKeepdRefresh`가 supervisor 포함
+  실행 버전·경로를 맞춰 재시작한다. 따라서 `nixpkgs` 갱신만으로 데몬이 재시작되지 않으며,
+  외장 볼륨(`/data`) 탐색용 TCC 전체 디스크 접근 권한도 `herdr-keepd-supervisor`에 한 번만
+  허용하면 이후 `herdr-keepd` 버전이 올라가도 영구 유지된다. 랩탑은 로컬 허브
+  역할까지 겸하며 `home/roles/darwin-laptop.nix`에서 `local.herdrKeep.guiClient = true`를 켜
   `keep` 레이아웃·테마·17개 모드·Claude/Herdr 훅까지 설치하고, 서버 호스트들은 기본값
   (`false`)으로 `--daemon-only` 훅만 동기화한다(`agy`의 `herdr-session` 훅은
   `home/agy.nix`에서 선언).

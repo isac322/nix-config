@@ -88,16 +88,213 @@ let
   # below and GnuPG's own startup path used instead.
   sshAuthSock = "${config.programs.gpg.homedir}/S.gpg-agent.ssh";
 
+  herdrKeepdStableDir = "${config.home.homeDirectory}/.local/libexec/herdr-keepd";
+  herdrKeepdStableExe = "${herdrKeepdStableDir}/herdr-keepd";
+  herdrKeepdStableSupervisor = "${herdrKeepdStableDir}/herdr-keepd-supervisor";
+  herdrKeepdStableServe = "${herdrKeepdStableDir}/herdr-keepd-serve";
+
+  # Immutable single-purpose native supervisor installed once at
+  # `~/.local/libexec/herdr-keepd/herdr-keepd-supervisor`.
+  # It links only `/usr/lib/libSystem.B.dylib`, hardcodes spawning
+  # `<pw_dir>/.local/libexec/herdr-keepd/herdr-keepd serve --session default`,
+  # and stays the parent process so macOS TCC attributes `herdr-keepd` (and
+  # its child `git`/`gh`/`hc` processes) to this unchanged supervisor binary
+  # even across future `herdr-keepd` and `nixpkgs` updates.
+  herdrKeepdSupervisor =
+    pkgs.runCommand "herdr-keepd-supervisor" { nativeBuildInputs = [ pkgs.stdenv.cc ]; } ''
+      cat > main.c <<'EOF'
+      #include <errno.h>
+      #include <limits.h>
+      #include <pwd.h>
+      #include <signal.h>
+      #include <spawn.h>
+      #include <stdio.h>
+      #include <string.h>
+      #include <sys/wait.h>
+      #include <unistd.h>
+
+      extern char **environ;
+
+      static volatile sig_atomic_t g_child_pid = -1;
+
+      static void forward_signal(int sig) {
+        pid_t child = (pid_t)g_child_pid;
+        if (child > 0) {
+          (void)kill(child, sig);
+        }
+      }
+
+      int main(void) {
+        struct passwd *pw = getpwuid(getuid());
+        if (!pw || !pw->pw_dir || pw->pw_dir[0] != '/') {
+          fprintf(stderr, "herdr-keepd-supervisor: failed to resolve pw_dir\n");
+          return 111;
+        }
+
+        char exe_path[PATH_MAX];
+        int n = snprintf(exe_path, sizeof(exe_path), "%s/.local/libexec/herdr-keepd/herdr-keepd", pw->pw_dir);
+        if (n <= 0 || (size_t)n >= sizeof(exe_path)) {
+          fprintf(stderr, "herdr-keepd-supervisor: executable path too long\n");
+          return 111;
+        }
+
+        static char arg_serve[] = "serve";
+        static char arg_flag[] = "--session";
+        static char arg_sess[] = "default";
+        char *child_argv[] = { exe_path, arg_serve, arg_flag, arg_sess, NULL };
+
+        static const int kSignals[] = { SIGTERM, SIGINT, SIGHUP, SIGUSR1, SIGUSR2 };
+        sigset_t block_set, prev_set;
+        sigemptyset(&block_set);
+        for (size_t i = 0; i < sizeof(kSignals) / sizeof(kSignals[0]); i++) {
+          sigaddset(&block_set, kSignals[i]);
+        }
+        if (sigprocmask(SIG_BLOCK, &block_set, &prev_set) != 0) {
+          perror("herdr-keepd-supervisor: sigprocmask(SIG_BLOCK)");
+          return 111;
+        }
+
+        posix_spawnattr_t attr;
+        int rc = posix_spawnattr_init(&attr);
+        if (rc != 0) {
+          fprintf(stderr, "herdr-keepd-supervisor: posix_spawnattr_init: %s\n", strerror(rc));
+          (void)sigprocmask(SIG_SETMASK, &prev_set, NULL);
+          return 111;
+        }
+        rc = posix_spawnattr_setsigmask(&attr, &prev_set);
+        if (rc == 0) {
+          rc = posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK);
+        }
+        if (rc != 0) {
+          fprintf(stderr, "herdr-keepd-supervisor: posix_spawnattr setup: %s\n", strerror(rc));
+          (void)posix_spawnattr_destroy(&attr);
+          (void)sigprocmask(SIG_SETMASK, &prev_set, NULL);
+          return 111;
+        }
+
+        pid_t child = -1;
+        rc = posix_spawn(&child, exe_path, NULL, &attr, child_argv, environ);
+        (void)posix_spawnattr_destroy(&attr);
+        if (rc != 0 || child <= 0) {
+          fprintf(stderr, "herdr-keepd-supervisor: posix_spawn(%s): %s\n", exe_path, strerror(rc));
+          (void)sigprocmask(SIG_SETMASK, &prev_set, NULL);
+          return 127;
+        }
+
+        g_child_pid = (sig_atomic_t)child;
+
+        struct sigaction sa;
+        memset(&sa, 0, sizeof(sa));
+        sa.sa_handler = forward_signal;
+        sigemptyset(&sa.sa_mask);
+        sa.sa_flags = 0;
+        for (size_t i = 0; i < sizeof(kSignals) / sizeof(kSignals[0]); i++) {
+          (void)sigaction(kSignals[i], &sa, NULL);
+        }
+
+        if (sigprocmask(SIG_SETMASK, &prev_set, NULL) != 0) {
+          perror("herdr-keepd-supervisor: sigprocmask(SIG_SETMASK)");
+        }
+
+        int status = 0;
+        for (;;) {
+          pid_t w = waitpid(child, &status, 0);
+          if (w == child) break;
+          if (w < 0 && errno == EINTR) continue;
+          fprintf(stderr, "herdr-keepd-supervisor: waitpid failed: %s\n", strerror(errno));
+          return 111;
+        }
+
+        if (WIFEXITED(status)) return WEXITSTATUS(status);
+        if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+        return 1;
+      }
+      EOF
+      sed -i 's/^      //' main.c
+      mkdir -p "$out/bin"
+      "$CC" -O2 -Wall -Wextra -Werror main.c -o "$out/bin/herdr-keepd-supervisor"
+    '';
+
+  # Keep `herdr-keepd` and its launchd wrapper at fixed paths outside /nix/store so
+  # macOS TCC Full Disk Access grants attach permanently to the immutable
+  # ~/.local/libexec/herdr-keepd/herdr-keepd-supervisor via `/bin/bash -> exec supervisor`,
+  # and neither nixpkgs updates nor herdr-keepd bumps lose TCC attribution.
+  herdrKeepdStable = pkgs.runCommand "herdr-keepd-launcher" { } ''
+    mkdir -p "$out/bin"
+    cat > "$out/bin/herdr-keepd" <<'EOF'
+    #!/bin/sh
+    exec ${lib.escapeShellArg herdrKeepdStableExe} "$@"
+    EOF
+    sed -i 's/^    //' "$out/bin/herdr-keepd"
+    chmod 0755 "$out/bin/herdr-keepd"
+  '';
+
   tcc = import ./tcc-responsible.nix { inherit (pkgs) writeTextFile; };
-  herdrKeepdServe = tcc.writeLaunchdScript "herdr-keepd-serve" ''
+  herdrKeepdServeText = ''
     set -u
 
     export PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
     export SSH_AUTH_SOCK=${lib.escapeShellArg sshAuthSock}
     unset SSH_CONNECTION SSH_CLIENT SSH_TTY
 
-    ${lib.escapeShellArg (lib.getExe pkgs.herdr-keepd)} stop --session default >/dev/null 2>&1 || true
-    exec ${lib.escapeShellArg (lib.getExe pkgs.herdr-keepd)} serve --session default
+    if [ -S "$HOME/.local/state/herdr-keepd/default/daemon.sock" ] || [ -f "$HOME/.local/state/herdr-keepd/default/ws.json" ]; then
+      ${lib.escapeShellArg herdrKeepdStableExe} stop --session default >/dev/null 2>&1 || true
+    fi
+    exec ${lib.escapeShellArg herdrKeepdStableSupervisor}
+  '';
+  herdrKeepdServe = tcc.writeLaunchdScript "herdr-keepd-serve" herdrKeepdServeText;
+
+  herdrKeepdRefresh = pkgs.writeShellScript "herdr-keepd-refresh" ''
+    set -u
+    label=gui/$(/usr/bin/id -u)/${config.launchd.agents.herdr-keepd.config.Label}
+    jq=${lib.getExe pkgs.jq}
+    installed=${lib.escapeShellArg pkgs.herdr-keepd.version}
+    stableExe=${lib.escapeShellArg herdrKeepdStableExe}
+    supervisorExe=${lib.escapeShellArg herdrKeepdStableSupervisor}
+
+    if ! /bin/launchctl print "$label" >/dev/null 2>&1; then
+      exit 0
+    fi
+
+    read_status() {
+      st_json=$("$stableExe" status --json 2>/dev/null || true)
+      running=$(printf '%s\n' "$st_json" | "$jq" -r '.running // false' 2>/dev/null || true)
+      ver=$(printf '%s\n' "$st_json" | "$jq" -r '.ws.version // empty' 2>/dev/null || true)
+      pid=$(printf '%s\n' "$st_json" | "$jq" -r '.ws.pid // .pid // empty' 2>/dev/null || true)
+      comm=""
+      ppid=""
+      pcomm=""
+      if [ -n "$pid" ] && /bin/kill -0 "$pid" 2>/dev/null; then
+        comm=$(/bin/ps -p "$pid" -o comm= 2>/dev/null | /usr/bin/sed 's/^ *//' || true)
+        ppid=$(/bin/ps -p "$pid" -o ppid= 2>/dev/null | /usr/bin/tr -d ' ' || true)
+        if [ -n "$ppid" ] && /bin/kill -0 "$ppid" 2>/dev/null; then
+          pcomm=$(/bin/ps -p "$ppid" -o comm= 2>/dev/null | /usr/bin/sed 's/^ *//' || true)
+        fi
+      fi
+    }
+
+    read_status
+    if [ "$running" = "true" ] && [ "$ver" = "$installed" ] && [ "$comm" = "$stableExe" ] && [ "$pcomm" = "$supervisorExe" ]; then
+      exit 0
+    fi
+
+    echo "herdr-keepd-refresh: moving herdr-keepd to $installed ($stableExe via $supervisorExe)." >&2
+    "$stableExe" stop --session default >/dev/null 2>&1 || true
+    /bin/launchctl kickstart -k "$label" || exit 1
+
+    waited=0
+    while [ "$waited" -lt 20 ]; do
+      /bin/sleep 1
+      waited=$((waited + 1))
+      read_status
+      if [ "$running" = "true" ] && [ "$ver" = "$installed" ] && [ "$comm" = "$stableExe" ] && [ "$pcomm" = "$supervisorExe" ]; then
+        echo "herdr-keepd-refresh: now serving $installed via $supervisorExe -> $stableExe." >&2
+        exit 0
+      fi
+    done
+
+    echo "herdr-keepd-refresh: not serving $installed from $supervisorExe -> $stableExe after ''${waited}s; see ~/Library/Logs/herdr-keepd.log." >&2
+    exit 1
   '';
 
   # gpg-agent holds every secret key but offers only the ones it has been told
@@ -234,8 +431,9 @@ in
 
   launchd.agents.herdr-keepd = {
     enable = true;
+    restartTriggers = [ (builtins.hashString "sha256" herdrKeepdServeText) ];
     config = {
-      ProgramArguments = [ "${herdrKeepdServe}" ];
+      ProgramArguments = [ herdrKeepdStableServe ];
       RunAtLoad = true;
       KeepAlive = true;
       ThrottleInterval = 5;
@@ -381,6 +579,57 @@ in
 
   # Replace the file whole, and only when the release changed: running omp
   # processes keep the old inode, and an unchanged file keeps its grant.
+  home.activation.herdrKeepdStableBinary =
+    lib.hm.dag.entryBetween
+      [
+        "setupLaunchAgents"
+      ]
+      [
+        "writeBoundary"
+      ]
+      ''
+        src=${pkgs.herdr-keepd}/bin/herdr-keepd
+        dst_dir=${lib.escapeShellArg herdrKeepdStableDir}
+        dst=${lib.escapeShellArg herdrKeepdStableExe}
+        if [ ! -x "$dst" ] || ! /usr/bin/cmp -s "$src" "$dst"; then
+          run /bin/mkdir -p "$dst_dir"
+          run /bin/cp "$src" "$dst.new"
+          run /bin/chmod 0755 "$dst.new"
+          run /bin/mv -f "$dst.new" "$dst"
+        fi
+
+        src_serve=${herdrKeepdServe}
+        dst_serve=${lib.escapeShellArg herdrKeepdStableServe}
+        if [ ! -x "$dst_serve" ] || ! /usr/bin/cmp -s "$src_serve" "$dst_serve"; then
+          run /bin/mkdir -p "$dst_dir"
+          run /bin/cp "$src_serve" "$dst_serve.new"
+          run /bin/chmod 0755 "$dst_serve.new"
+          run /bin/mv -f "$dst_serve.new" "$dst_serve"
+        fi
+
+        # Install the immutable TCC supervisor once so its Mach-O bytes and
+        # ad-hoc cdhash never change across herdr-keepd or nixpkgs updates.
+        src_sup=${herdrKeepdSupervisor}/bin/herdr-keepd-supervisor
+        dst_sup=${lib.escapeShellArg herdrKeepdStableSupervisor}
+        if [ ! -x "$dst_sup" ]; then
+          run /bin/mkdir -p "$dst_dir"
+          run /bin/cp "$src_sup" "$dst_sup.new"
+          run /bin/chmod 0755 "$dst_sup.new"
+          run /bin/mv -f "$dst_sup.new" "$dst_sup"
+        fi
+      '';
+
+  home.activation.herdrKeepdRefresh =
+    lib.hm.dag.entryAfter
+      [
+        "setupLaunchAgents"
+        "herdrKeepdStableBinary"
+        "herdrKeepClient"
+      ]
+      ''
+        run ${herdrKeepdRefresh} || warnEcho "herdr-keepd was not moved to the installed version; see ~/Library/Logs/herdr-keepd.log."
+      '';
+
   home.activation.ompStableBinary = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     src=${pkgs.omp-bin}/bin/omp
     dst=${lib.escapeShellArg ompStablePath}
@@ -474,6 +723,7 @@ in
     gpgSshAuthorize
     pkgs.hadolint
     herdrCoreStable
+    herdrKeepdStable
     ompStable
     pkgs.sops
     pkgs.stern
