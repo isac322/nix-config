@@ -156,6 +156,44 @@ let
         else
           prev.mold-unwrapped;
 
+      # Work around NixOS/nixpkgs#594855: GHC 9.12 ships time-1.14 and
+      # Cabal-syntax-3.14.2.0, which sit outside the cabal upper bounds of
+      # language-docker 16.0.0 (`time <1.14`) and spdx 1.1.0.1
+      # (`Cabal-syntax <3.13 || >=3.16.1.0`). Both libraries and hadolint
+      # compile and pass their test suites once jailbroken. Guard each
+      # override on GHC >= 9.12 and the unpatched affected version so upstream
+      # fixes restore binary cache hits automatically.
+      hadolint =
+        let
+          isUnpatched =
+            drv:
+            (drv.patches or [ ]) == [ ]
+            && !(final.lib.hasInfix "jailbreak-cabal" (drv.postPatch or ""))
+            && !(final.lib.hasInfix "Replace Cabal file with edited version" (drv.prePatch or ""));
+          ghc912OrNewer = final.lib.versionAtLeast prev.haskellPackages.ghc.version "9.12";
+          fixLanguageDocker =
+            ghc912OrNewer
+            && prev.haskellPackages.language-docker.version == "16.0.0"
+            && isUnpatched prev.haskellPackages.language-docker;
+          fixSpdx =
+            ghc912OrNewer
+            && prev.haskellPackages.spdx.version == "1.1.0.1"
+            && isUnpatched prev.haskellPackages.spdx;
+        in
+        if fixLanguageDocker || fixSpdx then
+          prev.haskell.lib.compose.justStaticExecutables (
+            prev.haskellPackages.hadolint.override (
+              final.lib.optionalAttrs fixLanguageDocker {
+                language-docker = prev.haskell.lib.compose.doJailbreak prev.haskellPackages.language-docker;
+              }
+              // final.lib.optionalAttrs fixSpdx {
+                spdx = prev.haskell.lib.compose.doJailbreak prev.haskellPackages.spdx;
+              }
+            )
+          )
+        else
+          prev.hadolint;
+
       # omp's plugins as one node_modules tree, pinned here rather than fetched at
       # run time by `omp plugin install`.
       omp-bin = final.callPackage ./omp-bin/package.nix {
