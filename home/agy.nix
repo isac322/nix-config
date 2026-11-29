@@ -93,6 +93,22 @@ let
           }
         ];
       };
+      herdr-session = {
+        SessionStart = [
+          {
+            type = "command";
+            command = "${lib.getExe pkgs.herdr-keepd} hook agy";
+            timeout = 5;
+          }
+        ];
+        PreInvocation = [
+          {
+            type = "command";
+            command = "${lib.getExe pkgs.herdr-keepd} hook agy";
+            timeout = 5;
+          }
+        ];
+      };
     }
   );
 

@@ -290,6 +290,8 @@
             github-pr-wait
             ntn
             herdr-core
+            herdr-keepd
+            herdr-keep-client
             slack-cli
             supabase-cli
             argocd

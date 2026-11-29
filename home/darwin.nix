@@ -88,6 +88,18 @@ let
   # below and GnuPG's own startup path used instead.
   sshAuthSock = "${config.programs.gpg.homedir}/S.gpg-agent.ssh";
 
+  tcc = import ./tcc-responsible.nix { inherit (pkgs) writeTextFile; };
+  herdrKeepdServe = tcc.writeLaunchdScript "herdr-keepd-serve" ''
+    set -u
+
+    export PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
+    export SSH_AUTH_SOCK=${lib.escapeShellArg sshAuthSock}
+    unset SSH_CONNECTION SSH_CLIENT SSH_TTY
+
+    ${lib.escapeShellArg (lib.getExe pkgs.herdr-keepd)} stop --session default >/dev/null 2>&1 || true
+    exec ${lib.escapeShellArg (lib.getExe pkgs.herdr-keepd)} serve --session default
+  '';
+
   # gpg-agent holds every secret key but offers only the ones it has been told
   # to offer, and what it wants is a keygrip — a value that comes into being
   # when the key lands on the machine, so it can never be written down here.
@@ -217,6 +229,19 @@ in
         "${config.home.homeDirectory}/.ssh/coder-config"
       ];
       RunAtLoad = true;
+    };
+  };
+
+  launchd.agents.herdr-keepd = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${herdrKeepdServe}" ];
+      RunAtLoad = true;
+      KeepAlive = true;
+      ThrottleInterval = 5;
+      ProcessType = "Interactive";
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/herdr-keepd.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/herdr-keepd.log";
     };
   };
 

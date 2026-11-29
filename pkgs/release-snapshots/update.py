@@ -394,6 +394,17 @@ def build_snapshot(previous_snapshot: dict[str, Any] | None) -> dict[str, Any]:
                 "linux-x86_64",
             ),
         ),
+        "herdrKeep": latest(
+            "herdrKeep",
+            "isac322/herdr-keep",
+            "v",
+            lambda _version: [
+                "herdr-keep-client.tar.gz",
+                "herdr-keepd-macos-aarch64.tar.gz",
+                "herdr-keepd-linux-aarch64.tar.gz",
+                "herdr-keepd-linux-x86_64.tar.gz",
+            ],
+        ),
         "langfuse": npm_latest("langfuse-cli", include_dependencies=True),
         "ntn": ntn_release(),
         "omo": latest(

@@ -39,6 +39,16 @@ let
     echo "herdr-core-start: serving ''${running:-unknown} (''${exe:-unknown}), installed ${herdrCore.version} — restarting the core (terminals kept)." >&2
     ${timeout} -k 5 30 ${herdrCoreBin} server restart --json >/dev/null
   '';
+
+  herdrKeepdServe = pkgs.writeShellScript "herdr-keepd-serve" ''
+    set -u
+
+    export PATH=${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/bin:/bin
+    unset SSH_CONNECTION SSH_CLIENT SSH_TTY
+
+    ${lib.escapeShellArg (lib.getExe pkgs.herdr-keepd)} stop --session default >/dev/null 2>&1 || true
+    exec ${lib.escapeShellArg (lib.getExe pkgs.herdr-keepd)} serve --session default
+  '';
 in
 {
   home.packages = [
@@ -52,6 +62,20 @@ in
       Type = "oneshot";
       RemainAfterExit = true;
       ExecStart = "${herdrCoreStart}";
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
+
+  systemd.user.services.herdr-keepd = {
+    Unit = {
+      Description = "herdr-keep stateful workspace daemon and SSH hub";
+      After = [ "herdr-core.service" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${herdrKeepdServe}";
+      Restart = "on-failure";
+      RestartSec = 5;
     };
     Install.WantedBy = [ "default.target" ];
   };
