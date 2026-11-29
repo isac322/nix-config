@@ -551,6 +551,7 @@ let
   t3Cfg = osConfig.local.t3code;
   t3StableDir = "${config.home.homeDirectory}/.local/libexec/t3";
   t3StableExe = "${t3StableDir}/t3";
+  t3StableServe = "${t3StableDir}/t3code-serve";
   t3BaseDir = if t3Cfg.baseDir != null then t3Cfg.baseDir else "${config.home.homeDirectory}/.t3";
 
   # Keep `t3` at a fixed path outside /nix/store so macOS TCC permissions granted
@@ -569,7 +570,7 @@ let
     chmod 0755 "$out/bin/t3"
   '';
 
-  t3codeServe = tcc.writeLaunchdScript "t3code-serve" ''
+  t3codeServeText = ''
     set -u
 
     # A launchd agent inherits almost no PATH, and `t3 serve` shells out to
@@ -606,6 +607,8 @@ let
       if t3Cfg.lan then "--lan" else "--host 127.0.0.1"
     } --base-dir "$base_dir"
   '';
+
+  t3codeServe = tcc.writeLaunchdScript "t3code-serve" t3codeServeText;
 
   t3codeServeRefresh = pkgs.writeShellScript "t3code-serve-refresh" ''
     set -u
@@ -831,7 +834,7 @@ in
       '';
 
   home.activation.t3codeStableBinary = lib.mkIf t3Cfg.enable (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    lib.hm.dag.entryBetween [ "setupLaunchAgents" ] [ "writeBoundary" ] ''
       src_dir="${pkgs.t3code-cli}/libexec/t3"
       dst_dir=${lib.escapeShellArg t3StableDir}
       dst=${lib.escapeShellArg t3StableExe}
@@ -841,6 +844,15 @@ in
         run /bin/cp "$src_dir/t3" "$dst.new"
         run /bin/chmod 0755 "$dst.new"
         run /bin/mv -f "$dst.new" "$dst"
+      fi
+
+      src_serve="${t3codeServe}"
+      dst_serve=${lib.escapeShellArg t3StableServe}
+      if ! /usr/bin/cmp -s "$src_serve" "$dst_serve"; then
+        run /bin/mkdir -p "$dst_dir"
+        run /bin/cp "$src_serve" "$dst_serve.new"
+        run /bin/chmod 0755 "$dst_serve.new"
+        run /bin/mv -f "$dst_serve.new" "$dst_serve"
       fi
 
       for entry in client node_modules resource-monitor; do
@@ -858,10 +870,16 @@ in
     ''
   );
 
+  # Point the plist at the stable copied launcher (~/.local/libexec/t3/t3code-serve)
+  # rather than a /nix/store path so nixpkgs updates that rebuild stdenv do not
+  # rewrite the plist and bounce a healthy server. Restart only when the script
+  # text itself changes (via restartTriggers) or when t3codeServeRefresh detects a
+  # version/config mismatch. `/bin/sh -> /bin/bash -> t3` preserves TCC attribution.
   launchd.agents.t3code-serve = lib.mkIf t3Cfg.enable {
     enable = true;
+    restartTriggers = [ (builtins.hashString "sha256" t3codeServeText) ];
     config = {
-      ProgramArguments = [ "${t3codeServe}" ];
+      ProgramArguments = [ t3StableServe ];
       WorkingDirectory = config.home.homeDirectory;
       RunAtLoad = true;
       KeepAlive = true;

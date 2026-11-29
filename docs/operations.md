@@ -767,21 +767,25 @@ bash였고, flake update로 bash가 바뀌자 RustDesk 화면 녹화 권한이 �
 갱신되어도 권한이 유지된다. script는 bash 3.2 문법만 쓴다. `camofox-browser`는 TCC
 권한이 필요 없어 Nix script를 그대로 실행한다.
 
-`omp`와 `herdr-core`는 Developer ID 서명이라 신원은 고정이지만 Nix store 경로가 release마다
-바뀐다. 그래서 activation이 `omp`는 `~/.local/libexec/omp/omp`로 복사하고, `herdr-core`는
-공식 서명 번들을 `~/.local/share/herdr-core/active/Herdr Core.app`에
-`--hc-install-bundle`로 설치하며, PATH의 `omp`·`herdr-core`·`hc`는 그 고정 경로를
-`exec`하는 `/bin/sh` script다. TCC는 실제 파일의 경로와 서명을 보고, `/bin/sh`는
-platform binary라 책임을 갖지 않으므로 권한은 그 파일과 번들에 그대로 붙는다.
-다른 OMP·agy agent가 띄운 `omp`(환경에 `PI_SESSION_FILE`이나 `ANTIGRAVITY_AGENT=1`이
-있음)는 이 script가 memory를 끈 설정 overlay를 붙여 실행한다.
+`omp`와 `herdr-core`, `t3`는 Developer ID 서명이라 신원은 고정이지만 Nix store 경로가
+release마다 바뀐다. 그래서 activation이 `omp`는 `~/.local/libexec/omp/omp`로, `t3`는
+`~/.local/libexec/t3/t3`로 복사하고, `herdr-core`는 공식 서명 번들을
+`~/.local/share/herdr-core/active/Herdr Core.app`에 `--hc-install-bundle`로
+설치하며, PATH의 `omp`·`herdr-core`·`hc`·`t3`는 그 고정 경로를 `exec`하는 `/bin/sh`
+script다. TCC는 실제 파일의 경로와 서명을 보고, `/bin/sh`는 platform binary라 책임을
+갖지 않으므로 권한은 그 파일과 번들에 그대로 붙는다. 다른 OMP·agy agent가 띄운
+`omp`(환경에 `PI_SESSION_FILE`이나 `ANTIGRAVITY_AGENT=1`이 있음)는 이 script가
+memory를 끈 설정 overlay를 붙여 실행한다. 서버 맥의 `t3code-serve`는 외장 볼륨
+(`/data/data/t3code`)과 하위 도구 실행 시 TCC 팝업 교착을 막기 위해 `~/.local/libexec/t3/t3`에
+전체 디스크 접근 권한이 필요하며, 런처 스크립트(`~/.local/libexec/t3/t3code-serve`)도
+고정 경로로 복사해 `nixpkgs` 갱신만으로 서버가 재시작되지 않게 한다.
 
 SIP 때문에 권한 부여는 자동화할 수 없다. 시스템 설정 > 개인정보 보호 및 보안에서
 `+`를 누르고 Cmd+Shift+G로 경로를 입력해 한 번만 추가한다.
 
 | 항목 | 대상 |
 |---|---|
-| 전체 디스크 접근 권한 | `/Applications/Orca.app`, `~/.local/libexec/omp/omp`, `~/.local/share/herdr-core/active/Herdr Core.app` |
+| 전체 디스크 접근 권한 | `/Applications/Orca.app`, `~/.local/libexec/omp/omp`, `~/.local/libexec/t3/t3`, `~/.local/share/herdr-core/active/Herdr Core.app` |
 | 화면 및 시스템 오디오 녹음 | `/Applications/RustDesk.app` |
 | 손쉬운 사용 | `/Applications/RustDesk.app` (원격 입력) |
 

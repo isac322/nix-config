@@ -307,11 +307,13 @@ GPT `/bg` 프로필이 켜진 세션에만 등록하고, 다른 세션은 OMP �
   switch 시에는 실행 중인 코어를 현재 세대 바이너리로 무중단 재시작(`hc server restart`)한다.
 - **T3 Code** — 랩탑(`modules/roles/darwin-laptop.nix`)은 Homebrew `t3-code`
   cask(`T3 Code (Beta).app`)를 설치한다. 서버 역할의 MBP(`home/roles/darwin-server.nix`)는
-  공식 CLI 릴리스(`pkgs.t3code-cli`)를 TCC 권한 보존용 고정 경로(`~/.local/libexec/t3/t3`)에
-  복사한 뒤 `t3code-serve` LaunchAgent로 `t3 serve --port 3773 --lan --base-dir <local.t3code.baseDir>`를
+  공식 CLI 릴리스(`pkgs.t3code-cli`)와 런처 스크립트(`t3code-serve`)를 각각 고정 경로
+  (`~/.local/libexec/t3/t3`, `~/.local/libexec/t3/t3code-serve`)에 복사한 뒤
+  `t3code-serve` LaunchAgent로 `t3 serve --port 3773 --lan --base-dir <local.t3code.baseDir>`를
   상시 실행한다(`hosts/bhyoo-macbook-pro/default.nix`는 외장 SSD `/data/data/t3code`를 지정하고,
-  `t3` CLI 래퍼는 `T3CODE_HOME` 미설정 시 같은 경로를 기본값으로 쓰며, `t3codeServeRefresh`가
-  switch 시 버전·설정 변경에 따라 서버를 재시작한다).
+  `t3` CLI 래퍼는 `T3CODE_HOME` 미설정 시 같은 경로를 기본값으로 쓰며, plist에는 고정 경로만
+  두고 스크립트 본문 해시(`restartTriggers`)와 버전·설정 비교(`t3codeServeRefresh`)가 바뀔
+  때만 재시작해 `nixpkgs` 갱신만으로 서버가 끊기지 않는다).
 
 `jevify-writing`은 coding agent가 목적지별 초안의 route, claim provenance, revision,
 fan-out, BearDrive semantic boundary를 외부 쓰기 없이 검사하는 로컬 validator다.
