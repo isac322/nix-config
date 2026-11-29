@@ -463,10 +463,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1795844873,
-        "narHash": "sha256-6Jf5OeMa7yOVwumEBiulW6/5jYZNwKIsm0S1hX7zyts=",
+        "lastModified": 1795928191,
+        "narHash": "sha256-+bwhRaKjtLNw3OQ5tslFoK18rstvVhJxelXtWlgPfZw=",
         "ref": "refs/heads/main",
-        "rev": "7c19767228841e6c74ba349296b07fc061ebd482",
+        "rev": "969274c6c49ea539d3defe75a91dd4f4b5f6fb74",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
@@ -527,10 +527,10 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1795440876,
-        "narHash": "sha256-GW51Kwk3zVCD7/XRciUxdV0DIG+1RueWLbfdng2Y5Ss=",
+        "lastModified": 1795866654,
+        "narHash": "sha256-GQaco7rqSvNRvle/ovUilH8+DOKHQCsgecY0SHQp0Ww=",
         "ref": "nixpkgs-unstable",
-        "rev": "332be32d7d0c4a8958a51915e145e99171b16107",
+        "rev": "89db5ee865dba0736efc680a51a726e7fb4152d7",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
