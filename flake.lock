@@ -346,16 +346,16 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795910551,
-        "narHash": "sha256-V3HIgV7KBvIVNFwYGTLZOj11+09Ucy4usKPmQJG5nmU=",
+        "lastModified": 1795940014,
+        "narHash": "sha256-4b3ruDKTtkiwe87hAB37LqNFZ7850sPsMruqT4h7pFo=",
         "ref": "refs/heads/main",
-        "rev": "9d39dcc3927664cc69e005dae58abe4431c11f18",
+        "rev": "258e063b4dc28f433c3e3a3ec490905a466513ae",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "9d39dcc3927664cc69e005dae58abe4431c11f18",
+        "rev": "258e063b4dc28f433c3e3a3ec490905a466513ae",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -510,16 +510,16 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1795249095,
-        "narHash": "sha256-8JDgyVvWUZg5m9hNlL8Ge9aT647ng3Ukc8NPMiKNTPQ=",
+        "lastModified": 1795866654,
+        "narHash": "sha256-GQaco7rqSvNRvle/ovUilH8+DOKHQCsgecY0SHQp0Ww=",
         "ref": "refs/heads/master",
-        "rev": "93a9ed0a866099a230ed5146a5bb7d16fd5c9b14",
+        "rev": "89db5ee865dba0736efc680a51a726e7fb4152d7",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
       },
       "original": {
-        "rev": "93a9ed0a866099a230ed5146a5bb7d16fd5c9b14",
+        "rev": "89db5ee865dba0736efc680a51a726e7fb4152d7",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
@@ -527,10 +527,10 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1795866654,
-        "narHash": "sha256-GQaco7rqSvNRvle/ovUilH8+DOKHQCsgecY0SHQp0Ww=",
+        "lastModified": 1795897506,
+        "narHash": "sha256-8omOVUM/+vAkYC4l6/ahB3tEN8S4+nAvGnVrnP8Dw+Q=",
         "ref": "nixpkgs-unstable",
-        "rev": "89db5ee865dba0736efc680a51a726e7fb4152d7",
+        "rev": "9de57ddbd4f8f6001f08020a2db0187e2e499888",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
@@ -621,10 +621,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1795860178,
-        "narHash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE=",
+        "lastModified": 1795946696,
+        "narHash": "sha256-B/eSq/sL/JDRiuIJ9gm/SbcbWR+e637Rq1VoD1mBy84=",
         "ref": "master",
-        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "rev": "2218bb2a9ebb59adb5280d7be8e67ac792d26a01",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
