@@ -52,7 +52,6 @@ let
 in
 {
   home.packages = [
-    pkgs.herdr-app
     pkgs.rustdesk-flutter
   ];
 

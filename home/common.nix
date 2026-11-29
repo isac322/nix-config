@@ -409,38 +409,6 @@ let
         { printf '%s\n' "$marker"; cat "$body"; } > "$out"
       '';
 
-  # Claude Code receives herdr-keep's SessionStart hook directly against the
-  # pinned Nix-packaged binary; keep the plugin definition in sync with the
-  # client package installed by `home.activation.herdrKeepClient`.
-  herdrKeepClaudeHooks = pkgs.writeText "herdr-keep-claude-hooks.json" (
-    builtins.toJSON {
-      description = "Record Claude session ID into Herdr terminal labels";
-      hooks.SessionStart = [
-        {
-          hooks = [
-            {
-              type = "command";
-              command = "${lib.getExe pkgs.herdr-keepd} hook claude";
-              timeout = 10;
-            }
-          ];
-        }
-      ];
-    }
-  );
-  herdrKeepClientInstall = pkgs.writeShellScript "herdr-keep-client-install" ''
-    set -eu
-    export USER=${lib.escapeShellArg config.home.username}
-    export PATH="/etc/profiles/per-user/${config.home.username}/bin:${pkgs.herdr-keepd}/bin:$PATH"
-    ${pkgs.python3}/bin/python3 \
-      ${pkgs.herdr-keep-client}/share/herdr-keep/scripts/install.py \
-      --app-home ${lib.escapeShellArg "${config.home.homeDirectory}/.config/herdr-app"} \
-      --use-path-daemon \
-      --no-check
-    ${pkgs.coreutils}/bin/install -m 0644 \
-      ${herdrKeepClaudeHooks} \
-      ${lib.escapeShellArg "${config.home.homeDirectory}/.config/herdr-app/agent-hooks/claude-plugin/hooks/hooks.json"}
-  '';
 in
 {
   imports = [
@@ -449,6 +417,7 @@ in
     ./agy.nix
     ./cloud-sql-proxy.nix
     ./github-nix-access-token.nix
+    ./herdr-keep.nix
   ];
 
   # agy's main agent sees the same services as Claude Code. Camofox belongs to
@@ -528,10 +497,6 @@ in
         exit 1
       fi
     fi
-  '';
-
-  home.activation.herdrKeepClient = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run ${herdrKeepClientInstall}
   '';
 
   # Codex's static defaults, provider definitions, features, and Nix-packaged
@@ -723,9 +688,6 @@ print(f"codex-migrate-legacy-mcp: removed legacy /nix/store MCP entries {legacy}
     pkgs.herdr-core
   ]
   ++ [
-    # Stateful workspace daemon, SQLite store, and SSH hub for herdr-keep.
-    pkgs.herdr-keepd
-
     # OmO Native (`omo`), the standalone OmO agent harness, from its official
     # release binaries rather than the `bun add -g omo-ai` install path.
     pkgs.omo

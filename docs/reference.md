@@ -297,20 +297,21 @@ GPT `/bg` 프로필이 켜진 세션에만 등록하고, 다른 세션은 OMP �
 
 **Orca와 Herdr 데스크톱 앱은 여기 없다.**
 - **Orca**는 cask로 맥 둘에 설치한다 — 위 [GUI 앱](#gui-앱)을 보라.
-- **Herdr (`herdr-app`)** GUI 앱은 세 관리 대상 전체에 설치한다: 두 Mac(랩탑·서버)은
-  공통 Darwin 구성(`modules/darwin.nix`)의 Homebrew `herdr-app` cask로 `/Applications/Herdr.app`과
-  `herdr-app` CLI를 설치하며, NixOS 서버(`home/linux.nix`)는 `pkgs/herdr-app`으로
-  공식 Linux 바이너리(`aarch64-linux`)를 설치한다.
+- **Herdr (`herdr-app`)** GUI 앱은 **랩탑(`modules/roles/darwin-laptop.nix`)에만**
+  Homebrew `herdr-app` cask로 설치한다(`/Applications/Herdr.app`·`herdr-app` CLI).
+  서버 호스트(`bhyoo-macbook-pro`, NixOS `server`)에는 GUI 앱을 두지 않는다.
 - **`herdr-core` (`hc`) 서버 데몬**은 서버 역할의 MBP(`home/roles/darwin-server.nix`)가
   로그인된 Aqua 세션에서 LaunchAgent(`herdr-core`)로 상시 실행하고, NixOS 서버(`home/linux.nix`,
   `modules/nixos.nix`의 `linger = true`)는 systemd 사용자 서비스(`herdr-core`)로 띄운다.
   switch 시에는 실행 중인 코어를 현재 세대 바이너리로 무중단 재시작(`hc server restart`)한다.
 - **`herdr-keep` (`herdr-keepd`, `herdr-keep-client`)** — `pkgs/release-snapshots.json`으로
-  고정된 `herdr-keepd` 바이너리를 모든 호스트(`home/common.nix`)에 설치하고,
-  `home.activation.herdrKeepClient`가 `keep` 레이아웃·테마·17개 모드·Claude/Herdr 훅을
-  `~/.config/herdr-app`에 동기화한다 (`agy`의 `herdr-session` 훅은 `home/agy.nix`에서 선언).
-  데몬은 두 Mac(`home/darwin.nix`)에서 LaunchAgent(`herdr-keepd`)로, NixOS 서버(`home/linux.nix`)에서
-  systemd 사용자 서비스(`herdr-keepd`)로 상시 실행된다.
+  고정된 `herdr-keepd` 바이너리를 모든 호스트(`home/herdr-keep.nix`)에 설치하고
+  상시 데몬(`home/darwin.nix`의 `herdr-keepd` LaunchAgent, `home/linux.nix`의 systemd
+  사용자 서비스)으로 실행한다. 랩탑은 로컬 허브 역할까지 겸하며
+  `home/roles/darwin-laptop.nix`에서 `local.herdrKeep.guiClient = true`를 켜
+  `keep` 레이아웃·테마·17개 모드·Claude/Herdr 훅까지 설치하고, 서버 호스트들은 기본값
+  (`false`)으로 `--daemon-only` 훅만 동기화한다(`agy`의 `herdr-session` 훅은
+  `home/agy.nix`에서 선언).
 - **T3 Code** — 랩탑(`modules/roles/darwin-laptop.nix`)은 Homebrew `t3-code`
   cask(`T3 Code (Beta).app`)를 설치한다. 서버 역할의 MBP(`home/roles/darwin-server.nix`)는
   공식 CLI 릴리스(`pkgs.t3code-cli`)와 런처 스크립트(`t3code-serve`)를 각각 고정 경로
