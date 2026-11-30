@@ -50,6 +50,7 @@ let
     ++ lib.optionals (!cfg.guiClient) [ "--daemon-only" ]
     ++ [
       "--use-path-daemon"
+      "--verify-daemon-bin"
       "--no-check"
     ]
   );
@@ -66,7 +67,8 @@ let
       if [ -f "$ledger" ] && ${lib.getExe pkgs.jq} -e '((.mods // []) | length) > 0' "$ledger" >/dev/null 2>&1; then
         ${pkgs.python3}/bin/python3 \
           ${pkgs.herdr-keep-client}/share/herdr-keep/scripts/uninstall.py \
-          --app-home "$app_home"
+          --app-home "$app_home" \
+          --no-restart-daemon
       fi
     ''}
     ${pkgs.python3}/bin/python3 \
