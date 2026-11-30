@@ -161,29 +161,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.7/herdr-keep-client.tar.gz",
-          "digest": "sha256:f656238fc88beafc8c2a9c1b7920aa3b68fd528db65a7fef327afba534494dc8",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.8/herdr-keep-client.tar.gz",
+          "digest": "sha256:a4b89cf2cf43c684b14a7c9b13711308abaed2597c69b05931f126d548fd124c",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.7/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:784637191929b76597e11f5683cf1772bf1c15a17196948b96ccc0c7a9f5ec38",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.8/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:9a058ec4112290d1a0e3517db9965998bb57f87074226e35c97cd1f780ce12a2",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.7/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:0737adc0a1a55cd7ae00fa265895b971ef75f2bbeb9d538eac31c57e38aeda44",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.8/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:2fac288e486b587edcc88c2fe71fbe7248542973978c5cea4460ffbae4a95dea",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.7/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:ea95d9e3d6101dca550da02e75d5b30dc10995d2625d40cbe6afc4a0383d36c6",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.8/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:1363fd9935f68489984e2c8c0e07efee90205367d16cd5585fc0dbce5f4d9cd2",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.7"
+      "tag_name": "v0.1.8"
     },
     "langfuse": {
       "dependencies": {},
