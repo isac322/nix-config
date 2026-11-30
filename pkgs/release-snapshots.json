@@ -218,24 +218,24 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.86/omo-darwin-arm64",
-          "digest": "sha256:edc29c070a8ca48ca5a93548c09c4d07458e99872e2a37579d0538d8cae0074c",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.88/omo-darwin-arm64",
+          "digest": "sha256:ea571c2b4e528ae1ad1c4b6d6edfae0847482864bcb1ec06e8ea272fc70f29b1",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.86/omo-linux-arm64",
-          "digest": "sha256:e77a584d1d48214ddd43c0cb021d7207fd7f4efa9bc6b8c24ef02545b71ca318",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.88/omo-linux-arm64",
+          "digest": "sha256:3647584ab3e3b00d982ace605c6c514978d015cf4f629266ccd93e08e5ea692b",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.86/omo-linux-x64",
-          "digest": "sha256:f4c35b2460c7c6f866abe8d994309da31e5c96778fae12e0db49cc1d3a8fba12",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.88/omo-linux-x64",
+          "digest": "sha256:82267bf5f178f6b1b5b87b62e8357933a07f422596d333cb2b499eceac5489b4",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.86"
+      "tag_name": "v5.1.88"
     },
     "omp": {
       "assets": [
@@ -263,29 +263,29 @@
       {
         "assets": [
           {
-            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.1/posthog-cli-aarch64-apple-darwin.tar.gz",
-            "digest": "sha256:6e40facbc2e26bac9b0333db3f7fc46330fb8707d28bbba04d2b49f6f9f66e50",
+            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.2/posthog-cli-aarch64-apple-darwin.tar.gz",
+            "digest": "sha256:6c5c6dda4d74f3b1fcaa923415ad4bd398b3ecf781a90117e01f0ab367a0e056",
             "name": "posthog-cli-aarch64-apple-darwin.tar.gz"
           },
           {
-            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.1/posthog-cli-x86_64-apple-darwin.tar.gz",
-            "digest": "sha256:7572dfe51c425e185069cca127f59980acb7082370ff5acce63bf3b84e425679",
+            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.2/posthog-cli-x86_64-apple-darwin.tar.gz",
+            "digest": "sha256:91c849ad91c8cba7d431a3b8986156bd967b8524b8af3cb59b78ee72b429b607",
             "name": "posthog-cli-x86_64-apple-darwin.tar.gz"
           },
           {
-            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.1/posthog-cli-aarch64-unknown-linux-gnu.tar.gz",
-            "digest": "sha256:e4eb32f64deef2c7251a572ca3c3dae455a4d652305ab669df3bdc0ea2775338",
+            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.2/posthog-cli-aarch64-unknown-linux-gnu.tar.gz",
+            "digest": "sha256:17c625e0b1dca269ed252899feaaceaac1971548bdc8b20ab001bc32e8d0c998",
             "name": "posthog-cli-aarch64-unknown-linux-gnu.tar.gz"
           },
           {
-            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.1/posthog-cli-x86_64-unknown-linux-gnu.tar.gz",
-            "digest": "sha256:42de1b77431fefc10653aada1f5a8023839090cd62d043b7746b273d2b75ca9d",
+            "browser_download_url": "https://github.com/PostHog/posthog/releases/download/posthog-cli/v0.20.2/posthog-cli-x86_64-unknown-linux-gnu.tar.gz",
+            "digest": "sha256:850f28c97701191530ab3874ff561dc00199810045d68388bfa83128ee764461",
             "name": "posthog-cli-x86_64-unknown-linux-gnu.tar.gz"
           }
         ],
         "draft": false,
         "prerelease": false,
-        "tag_name": "posthog-cli/v0.20.1"
+        "tag_name": "posthog-cli/v0.20.2"
       }
     ],
     "sentry": {
