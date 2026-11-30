@@ -38,6 +38,8 @@ let
   # only those URLs at runtime from environment variables (or
   # ~/.config/agents/env.sh).
   codexSystemConfig = {
+    approval_policy = "never";
+    sandbox_mode = "danger-full-access";
     model_provider = "custom";
     service_tier = "fast";
     web_search = "live";
