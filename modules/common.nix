@@ -41,7 +41,7 @@ let
     approval_policy = "never";
     sandbox_mode = "danger-full-access";
     model_provider = "custom";
-    service_tier = "fast";
+    service_tier = "ultrafast";
     web_search = "live";
 
     features = {
