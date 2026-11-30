@@ -218,46 +218,46 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.89/omo-darwin-arm64",
-          "digest": "sha256:50920d2a498be4e3de92905bd37980ccc7f42d8ba2388d569bdd66881f33db3e",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.90/omo-darwin-arm64",
+          "digest": "sha256:6e1e4fc8754fd7c3abeaf00ddb554b579fd7717a97cbfe03794abd660ff5fca1",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.89/omo-linux-arm64",
-          "digest": "sha256:ffcd337ed9c4e6e4953f3a73ea0d8127ed1182c6ea6ac52913d8462d9b8fc472",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.90/omo-linux-arm64",
+          "digest": "sha256:2d1145863fd7e1e17847633012715983f925a90416c1f241dc566613c358a7b8",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.89/omo-linux-x64",
-          "digest": "sha256:d97435da90072accb152a5e84d509c8b0d410e2e8b15d3f5606aae4b07f634d7",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.90/omo-linux-x64",
+          "digest": "sha256:328a4b0bbca52004a672ac4aac8a230c943d0ff69a89c35cf8e6a4947ecda636",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.89"
+      "tag_name": "v5.1.90"
     },
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-darwin-arm64",
-          "digest": "sha256:4272ebfb50198999c5dce3789f431d680d7be53ca782abe3d08da8e186366d83",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-darwin-arm64",
+          "digest": "sha256:67b2cce774bd353c4d402a6ea1710ca3050603feeec60c2ac54ad453514bea62",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-linux-musl-arm64",
-          "digest": "sha256:a8e67992b57f91b6fd4fa0ae6d356dc72ff80bbcca3f2637fb3bbed6bb154538",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-linux-musl-arm64",
+          "digest": "sha256:00197eca3f997f58a14b5f84865a4e9a59d333a06d9ad55e49bf7c4fddb4a450",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-linux-musl-x64",
-          "digest": "sha256:878931d964aeb3282750ebb255eb50e0c931ea4711dc9a0d038b24757684c2a8",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-linux-musl-x64",
+          "digest": "sha256:280d96afec3d2efedcc573ea112018bfb070a4d9cc608e7db1f401eec15168ac",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.3.0"
+      "tag_name": "v19.4.0"
     },
     "posthog": [
       {
