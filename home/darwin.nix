@@ -88,6 +88,7 @@ let
   # below and GnuPG's own startup path used instead.
   sshAuthSock = "${config.programs.gpg.homedir}/S.gpg-agent.ssh";
 
+  keepAlwaysOn = config.local.herdrKeep.alwaysOnDaemon;
   herdrKeepdStableDir = "${config.home.homeDirectory}/.local/libexec/herdr-keepd";
   herdrKeepdStableExe = "${herdrKeepdStableDir}/herdr-keepd";
   herdrKeepdStableSupervisor = "${herdrKeepdStableDir}/herdr-keepd-supervisor";
@@ -246,7 +247,7 @@ let
 
   herdrKeepdRefresh = pkgs.writeShellScript "herdr-keepd-refresh" ''
     set -u
-    label=gui/$(/usr/bin/id -u)/${config.launchd.agents.herdr-keepd.config.Label}
+    label=gui/$(/usr/bin/id -u)/${config.launchd.agents.herdr-keepd.config.Label or "org.nix-community.home.herdr-keepd"}
     jq=${lib.getExe pkgs.jq}
     installed=${lib.escapeShellArg pkgs.herdr-keepd.version}
     stableExe=${lib.escapeShellArg herdrKeepdStableExe}
@@ -429,7 +430,7 @@ in
     };
   };
 
-  launchd.agents.herdr-keepd = {
+  launchd.agents.herdr-keepd = lib.mkIf keepAlwaysOn {
     enable = true;
     restartTriggers = [ (builtins.hashString "sha256" herdrKeepdServeText) ];
     config = {
@@ -597,7 +598,7 @@ in
           run /bin/chmod 0755 "$dst.new"
           run /bin/mv -f "$dst.new" "$dst"
         fi
-
+        ${lib.optionalString keepAlwaysOn ''
         src_serve=${herdrKeepdServe}
         dst_serve=${lib.escapeShellArg herdrKeepdStableServe}
         if [ ! -x "$dst_serve" ] || ! /usr/bin/cmp -s "$src_serve" "$dst_serve"; then
@@ -617,9 +618,10 @@ in
           run /bin/chmod 0755 "$dst_sup.new"
           run /bin/mv -f "$dst_sup.new" "$dst_sup"
         fi
+        ''}
       '';
 
-  home.activation.herdrKeepdRefresh =
+  home.activation.herdrKeepdRefresh = lib.mkIf keepAlwaysOn (
     lib.hm.dag.entryAfter
       [
         "setupLaunchAgents"
@@ -628,7 +630,8 @@ in
       ]
       ''
         run ${herdrKeepdRefresh} || warnEcho "herdr-keepd was not moved to the installed version; see ~/Library/Logs/herdr-keepd.log."
-      '';
+      ''
+  );
 
   home.activation.ompStableBinary = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     src=${pkgs.omp-bin}/bin/omp

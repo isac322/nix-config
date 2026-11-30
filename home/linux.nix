@@ -65,7 +65,7 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  systemd.user.services.herdr-keepd = {
+  systemd.user.services.herdr-keepd = lib.mkIf config.local.herdrKeep.alwaysOnDaemon {
     Unit = {
       Description = "herdr-keep stateful workspace daemon and SSH hub";
       After = [ "herdr-core.service" ];

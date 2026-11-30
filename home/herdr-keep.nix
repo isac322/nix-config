@@ -1,8 +1,11 @@
 # Manages herdr-keep across all hosts: every machine installs `herdr-keepd`
 # and wires agent session hooks into `~/.config/herdr-app` (shared by local
-# sessions and the hub on client machines), while only interactive desktop
-# hosts enable `local.herdrKeep.guiClient` to deploy the layout, themes, keys,
-# programs, and 17 UI mods.
+# sessions and the hub on client machines). Interactive desktop hosts enable
+# `local.herdrKeep.guiClient` to deploy the layout, themes, keys, programs,
+# and UI mods, and default `local.herdrKeep.alwaysOnDaemon` to `false` so
+# `Herdr.app` manages `herdr-keepd serve --daemon --managed-by-app` instead of
+# keeping a background daemon polling across laptop sleep. Server hosts keep
+# `alwaysOnDaemon = true` for unattended launchd / systemd supervision.
 {
   config,
   lib,
@@ -77,6 +80,16 @@ in
 {
   options.local.herdrKeep.guiClient =
     lib.mkEnableOption "herdr-keep GUI mods, layout, themes, keys, and programs in ~/.config/herdr-app";
+
+  options.local.herdrKeep.alwaysOnDaemon = lib.mkOption {
+    type = lib.types.bool;
+    default = !cfg.guiClient;
+    description = ''
+      Run herdr-keepd as an always-on background service (LaunchAgent on macOS,
+      systemd user unit on Linux). Defaults to false when `guiClient` is true
+      so Herdr.app starts and stops a managed local daemon on laptop hosts.
+    '';
+  };
 
   config = {
     home.packages = lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [

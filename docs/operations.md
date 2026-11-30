@@ -771,9 +771,9 @@ bash였고, flake update로 bash가 바뀌자 RustDesk 화면 녹화 권한이 �
 release마다 바뀐다. `herdr-keepd` 역시 Mac에서는 외장 볼륨(`/data`) 탐색과 원격 브라우징 시
 macOS TCC 교착(`EINTR`)을 피해야 하는데, ad-hoc 서명 바이너리라 `herdr-keepd` 자체에 권한을
 주면 버전이 올라갈 때마다 `cdhash`가 바뀌어 매번 재승인이 필요해진다. 이를 영구적으로 피하기 위해
-Mac의 LaunchAgent는 `/bin/bash` 런처(`~/.local/libexec/herdr-keepd/herdr-keepd-serve`)를 거쳐
+상시 데몬을 켜는 Mac 서버(`local.herdrKeep.alwaysOnDaemon = true`)의 LaunchAgent는 `/bin/bash` 런처(`~/.local/libexec/herdr-keepd/herdr-keepd-serve`)를 거쳐
 불변 단일 목적 네이티브 부모 바이너리(`~/.local/libexec/herdr-keepd/herdr-keepd-supervisor`)를
-먼저 실행한다. 이 supervisor는 Apple `/usr/lib/libSystem.B.dylib`만 링크하며 최초 1회만 복사해
+먼저 실행한다. (랩탑은 `guiClient = true`일 때 `alwaysOnDaemon = false`가 기본값이라 LaunchAgent 없이 `Herdr.app`이 `--managed-by-app` 데몬을 관리한다.) 이 supervisor는 Apple `/usr/lib/libSystem.B.dylib`만 링크하며 최초 1회만 복사해
 (업데이트 시 덮어쓰지 않음) `cdhash`가 영구 고정되고, `getpwuid(getuid())->pw_dir` 기준으로
 `~/.local/libexec/herdr-keepd/herdr-keepd serve --session default`만 `posix_spawn`으로 띄운다.
 따라서 TCC는 `herdr-keepd`와 하위 도구(`git`, `gh`, `hc`)의 파일 접근 책임을 항상
