@@ -89,11 +89,11 @@
     },
     "cf": {
       "draft": false,
-      "hash": "sha256-pgK3pTzociobzg6V44vtIqxrzuwPo7w/JweixKXKWyg=",
-      "pnpmDepsHash": "sha256-wlRBLTcBLlh+tQGQyq3mWgMQh24msPrmGTC54Ty+c8I=",
+      "hash": "sha256-jUInQ3M2I7GdndCr0NXSb/+kt4PZCKsET25OSjd6dzQ=",
+      "pnpmDepsHash": "sha256-MuqBC5x4bcJryxOGVY4yOMmeOfHV84ZvhgaHLqj6Bdk=",
       "prerelease": false,
-      "tag_name": "cf@1.0.0-rc.6",
-      "version": "1.0.0-rc.6"
+      "tag_name": "cf@1.0.0-rc.7",
+      "version": "1.0.0-rc.7"
     },
     "deskpad": {
       "assets": [
