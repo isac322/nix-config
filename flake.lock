@@ -228,10 +228,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1796016197,
-        "narHash": "sha256-3l9AXI5ZmhXnPeNxKpqL7vKXTCodSQdW/GpGQ6sf3vU=",
+        "lastModified": 1796104926,
+        "narHash": "sha256-r92OWW8AkfvU0IxfEReRAHed9T2Bx7kMoJAzDAr1Y0Y=",
         "ref": "refs/heads/main",
-        "rev": "8fbef3b27df25b9a85d216b14e60a79c75d0f33b",
+        "rev": "5b9016e3b7c058f85a871fec6e39ade502da3987",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -390,10 +390,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796094536,
-        "narHash": "sha256-tasuRcawppvRulINmMn8ef0Gr3geV3Pz/hrcW3n0sfg=",
+        "lastModified": 1796097184,
+        "narHash": "sha256-ODt8fCTzG7Ijfja5S9j9Ea9Gle0XJrbeVRwuCG58ut8=",
         "ref": "master",
-        "rev": "52ea026fe67e8232a44b4f1a548477732bfbe621",
+        "rev": "1722c669c27ac41528d73e4933f4bbede026f34b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-darwin/nix-darwin.git"
