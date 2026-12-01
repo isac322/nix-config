@@ -323,10 +323,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796088516,
-        "narHash": "sha256-lxMLlyyli2lmPRmuUARiTdE1paVkOzYi2gYsWdMpxNo=",
+        "lastModified": 1796094238,
+        "narHash": "sha256-xRDuhQSnKUrSWzVYrc2cEmqpF9b/ehj22OLZxI5xUx0=",
         "ref": "refs/heads/main",
-        "rev": "5b00d74e3b1cf63755ddba87c59fc85b0b6eed43",
+        "rev": "d0a9235405a0e7878f6dc674679806d580fd5d8e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -390,10 +390,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1795747999,
-        "narHash": "sha256-VTPsIOYem/zQCO1QF3cpa4pLg2EoexjX5R1u3fs3L4k=",
+        "lastModified": 1796094536,
+        "narHash": "sha256-tasuRcawppvRulINmMn8ef0Gr3geV3Pz/hrcW3n0sfg=",
         "ref": "master",
-        "rev": "594c680c429be020d7130cc2b17d43c4760d17c7",
+        "rev": "52ea026fe67e8232a44b4f1a548477732bfbe621",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-darwin/nix-darwin.git"
