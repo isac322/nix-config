@@ -86,6 +86,9 @@ let
 
     mcp_servers = {
       codegraph = toCodexStdioMcp mcpServers.codegraph;
+      "herdr-veil" = toCodexStdioMcp mcpServers.herdrVeil // {
+        tool_timeout_sec = 330;
+      };
     }
     // lib.optionalAttrs camofoxCfg.enable {
       camofox = toCodexStdioMcp (

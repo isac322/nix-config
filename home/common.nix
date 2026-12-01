@@ -267,6 +267,7 @@ let
       inherit client;
     };
   codegraphMcpServer = mcpServers.codegraph;
+  herdrVeilMcpServer = mcpServers.herdrVeil;
 
   # OMP reads one user-level MCP registry on every host. Remote services stay
   # here beside plugin-backed stdio servers so a switch produces the complete
@@ -275,7 +276,7 @@ let
   # `timeout` is OMP's own field; Claude Code has no equivalent in a server
   # entry and takes its budget from `MCP_TIMEOUT` instead, so it is applied
   # here rather than in the shared definitions.
-  ompMcpServers = lib.mapAttrs (_: server: server // { timeout = 120000; }) (
+  ompMcpServers = lib.mapAttrs (_: server: { timeout = 120000; } // server) (
     {
       # Granola is OMP-only and stays disabled by default; activate it
       # on demand via `/mcp enable granola`.
@@ -283,6 +284,9 @@ let
         type = "http";
         url = "https://mcp.granola.ai/mcp";
         enabled = false;
+      };
+      "herdr-veil" = herdrVeilMcpServer // {
+        timeout = 330000;
       };
     }
     // remoteMcpServers
@@ -305,6 +309,7 @@ let
     remoteMcpServers
     // {
       codegraph = codegraphMcpServer;
+      "herdr-veil" = herdrVeilMcpServer;
     }
     // lib.optionalAttrs camofoxCfg.enable { camofox = camofoxMcpServer "claude"; };
 
@@ -418,6 +423,7 @@ in
     ./cloud-sql-proxy.nix
     ./github-nix-access-token.nix
     ./herdr-keep.nix
+    ./herdr-veil.nix
   ];
 
   # agy's main agent sees the same services as Claude Code. Camofox belongs to
@@ -425,6 +431,7 @@ in
   local.agy = {
     mcpServers = remoteMcpServers // {
       codegraph = codegraphMcpServer;
+      "herdr-veil" = herdrVeilMcpServer;
     };
     camofoxMcpServer = if camofoxCfg.enable then camofoxMcpServer "agy" else null;
   };
@@ -530,7 +537,7 @@ servers = doc.get("mcp_servers")
 if not isinstance(servers, MutableMapping):
     sys.exit(0)
 legacy = [
-    name for name in ("codegraph", "camofox")
+    name for name in ("codegraph", "camofox", "herdr-veil")
     if isinstance(servers.get(name), MutableMapping)
     and str(servers[name].get("command", "")).startswith("/nix/store/")
 ]

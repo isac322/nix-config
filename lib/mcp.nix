@@ -13,6 +13,15 @@
     command = "${pkgs.omp-plugins.plugins."@isac322/pi-codegraph"}/dist/bin/codegraph-mcp.js";
   };
 
+  # Ephemeral, zero-storage blind secret handoff through Herdr.app.
+  # Auto-discovers HC_TERMINAL_ID and runtime socket dir with zero custom
+  # env wrappers, so every harness shares this stdio definition.
+  herdrVeil = {
+    type = "stdio";
+    command = lib.getExe pkgs.herdr-veil;
+    args = [ "mcp" ];
+  };
+
   # The adapter is only an HTTP client to the launchd-owned Camofox singleton.
   # Its argument names the calling agent, which is how the wrapper finds that
   # agent's durable session identifier — OMP's per-terminal transcript

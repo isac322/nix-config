@@ -72,6 +72,9 @@ let
       herdr-keep-client = final.callPackage ./herdr-keep-client/package.nix {
         manifestFile = releaseManifests.herdrKeep;
       };
+      herdr-veil = final.callPackage ./herdr-veil/package.nix {
+        source = sourceInputs.herdrVeil;
+      };
       # On macOS supabase reads its keychain token only through Apple-signed
       # /usr/bin/security, so a new release never draws a keychain dialog
       # (docs/decisions/0033). Linux keeps the upstream binary.

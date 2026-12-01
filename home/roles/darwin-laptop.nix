@@ -109,6 +109,7 @@ in
   # Deploy the full herdr-keep GUI mods, layout, themes, and keybindings on the
   # client laptop (`bhyoo-macbook-air`); server roles stay `--daemon-only`.
   local.herdrKeep.guiClient = true;
+  local.herdrVeil.uiHost = true;
 
   # Notifications are a desktop concern. The shared shell initialization uses
   # mkAfter (order 1500); order 1600 keeps this after zinit itself is loaded
