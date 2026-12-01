@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796082642,
-        "narHash": "sha256-jDT+liYaUB35pjzCII3l9FZw17p+s7CieSbLulhN6aM=",
+        "lastModified": 1796139702,
+        "narHash": "sha256-UcipgNmSPre+lsTXe5OxCuPXl0Q8sCBuJgGfkye5nQ4=",
         "ref": "refs/heads/master",
-        "rev": "9b1208b513ec9390d7007a186767121cdbe996fb",
+        "rev": "d21484342a1431b018f41e753b328ad049983649",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -337,10 +337,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796128451,
-        "narHash": "sha256-QmALGGE2AwbzPIThE2ondjrUM0Y2sYEgrqNNXCi18Ec=",
+        "lastModified": 1796143460,
+        "narHash": "sha256-IQOUnTGItTloHomwrn+h3FzMdFLSVYU3WatX+e0a6qI=",
         "ref": "refs/heads/main",
-        "rev": "be9e2608003a9eb5248ce021c92789c014fd3360",
+        "rev": "f203ac0b2912b3ae147bc1a6a2c82ddb940d2e3e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -476,10 +476,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796016836,
-        "narHash": "sha256-6hi5oF4IcyVbePavQKmYhgmHhSG9oB4hTIS6zwjSu/k=",
+        "lastModified": 1796131833,
+        "narHash": "sha256-sBJDUw7tEvTC6CszoMSLYxf4wAzzhmbXubhVCO8Tzg0=",
         "ref": "refs/heads/main",
-        "rev": "c1a229754347c1d732ad1aa37f8052ae81262e1b",
+        "rev": "4a1e018809b70f1dbfd9490c551011cfba2cb6dc",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
