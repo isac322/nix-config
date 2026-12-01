@@ -1,6 +1,8 @@
 # The `codex` on PATH: runs the real binary, injecting ONLY the runtime URL
-# overrides (`model_providers.*.base_url`, `experimental_realtime_ws_base_url`)
-# that Codex cannot read from environment variables.
+# overrides (`model_providers.*.base_url`,
+# `model_providers.custom.model_catalog_url`,
+# `experimental_realtime_ws_base_url`) that Codex cannot read from environment
+# variables.
 #
 # All static declarative settings (provider definitions, headers, capabilities,
 # `service_tier`, `web_search`, `[features]`, and `[mcp_servers.*]`) live in
@@ -253,6 +255,7 @@ writeTextFile {
     fi
     if [ -n "$_custom_origin" ]; then
       set -- "$@" -c "model_providers.custom.base_url=\"''${_custom_origin}/openai/backend-api/codex\""
+      set -- "$@" -c "model_providers.custom.model_catalog_url=\"''${_custom_origin}/openai/backend-api/codex/models\""
     fi
     if [ -n "$_cpa_origin" ]; then
       set -- "$@" -c "model_providers.cliproxyapi.base_url=\"''${_cpa_origin}/v1\""

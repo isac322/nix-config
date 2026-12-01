@@ -736,8 +736,8 @@ package(`codex-package.json`, `bin/`, `codex-resources/`)를 `~/.codex/packages`
 설치한다. `/etc/codex/config.toml`의 `[features].daemon_auto_start = false`로
 daemon 없이 in-process로 실행하게 한다. Codex 버전은 Nix가 관리하므로 daemon의 자체
 설치·업데이트는 쓰지 않으며, `home/codex-launcher.nix`는 환경변수로 전달할 수 없는
-프록시 `base_url`과 `experimental_realtime_ws_base_url`만 런타임 `-c` 플래그로
-주입한다.
+프록시 `base_url`, `model_providers.custom.model_catalog_url`,
+`experimental_realtime_ws_base_url`만 런타임 `-c` 플래그로 주입한다.
 
 Claude Code는 stdio MCP 자식에게 `CLAUDE_CODE_SESSION_ID`를 전달하며 resume 때도 같은
 값을 유지하므로 정확히 대화별 namespace가 된다. Codex가 thread ID를 MCP 자식 환경에

@@ -32,11 +32,11 @@ let
   # own mutable state ([hooks.state.*], [tui], [projects.*]) and per-user
   # overrides.
   #
-  # Private proxy `base_url` values and `experimental_realtime_ws_base_url` are
-  # omitted here because /etc/codex/config.toml is world-readable in the Nix
-  # store and Codex ignores OPENAI_BASE_URL; `home/codex-launcher.nix` injects
-  # only those URLs at runtime from environment variables (or
-  # ~/.config/agents/env.sh).
+  # Private proxy `base_url` values, `model_catalog_url`, and
+  # `experimental_realtime_ws_base_url` are omitted here because
+  # /etc/codex/config.toml is world-readable in the Nix store and Codex ignores
+  # OPENAI_BASE_URL; `home/codex-launcher.nix` injects only those URLs at
+  # runtime from environment variables (or ~/.config/agents/env.sh).
   codexSystemConfig = {
     approval_policy = "never";
     sandbox_mode = "danger-full-access";

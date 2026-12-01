@@ -117,6 +117,7 @@ got = run(
 pairs = split_overrides(got["argv"], user_args)
 assert pairs == {
     "model_providers.custom.base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex"',
+    "model_providers.custom.model_catalog_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/models"',
     "experimental_realtime_ws_base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/realtime"',
 }, pairs
 
@@ -133,7 +134,7 @@ assert pairs == {
     "experimental_realtime_ws_base_url": '"https://proxy-b.example.invalid/v1/realtime"',
 }, pairs
 
-# 4. Both origins set -> ONLY the 3 URLs, realtime points to custom
+# 4. Both origins set -> ONLY the 4 URLs, realtime points to custom
 both_env = {
     "CODEX_CUSTOM_ORIGIN": "https://proxy-a.example.invalid",
     "CLIPROXYAPI_ORIGIN": "https://proxy-b.example.invalid",
@@ -142,6 +143,7 @@ got = run(["app-server"], home=home_empty, extra_env=both_env)
 pairs = split_overrides(got["argv"], ["app-server"])
 expected_urls_only = {
     "model_providers.custom.base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex"',
+    "model_providers.custom.model_catalog_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/models"',
     "model_providers.cliproxyapi.base_url": '"https://proxy-b.example.invalid/v1"',
 }
 assert pairs == {
@@ -175,6 +177,15 @@ rt_args = ["-c", 'experimental_realtime_ws_base_url="https://override.example/rt
 got = run(rt_args, home=home_empty, extra_env=both_env)
 pairs = split_overrides(got["argv"], rt_args)
 assert pairs == expected_urls_only, pairs
+
+# 7b. CLI -c model_providers.custom.model_catalog_url=... -> user flag stays after launcher flags
+mc_args = ["-c", 'model_providers.custom.model_catalog_url="https://override.example/models"']
+got = run(mc_args, home=home_empty, extra_env=both_env)
+pairs = split_overrides(got["argv"], mc_args)
+assert pairs == {
+    **expected_urls_only,
+    "experimental_realtime_ws_base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/realtime"',
+}, pairs
 
 # 8. User config.toml (~/.codex/config.toml and CODEX_HOME/config.toml) inspections
 home_cpa = root / "home-cpa"
@@ -252,6 +263,7 @@ got = run(["exec"], home=home_envsh)
 pairs = split_overrides(got["argv"], ["exec"])
 assert pairs == {
     "model_providers.custom.base_url": '"https://envsh-a.example.invalid/openai/backend-api/codex"',
+    "model_providers.custom.model_catalog_url": '"https://envsh-a.example.invalid/openai/backend-api/codex/models"',
     "model_providers.cliproxyapi.base_url": '"https://envsh-b.example.invalid/v1"',
     "experimental_realtime_ws_base_url": '"https://envsh-a.example.invalid/openai/backend-api/codex/realtime"',
 }, pairs
