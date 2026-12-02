@@ -7,24 +7,24 @@
     "argocd": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/argoproj/argo-cd/releases/download/v3.5.10/argocd-darwin-arm64",
-          "digest": "sha256:6b0ddb1d9414150c54e8e92f593896b67254c6b4674810c12622bdd4ad31e62d",
+          "browser_download_url": "https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-darwin-arm64",
+          "digest": "sha256:775f85e403a5081f1b78d4e46970d40e61a5566255aba201634a1ad86ce921e0",
           "name": "argocd-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/argoproj/argo-cd/releases/download/v3.5.10/argocd-linux-arm64",
-          "digest": "sha256:b9e5541dbf2bac767be72da2af86b00a955ad757518792263cb5c8855c1ccfa6",
+          "browser_download_url": "https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-arm64",
+          "digest": "sha256:805dc42b103d5cd5d065d7740d106c04a0bc1f29b14b3413236068a6107ee7fb",
           "name": "argocd-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/argoproj/argo-cd/releases/download/v3.5.10/argocd-linux-amd64",
-          "digest": "sha256:26eda77ce0f6c03823c6b5bc20b00df442f11e8c355968ec22ba09be43bdba8b",
+          "browser_download_url": "https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-amd64",
+          "digest": "sha256:918edd91b3e2d5444fc0c682336707cf3fd9eca73bb80a95b890a46494ebef7c",
           "name": "argocd-linux-amd64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v3.5.10"
+      "tag_name": "v3.6.4"
     },
     "axiom": {
       "assets": [
