@@ -280,10 +280,10 @@
     "herdr-veil-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1796147389,
-        "narHash": "sha256-alXXBlXBaauGjksf+GrlCnLslEdUr1X3FSm80zTYz8E=",
+        "lastModified": 1796191607,
+        "narHash": "sha256-glQey4YNhOotmZMbN0Nuw1Iy28xfvbrLAflnxJPxYW8=",
         "ref": "main",
-        "rev": "9e5061082bcb2fed95f3bd79c8e900cb9e9341c6",
+        "rev": "bdef70a130dd4d022b34d940c1a27aafb2a939b1",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/isac322/herdr-veil.git"

@@ -39,6 +39,7 @@ rustPlatform.buildRustPackage {
     "$out/bin/herdr-veil" --version | grep -qF "herdr-veil ${cargoToml.package.version}"
     test -L "$out/bin/herdr-veil-askpass"
     test -f "$out/share/herdr-veil/mods/herdr-veil/main.js"
+    test -f "$out/share/herdr-veil/mods/herdr-veil/custom_skins.js"
     test -f "$out/share/herdr-veil/mods/herdr-veil/mod.json"
     test -f "$out/share/herdr-veil/agents/SKILL.md"
     runHook postInstallCheck

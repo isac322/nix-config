@@ -24,8 +24,12 @@ let
     fi
     ${pkgs.coreutils}/bin/mkdir -p "$target"
     ${lib.getExe pkgs.rsync} --archive --copy-links --delete --checksum \
+      --exclude=custom_skins.js \
       --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
       ${lib.escapeShellArg "${modSource}/"} "$target/"
+    if [ ! -e "$target/custom_skins.js" ] && [ -f ${lib.escapeShellArg "${modSource}/custom_skins.js"} ]; then
+      ${pkgs.coreutils}/bin/install -m 0644 ${lib.escapeShellArg "${modSource}/custom_skins.js"} "$target/custom_skins.js"
+    fi
   '';
 
   watchPath =
