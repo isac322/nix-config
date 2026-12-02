@@ -280,10 +280,10 @@
     "herdr-veil-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1796139113,
-        "narHash": "sha256-kGueA5sv0m4aE8vf5xjjUdrGRusr2D2XqbkWC9xGpLQ=",
+        "lastModified": 1796147389,
+        "narHash": "sha256-alXXBlXBaauGjksf+GrlCnLslEdUr1X3FSm80zTYz8E=",
         "ref": "main",
-        "rev": "2c8e00ea6a7dcf7e92f09b7b04fd2ef510e89923",
+        "rev": "9e5061082bcb2fed95f3bd79c8e900cb9e9341c6",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/isac322/herdr-veil.git"
@@ -337,10 +337,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796143460,
-        "narHash": "sha256-IQOUnTGItTloHomwrn+h3FzMdFLSVYU3WatX+e0a6qI=",
+        "lastModified": 1796177559,
+        "narHash": "sha256-LR7uN1vcwcMDsWpyAVo16aiT4xb5IBcah4jQUcxN22s=",
         "ref": "refs/heads/main",
-        "rev": "f203ac0b2912b3ae147bc1a6a2c82ddb940d2e3e",
+        "rev": "f27848167033195cd3ba0af880175f52387f3794",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -540,10 +540,10 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1796020869,
-        "narHash": "sha256-jUnXp3BS27F5TjsJ9xoY1wd+FWLFX8XU2AI+4c2gSBo=",
+        "lastModified": 1796052521,
+        "narHash": "sha256-bUJQB423DC26pCIu4+DcBunRJwoyz7GZxKD/k/NKUjg=",
         "ref": "nixpkgs-unstable",
-        "rev": "7687e73ff4391c39d61e37f5628756e47bfb0cdf",
+        "rev": "19160084b0cc42000496021458929aa1b5c34f81",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
@@ -635,10 +635,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1796037704,
-        "narHash": "sha256-RPXxaeH+QYru3gHcECgrhECLiFpFBjnzrg+/bXbpNQQ=",
+        "lastModified": 1796151532,
+        "narHash": "sha256-63hPYv/hYH04y0RhFwlmJSgnT9QKLQ26Uza3GWH0x5U=",
         "ref": "master",
-        "rev": "b444040d9bdb292abbd223922d24d57f7ee8b7cd",
+        "rev": "5543c39be2dcdd4e126736a764789e7ed7af4f74",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
