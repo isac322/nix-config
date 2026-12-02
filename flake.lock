@@ -277,24 +277,6 @@
         "url": "https://github.com/herdrdev/herdr-core.git"
       }
     },
-    "herdr-veil-source": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796198619,
-        "narHash": "sha256-Zq9hl2z7aqwCB9X69WJjj+vhxx6KrlPoohL3gEgtvCs=",
-        "ref": "main",
-        "rev": "63cae55c1b5186f75c2e0abc75647a333e85b8cf",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/isac322/herdr-veil.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/isac322/herdr-veil.git"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -616,7 +598,6 @@
         "determinate": "determinate",
         "gentle-ai": "gentle-ai",
         "herdr-core": "herdr-core",
-        "herdr-veil-source": "herdr-veil-source",
         "home-manager": "home-manager",
         "humanizer": "humanizer",
         "impeccable": "impeccable",

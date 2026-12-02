@@ -74,10 +74,6 @@
       url = "git+https://github.com/isac322/pi-codegraph.git?ref=main&shallow=1";
       flake = false;
     };
-    herdr-veil-source = {
-      url = "git+https://github.com/isac322/herdr-veil.git?ref=main&shallow=1";
-      flake = false;
-    };
 
     # Sources whose upstream does not publish a release manifest with a
     # complete dependency graph. Their own lock files are consumed directly.
@@ -143,7 +139,6 @@
       beardriveChecksums = builtins.toFile "beardrive-checksums.txt" releaseSnapshots.beardriveChecksums;
       sourceInputs = {
         camofoxBrowser = inputs.camofox-browser-source;
-        herdrVeil = inputs.herdr-veil-source;
         piCodegraph = inputs.pi-codegraph-source;
         piAnthropicWebFetch = inputs.pi-anthropic-web-fetch-source;
         piGoogleUrlContext = inputs.pi-google-url-context-source;

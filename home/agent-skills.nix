@@ -32,10 +32,11 @@ let
   # Impeccable generates harness-specific builds of one skill. The .agents
   # build is upstream's target for ~/.agents/skills; the .claude build uses
   # Claude Code's slash-command and question-tool wording.
+  # Shared harness skills live under ~/.agents/skills for OMP and Codex.
   # `herdr-veil` stays in sharedHarnessSkillSources only: Claude Code receives
   # it exclusively via `--plugin-dir` inside Herdr sessions (home/claude-launcher.nix).
   sharedHarnessSkillSources = {
-    herdr-veil = "${inputs.herdr-veil-source}/agents";
+    herdr-veil = "${pkgs.herdr-veil}/share/herdr-veil/agents";
     impeccable = "${inputs.impeccable}/.agents/skills/impeccable";
   };
   claudeHarnessSkillSources = {

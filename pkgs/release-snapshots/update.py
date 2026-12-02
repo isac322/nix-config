@@ -405,6 +405,16 @@ def build_snapshot(previous_snapshot: dict[str, Any] | None) -> dict[str, Any]:
                 "herdr-keepd-linux-x86_64.tar.gz",
             ],
         ),
+        "herdrVeil": latest(
+            "herdrVeil",
+            "isac322/herdr-veil",
+            "v",
+            lambda _version: [
+                "herdr-veil-macos-aarch64.tar.gz",
+                "herdr-veil-linux-aarch64.tar.gz",
+                "herdr-veil-linux-x86_64.tar.gz",
+            ],
+        ),
         "langfuse": npm_latest("langfuse-cli", include_dependencies=True),
         "ntn": ntn_release(),
         "omo": latest(
