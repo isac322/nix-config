@@ -39,7 +39,6 @@ let
         makeWrapper ${lib.getExe pkgs.agy-hindsight} $out/bin/agy-hindsight \
           --set-default AGY_HINDSIGHT_API_URL ${lib.escapeShellArg hindsight.apiUrl} \
           --set-default AGY_HINDSIGHT_BANK ${lib.escapeShellArg hindsight.bank} \
-          --set-default AGY_HINDSIGHT_GLOBAL_SCOPE ${if hindsight.globalScope then "1" else "0"} \
           --run ${lib.escapeShellArg ''if [ -z "''${HINDSIGHT_API_TOKEN:-}" ]; then HINDSIGHT_API_TOKEN=$(${hindsightTokenCommand} 2>/dev/null) || HINDSIGHT_API_TOKEN=; export HINDSIGHT_API_TOKEN; fi''}
       '';
   bridge = lib.getExe hindsightBridge;
@@ -215,8 +214,8 @@ in
   config = {
     assertions = [
       {
-        assertion = hindsight.scoping == "per-project-tagged";
-        message = "pkgs/agy-hindsight implements only Hindsight's per-project-tagged scoping.";
+        assertion = hindsight.scoping == "per-project";
+        message = "pkgs/agy-hindsight implements only Hindsight's per-project scoping.";
       }
       {
         assertion =

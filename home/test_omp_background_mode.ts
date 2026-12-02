@@ -45,7 +45,7 @@ function deployOmpFromHome(nixHomeDir: string, ompDir: string, ompRulesPath: str
 	const cfgFull =
 		`${removeTrailingNewline(cfgBase)}\n` +
 		`skills:\n  ignoredSkills:\n${policySkills.map((n) => `    - ${JSON.stringify(n)}\n`).join("")}` +
-		`hindsight:\n  apiUrl: "https://hindsight-api.bhyoo.com"\n  scoping: per-project-tagged\n  globalScope: true\n`;
+		`hindsight:\n  apiUrl: "https://hindsight-api.bhyoo.com"\n  scoping: per-project\n`;
 	writeFileEnsureDir(join(ompDir, "config.yml"), cfgFull);
 
 	const ompSegments = segments.filter((s) => s.harnesses.includes("omp"));

@@ -422,9 +422,8 @@ Home Manager의 `programs.antigravity-cli`(`mutableSettings = true`)로 병합 �
 확인창을 건너뛰며, `AGY_NO_AUTO_TRUST=1`로 이 동작을 끌 수 있다.
 
 Hindsight 범위는 `lib/hindsight.nix` 하나로 정하고 OMP 설정과 agy bridge
-(`pkgs/agy-hindsight`)가 같이 읽는다. bank 하나에 project write는
-`project:<primary checkout 이름 소문자>` 태그를 붙이고, recall은 그 태그와 태그 없는
-전역 memory를 함께 읽는다. bridge는 대화의 첫 model 호출 때 mental model과 recall을
+(`pkgs/agy-hindsight`)가 같이 읽는다. project마다 bank를 따로 쓰며(`omp-<primary checkout
+이름 소문자>`), tag나 전역 memory는 쓰지 않는다. bridge는 대화의 첫 model 호출 때 mental model과 recall을
 system message로 넣고, 사용자 turn 3번마다 대화 전체를 대화 id를 document id로 저장하며,
 MCP `recall`/`retain`/`reflect`는 client의 MCP root로 project를 정한다. subagent
 대화와 다른 agent가 띄운 실행(`PI_SESSION_FILE` 또는 `ANTIGRAVITY_AGENT=1`)에서는

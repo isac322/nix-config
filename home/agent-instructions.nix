@@ -137,7 +137,6 @@ let
       hindsight:
         apiUrl: ${builtins.toJSON hindsight.apiUrl}
         scoping: ${hindsight.scoping}
-        globalScope: ${lib.boolToString hindsight.globalScope}
     ''
   );
 

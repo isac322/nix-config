@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Hindsight long-term memory for the Antigravity CLI (agy), scoped like OMP.
 
-OMP runs Hindsight in `per-project-tagged` mode: every agent writes to one
-shared bank, project-scoped writes carry a `project:<name>` tag, and recall
-filters on that tag with `tags_match: any`, so untagged ("global") memories
-surface in every project. The project name is the lowercased basename of the
-repository's primary checkout, so every linked worktree of a repository shares
-one tag. This program reproduces that contract for agy so both agents read and
-write the same memories:
+OMP runs Hindsight in `per-project` mode: each project has its own bank,
+`<bank>-<project>`, with no tags and no shared global scope. The project name
+is the lowercased basename of the repository's primary checkout, so every
+linked worktree of a repository shares one bank. This program reproduces that
+contract for agy so both agents read and write the same memories:
 
   hook pre-invocation   first model call of a conversation: inject the
                         project's mental models and a recall for the prompt
@@ -42,14 +40,13 @@ RECALL_TYPES = ["world", "experience"]
 RECALL_MAX_QUERY_CHARS = 800
 RETAIN_EVERY_N_TURNS = 3
 MENTAL_MODEL_BUDGET_CHARS = 16_000
-TAGS_MATCH = "any"
+BANK_SEPARATOR = "-"
 PREAMBLE = (
     "Relevant memories from past conversations (prioritize recent when conflicting). "
     "Only use memories that are directly useful to continue this conversation; ignore the rest:"
 )
 # `context` names the writer for Hindsight's extraction; OMP sends "omp".
 RETAIN_CONTEXT = "agy"
-PROJECT_TAG_PREFIX = "project:"
 
 # The PreInvocation hook runs under a 30 s agy timeout; recall alone can take ~10 s.
 RECALL_TIMEOUT_S = 25
@@ -70,7 +67,6 @@ class Config:
         self.bank = env.get("AGY_HINDSIGHT_BANK", "omp")
         # Same variable OMP reads; the wrapper fills it from the machine's secret store.
         self.token = env.get("HINDSIGHT_API_TOKEN", "")
-        self.global_scope = env.get("AGY_HINDSIGHT_GLOBAL_SCOPE") == "1"
         self.state_dir = Path(
             env.get("AGY_HINDSIGHT_STATE_DIR")
             or Path(env.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "agy-hindsight"
@@ -114,8 +110,9 @@ def project_label(directory: str) -> str:
     return name or "unknown"
 
 
-def project_tags(directory: str) -> list[str]:
-    return [PROJECT_TAG_PREFIX + project_label(directory)]
+def bank_id(cfg: Config, directory: str) -> str:
+    """OMP's computeBankScope() for `per-project`: `<bank>-<project label>`."""
+    return f"{cfg.bank}{BANK_SEPARATOR}{project_label(directory)}"
 
 
 # ---------------------------------------------------------------------------
@@ -133,12 +130,7 @@ def _request(cfg: Config, method: str, path: str, body: dict | None, timeout: fl
     headers = {"content-type": "application/json", "accept": "application/json"}
     if cfg.token:
         headers["authorization"] = f"Bearer {cfg.token}"
-    req = urllib.request.Request(
-        f"{cfg.api_url}/v1/default/banks/{urllib.request.quote(cfg.bank, safe='')}{path}",
-        data=data,
-        method=method,
-        headers=headers,
-    )
+    req = urllib.request.Request(f"{cfg.api_url}/v1/default{path}", data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read()
@@ -150,33 +142,50 @@ def _request(cfg: Config, method: str, path: str, body: dict | None, timeout: fl
     return json.loads(raw) if raw else {}
 
 
-def recall(cfg: Config, query: str, tags: list[str], timeout: float = REQUEST_TIMEOUT_S) -> list[dict]:
+def bank_path(bank: str, suffix: str = "") -> str:
+    return f"/banks/{urllib.request.quote(bank, safe='')}{suffix}"
+
+
+def ensure_bank(cfg: Config, bank: str) -> None:
+    """Create the bank before the first write, as OMP's ensureBankExists() does.
+
+    The PUT is idempotent. A failure is only logged: the retain that follows
+    reports a missing bank more clearly.
+    """
+    try:
+        _request(cfg, "PUT", bank_path(bank), {}, REQUEST_TIMEOUT_S)
+    except HindsightError as err:
+        log(cfg, f"ensure bank {bank}: {err}")
+
+
+def recall(cfg: Config, bank: str, query: str, timeout: float = REQUEST_TIMEOUT_S) -> list[dict]:
     body = {
         "query": query,
         "types": RECALL_TYPES,
         "max_tokens": RECALL_MAX_TOKENS,
         "budget": RECALL_BUDGET,
-        "tags": tags,
-        "tags_match": TAGS_MATCH,
     }
-    return _request(cfg, "POST", "/memories/recall", body, timeout).get("results") or []
+    return _request(cfg, "POST", bank_path(bank, "/memories/recall"), body, timeout).get("results") or []
 
 
-def reflect(cfg: Config, query: str, context: str | None, tags: list[str]) -> str:
-    body = {"query": query, "budget": "low", "tags": tags, "tags_match": TAGS_MATCH}
+def reflect(cfg: Config, bank: str, query: str, context: str | None) -> str:
+    body = {"query": query, "budget": "low"}
     if context:
         body["context"] = context
-    return (_request(cfg, "POST", "/reflect", body, REFLECT_TIMEOUT_S).get("text") or "").strip()
+    return (_request(cfg, "POST", bank_path(bank, "/reflect"), body, REFLECT_TIMEOUT_S).get("text") or "").strip()
 
 
-def retain(cfg: Config, items: list[dict]) -> None:
-    _request(cfg, "POST", "/memories", {"items": items, "async": True}, RETAIN_TIMEOUT_S)
+def retain(cfg: Config, bank: str, items: list[dict]) -> None:
+    ensure_bank(cfg, bank)
+    _request(cfg, "POST", bank_path(bank, "/memories"), {"items": items, "async": True}, RETAIN_TIMEOUT_S)
 
 
-def list_mental_models(cfg: Config, timeout: float = REQUEST_TIMEOUT_S) -> list[dict]:
+def list_mental_models(cfg: Config, bank: str, timeout: float = REQUEST_TIMEOUT_S) -> list[dict]:
     models: list[dict] = []
     while True:
-        page = _request(cfg, "GET", f"/mental-models?detail=content&limit=100&offset={len(models)}", None, timeout)
+        page = _request(
+            cfg, "GET", bank_path(bank, f"/mental-models?detail=content&limit=100&offset={len(models)}"), None, timeout
+        )
         items = page.get("items") or []
         models.extend(items)
         total = page.get("total")
@@ -225,14 +234,8 @@ def _truncate_to(text: str, max_chars: int) -> str:
     return text[: max(0, max_chars - 1)] + "…"
 
 
-def visible_mental_models(models: list[dict], tags: list[str]) -> list[dict]:
-    visible = [
-        m
-        for m in models
-        if isinstance(m.get("content"), str)
-        and m["content"].strip()
-        and (not m.get("tags") or any(t in tags for t in m["tags"]))
-    ]
+def visible_mental_models(models: list[dict]) -> list[dict]:
+    visible = [m for m in models if isinstance(m.get("content"), str) and m["content"].strip()]
     return sorted(visible, key=lambda m: str(m.get("name", "")).casefold())
 
 
@@ -358,14 +361,14 @@ def pre_invocation(payload: dict, cfg: Config) -> dict:
     transcript = read_transcript(payload.get("transcriptPath"))
     if transcript.user_turns != 1 or transcript.injected:
         return {}
-    tags = project_tags(session_directory(payload))
+    bank = bank_id(cfg, session_directory(payload))
     query = truncate_recall_query(transcript.latest_prompt)
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        models_job = pool.submit(list_mental_models, cfg, RECALL_TIMEOUT_S)
-        recall_job = pool.submit(recall, cfg, query, tags, RECALL_TIMEOUT_S) if query else None
+        models_job = pool.submit(list_mental_models, cfg, bank, RECALL_TIMEOUT_S)
+        recall_job = pool.submit(recall, cfg, bank, query, RECALL_TIMEOUT_S) if query else None
         blocks = []
         try:
-            blocks.append(render_mental_models(visible_mental_models(models_job.result(), tags)))
+            blocks.append(render_mental_models(visible_mental_models(models_job.result())))
         except HindsightError as err:
             log(cfg, f"mental models: {err}")
         if recall_job is not None:
@@ -426,11 +429,10 @@ def retain_session(cfg: Config, conversation_id: str, path: str, directory: str)
         "document_id": conversation_id,
         "context": RETAIN_CONTEXT,
         "metadata": {"session_id": conversation_id},
-        "tags": project_tags(directory),
     }
     if transcript.messages[0].get("timestamp"):
         item["timestamp"] = transcript.messages[0]["timestamp"]
-    retain(cfg, [item])
+    retain(cfg, bank_id(cfg, directory), [item])
     state = _state_path(cfg, conversation_id)
     state.parent.mkdir(parents=True, exist_ok=True)
     tmp = state.with_suffix(".tmp")
@@ -452,7 +454,7 @@ def log(cfg: Config, message: str) -> None:
 # MCP server
 
 
-def tool_definitions(cfg: Config) -> list[dict]:
+def tool_definitions() -> list[dict]:
     item_props = {
         "content": {"type": "string", "description": "self-contained fact"},
         "context": {"type": "string", "description": "source context"},
@@ -461,18 +463,6 @@ def tool_definitions(cfg: Config) -> list[dict]:
         "Store ≥1 fact in long-term memory for future sessions.\n\n"
         "Use: durable, reusable knowledge—user preferences, project decisions, architectural choices; "
         "anything improving future responses. No ephemeral task state.\n\n"
-    )
-    if cfg.global_scope:
-        item_props["scope"] = {
-            "type": "string",
-            "enum": ["project", "global"],
-            "description": "storage scope; defaults to project, global is for durable cross-project knowledge",
-        }
-        retain_desc += (
-            "`scope: global` stores an item in the shared bank every project recalls; "
-            "reserve it for cross-project preferences and facts.\n"
-        )
-    retain_desc += (
         "Each item MUST be specific, self-contained: who, what, when, why. "
         "Batch related facts per call; deduplicated and consolidated."
     )
@@ -535,38 +525,35 @@ def tool_definitions(cfg: Config) -> list[dict]:
 
 
 def call_tool(cfg: Config, name: str, args: dict, directory: str) -> str:
-    tags = project_tags(directory)
+    bank = bank_id(cfg, directory)
     if name == "recall":
-        results = recall(cfg, str(args.get("query", "")), tags)
+        results = recall(cfg, bank, str(args.get("query", "")))
         if not results:
             return "No relevant memories found."
         now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
         noun = "memory" if len(results) == 1 else "memories"
         return f"Found {len(results)} relevant {noun} (as of {now} UTC):\n\n{format_memories(results)}"
     if name == "reflect":
-        text = reflect(cfg, str(args.get("query", "")), args.get("context"), tags)
+        text = reflect(cfg, bank, str(args.get("query", "")), args.get("context"))
         return text or "No relevant information found to reflect on."
     if name == "retain":
         raw_items = args.get("items") or []
         if not isinstance(raw_items, list) or not raw_items:
             raise ValueError("items must be a non-empty array")
-        if any(isinstance(i, dict) and i.get("scope") == "global" for i in raw_items) and not cfg.global_scope:
-            raise ValueError("Hindsight global scope is off")
         now = dt.datetime.now(dt.timezone.utc).isoformat()
         items = []
         for raw in raw_items:
             if not isinstance(raw, dict) or not str(raw.get("content", "")).strip():
                 raise ValueError("every item needs non-empty content")
-            item = {
-                "content": str(raw["content"]).strip(),
-                "context": str(raw.get("context") or RETAIN_CONTEXT),
-                "document_id": str(uuid.uuid4()),
-                "timestamp": now,
-            }
-            if raw.get("scope") != "global":
-                item["tags"] = tags
-            items.append(item)
-        retain(cfg, items)
+            items.append(
+                {
+                    "content": str(raw["content"]).strip(),
+                    "context": str(raw.get("context") or RETAIN_CONTEXT),
+                    "document_id": str(uuid.uuid4()),
+                    "timestamp": now,
+                }
+            )
+        retain(cfg, bank, items)
         noun = "memory" if len(items) == 1 else "memories"
         return f"{len(items)} {noun} queued."
     raise ValueError(f"unknown tool: {name}")
@@ -621,7 +608,7 @@ def serve_mcp(cfg: Config, enabled: bool, stdin=sys.stdin, stdout=sys.stdout) ->
                 "serverInfo": {"name": "agy-hindsight", "version": "1.0.0"},
             }
         elif method == "tools/list":
-            result = {"tools": tool_definitions(cfg) if enabled else []}
+            result = {"tools": tool_definitions() if enabled else []}
         elif method == "tools/call":
             if not enabled:
                 result = {"content": [{"type": "text", "text": "Memory is off for agent-started runs."}], "isError": True}

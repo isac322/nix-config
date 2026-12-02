@@ -13,7 +13,7 @@
 # OMP hands PI_SESSION_FILE to every command its bash tool and eval kernels
 # run, and never sets it in its own process environment, so its presence means
 # "an OMP agent started this". agy marks the commands it runs the same way
-# with ANTIGRAVITY_AGENT=1, and both agents write the same Hindsight bank.
+# with ANTIGRAVITY_AGENT=1, and both agents write the same Hindsight banks.
 # Such runs get a one-process settings overlay that turns memory off; an `omp`
 # started from a terminal or an app is unchanged. A nested run that really
 # needs memory sets OMP_NESTED_MEMORY=1.

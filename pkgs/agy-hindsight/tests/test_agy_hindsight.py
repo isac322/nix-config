@@ -43,21 +43,27 @@ class FakeHindsight:
 
     def __call__(self, cfg, method, path, body, timeout):
         self.calls.append((method, path, body))
-        if path.startswith("/mental-models"):
+        if "/mental-models" in path:
             return {"items": self.models, "total": len(self.models)}
-        if path == "/memories/recall":
+        if path.endswith("/memories/recall"):
             return {"results": self.results}
-        if path == "/reflect":
+        if path.endswith("/reflect"):
             return {"text": "synthesis"}
         return {}
+
+    def posts(self):
+        return [(path, body) for method, path, body in self.calls if method == "POST"]
 
 
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.cfg = h.Config({"AGY_HINDSIGHT_API_URL": "http://hs", "AGY_HINDSIGHT_GLOBAL_SCOPE": "1",
+        self.cfg = h.Config({"AGY_HINDSIGHT_API_URL": "http://hs",
                              "AGY_HINDSIGHT_STATE_DIR": str(self.root / "state")})
+
+    def project_bank(self, name=None):
+        return f"/banks/omp-{(name or self.root.name).lower()}"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -96,15 +102,15 @@ class Request(Base):
 
 
 class ProjectLabel(Base):
-    def test_linked_worktree_shares_primary_checkout_tag(self):
+    def test_linked_worktree_shares_primary_checkout_bank(self):
         main = self.root / "My-Repo"
         main.mkdir()
         git("init", "-q", cwd=main)
         git("commit", "-q", "--allow-empty", "-m", "x", cwd=main)
         git("worktree", "add", "-q", str(self.root / "wt-feature"), cwd=main)
         (main / "sub").mkdir()
-        self.assertEqual(h.project_tags(str(main / "sub")), ["project:my-repo"])
-        self.assertEqual(h.project_tags(str(self.root / "wt-feature")), ["project:my-repo"])
+        self.assertEqual(h.bank_id(self.cfg, str(main / "sub")), "omp-my-repo")
+        self.assertEqual(h.bank_id(self.cfg, str(self.root / "wt-feature")), "omp-my-repo")
 
     def test_bare_repository_worktree_uses_bare_directory(self):
         seed = self.root / "seed"
@@ -144,12 +150,12 @@ class PreInvocation(Base):
     def payload(self, path, invocation=0):
         return {"invocationNum": invocation, "transcriptPath": path, "workspacePaths": [str(self.root)]}
 
-    def test_first_call_injects_scoped_models_and_project_recall(self):
+    def test_first_call_injects_project_bank_models_and_recall(self):
         fake = FakeHindsight(
             models=[
                 {"name": "User Preferences", "content": "prefers Korean", "tags": []},
-                {"name": "Project Decisions", "content": "use nix", "tags": [f"project:{self.root.name.lower()}"]},
-                {"name": "Project Decisions", "content": "other repo", "tags": ["project:elsewhere"]},
+                {"name": "Project Decisions", "content": "use nix", "tags": []},
+                {"name": "Empty", "content": "  ", "tags": []},
             ],
             results=[{"text": "fact one", "type": "world", "mentioned_at": "2026-11-01"}],
         )
@@ -158,12 +164,14 @@ class PreInvocation(Base):
         text = out["injectSteps"][0]["systemMessage"]["systemMessage"]
         self.assertIn("prefers Korean", text)
         self.assertIn("use nix", text)
-        self.assertNotIn("other repo", text)
+        self.assertNotIn("Empty", text)
         self.assertIn("- fact one [world] (2026-11-01)", text)
-        recall_body = next(b for m, p, b in fake.calls if p == "/memories/recall")
+        paths = {path for _, path, _ in fake.calls}
+        self.assertIn(self.project_bank() + "/memories/recall", paths)
+        self.assertTrue(any(p.startswith(self.project_bank() + "/mental-models") for p in paths))
+        recall_body = next(b for p, b in fake.posts() if p.endswith("/memories/recall"))
         self.assertEqual(recall_body["query"], "how do we deploy?")
-        self.assertEqual(recall_body["tags"], [f"project:{self.root.name.lower()}"])
-        self.assertEqual(recall_body["tags_match"], "any")
+        self.assertNotIn("tags", recall_body)
 
     def test_injects_once_per_conversation(self):
         fake = FakeHindsight(results=[{"text": "x"}])
@@ -200,11 +208,12 @@ class Retain(Base):
         fake = FakeHindsight()
         with patch.object(h, "_request", fake):
             h.retain_session(self.cfg, *spawned[0][1:])
-        method, path, body = fake.calls[0]
+        self.assertEqual(fake.calls[0], ("PUT", self.project_bank(), {}))
+        (path, body), = fake.posts()
         item = body["items"][0]
-        self.assertEqual((method, path, body["async"]), ("POST", "/memories", True))
+        self.assertEqual((path, body["async"]), (self.project_bank() + "/memories", True))
         self.assertEqual(item["document_id"], "c1")
-        self.assertEqual(item["tags"], [f"project:{self.root.name.lower()}"])
+        self.assertNotIn("tags", item)
         self.assertEqual(item["context"], "agy")
         self.assertIn("[role: user]\n[timestamp: 2026-11-17T00:00:00Z]\nc\n[user:end]", item["content"])
 
@@ -259,36 +268,28 @@ class Mcp(Base):
                  "params": {"name": "retain", "arguments": {"items": [{"content": "fact"}]}}},
             ])
         self.assertEqual(replies[1], {"jsonrpc": "2.0", "id": "roots-1", "method": "roots/list"})
-        self.assertEqual(fake.calls[0][2]["items"][0]["tags"], ["project:client-repo"])
+        self.assertEqual(fake.posts()[0][0], "/banks/omp-client-repo/memories")
 
-    def test_retain_scopes_project_and_global_items(self):
+    def test_retain_writes_untagged_items_to_project_bank(self):
         fake = FakeHindsight()
         with patch.object(h, "_request", fake), patch.object(h.os, "getcwd", return_value=str(self.root)):
-            result = self.call("retain", {"items": [{"content": "repo fact"},
-                                                    {"content": "user likes tea", "scope": "global"}]})
+            result = self.call("retain", {"items": [{"content": "repo fact"}, {"content": "user likes tea"}]})
         self.assertEqual(result["content"][0]["text"], "2 memories queued.")
-        items = fake.calls[0][2]["items"]
-        self.assertEqual(items[0]["tags"], [f"project:{self.root.name.lower()}"])
-        self.assertNotIn("tags", items[1])
+        (path, body), = fake.posts()
+        self.assertEqual(path, self.project_bank() + "/memories")
+        self.assertTrue(all("tags" not in item for item in body["items"]))
 
-    def test_global_retain_rejected_when_global_scope_off(self):
-        self.cfg.global_scope = False
-        fake = FakeHindsight()
-        with patch.object(h, "_request", fake):
-            result = self.call("retain", {"items": [{"content": "x", "scope": "global"}]})
-        self.assertTrue(result["isError"])
-        self.assertEqual(fake.calls, [])
-
-    def test_recall_and_reflect_are_project_scoped(self):
+    def test_recall_and_reflect_use_project_bank(self):
         fake = FakeHindsight(results=[{"text": "fact", "type": "experience"}])
         with patch.object(h, "_request", fake), patch.object(h.os, "getcwd", return_value=str(self.root)):
             recalled = self.call("recall", {"query": "q"})["content"][0]["text"]
             reflected = self.call("reflect", {"query": "q", "context": "c"})["content"][0]["text"]
         self.assertIn("Found 1 relevant memory", recalled)
         self.assertEqual(reflected, "synthesis")
-        for _, _, body in fake.calls:
-            self.assertEqual(body["tags"], [f"project:{self.root.name.lower()}"])
-            self.assertEqual(body["tags_match"], "any")
+        self.assertEqual([p for p, _ in fake.posts()],
+                         [self.project_bank() + "/memories/recall", self.project_bank() + "/reflect"])
+        for _, body in fake.posts():
+            self.assertNotIn("tags", body)
 
     def test_agent_started_run_exposes_no_tools(self):
         replies = self.run_mcp([{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}], enabled=False)
