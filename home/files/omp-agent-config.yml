@@ -82,7 +82,7 @@ modelRoles:
   vision: openai-codex/gpt-6.1-terra:low
   tiny: anthropic/claude-haiku-5-5:low, openai-codex/gpt-6.1-terra:low
   commit: anthropic/claude-haiku-5-5:low
-  judge: typesafe/jev-1.14.0
+  judge: liquid/d1.2
 find:
   enabled: true
 compaction:
