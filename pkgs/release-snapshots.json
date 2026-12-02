@@ -1,5 +1,5 @@
 {
-  "beardriveChecksums": "add6e1c682306bd8524a0a9f3819479d06dd844d5b2a0ceaa4152286501e9b7a  beardrive_0.19.0_darwin_amd64.tar.gz\n8957df00ac2df6e23b509043986029a52bdfcefefe0ac4d3f41bad8406cd8f92  beardrive_0.19.0_darwin_arm64.tar.gz\n478d0b1d2d70b542d16a6b9d91c0883774725d0918a68c878394d64f9f06d68c  beardrive_0.19.0_linux_amd64.tar.gz\n971a9511fccc8a91c9849bb45a16ab79487aa8a7e83bc28b3334a31da7faf320  beardrive_0.19.0_linux_arm64.tar.gz\n",
+  "beardriveChecksums": "b42fb4f48d6215e6db0cb6654063a03b95f18ef9ea79909a1f307efc4ea5b172  beardrive_0.20.0_darwin_amd64.tar.gz\n2ed218b1956e1aed7bd2d7f7813a3598ad5e09fb9fd6d6196b368fcdefb32b73  beardrive_0.20.0_darwin_arm64.tar.gz\ne8ad6d8dec6bac67f8d293a97c7412a6ea0f9085414fd76d5767bc0104c107e6  beardrive_0.20.0_linux_amd64.tar.gz\ncd962e8a49f325e19be127446b48bea76aa3ece03460b4f9e29e1b45d12a3902  beardrive_0.20.0_linux_arm64.tar.gz\n",
   "npmSourceOverrides": {
     "piCodegraph": {}
   },
@@ -161,29 +161,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.13/herdr-keep-client.tar.gz",
-          "digest": "sha256:70f38dbee6c4a6c18fd847362f71701a673da915822911d3168f0047ce5b66c0",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.14/herdr-keep-client.tar.gz",
+          "digest": "sha256:f6003d037ff226a8c9daa6e88a810e4ffdd8f62a4946dbf578270ae8516465dd",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.13/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:bafec918748d0b30088fa8eda7cdfc693f7fa09ede0417fff5ed9e116251ff7a",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.14/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:19b5e967b9ff3eecc898b593e749ae5de9a85c1a89efb929f7ef82359e16ab1b",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.13/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:48d7d470a453bd12a6a7be754544dd9216aabc1801f65b6e0e323694dc5ec364",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.14/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:dfccbcca728ff725613b8448de5160b1939c91394bb8bc7b9c7936ef9ed8cc3c",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.13/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:58b6222cfa30bd48aed14ba1db7da6bc61d9f191ea2f23ad8b8949fd35210c0e",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.14/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:bb370d5044a18ec7d1fde099980eea36b435444f7135d2452d007c5de69b61c3",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.13"
+      "tag_name": "v0.1.14"
     },
     "langfuse": {
       "dependencies": {},
