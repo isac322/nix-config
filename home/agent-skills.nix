@@ -24,7 +24,6 @@ let
   externalSkillSources = {
     comment-writer = "${inputs.gentle-ai}/skills/comment-writer";
     herdr-core = "${inputs.herdr-core}/skills/herdr-core";
-    herdr-veil = "${inputs.herdr-veil-source}/agents";
     humanizer = inputs.humanizer;
     writing-clearly-and-concisely = "${inputs.agent-toolkit}/skills/writing-clearly-and-concisely";
   };
@@ -33,7 +32,10 @@ let
   # Impeccable generates harness-specific builds of one skill. The .agents
   # build is upstream's target for ~/.agents/skills; the .claude build uses
   # Claude Code's slash-command and question-tool wording.
+  # `herdr-veil` stays in sharedHarnessSkillSources only: Claude Code receives
+  # it exclusively via `--plugin-dir` inside Herdr sessions (home/claude-launcher.nix).
   sharedHarnessSkillSources = {
+    herdr-veil = "${inputs.herdr-veil-source}/agents";
     impeccable = "${inputs.impeccable}/.agents/skills/impeccable";
   };
   claudeHarnessSkillSources = {

@@ -22,7 +22,7 @@ sops.chmod(0o700)
 
 def render(darwin):
     expression = f'''import {source} {{
-      writeText = name: text: "{root}/no-memory.yml";
+      writeText = name: text: "{root}/" + name;
       writeTextFile = attrs: attrs.text;
       isDarwin = {str(darwin).lower()};
       sops = {json.dumps(str(sops))};
@@ -37,7 +37,7 @@ def render(darwin):
 
 def run(launcher, overrides):
     env = {k: v for k, v in os.environ.items()
-           if k not in {"PI_SESSION_FILE", "OMP_NESTED_MEMORY", "HINDSIGHT_API_TOKEN"}}
+           if k not in {"PI_SESSION_FILE", "ANTIGRAVITY_AGENT", "OMP_NESTED_MEMORY", "HINDSIGHT_API_TOKEN", "HC_TERMINAL_ID"}}
     env.update(overrides)
     return subprocess.run(["/bin/sh", str(launcher), "--version"], env=env,
                           text=True, capture_output=True)
@@ -46,11 +46,25 @@ def run(launcher, overrides):
 linux = render(False)
 darwin = render(True)
 for launcher in (linux, darwin):
+    # Outside Herdr, non-nested: token loaded + no-herdr-veil overlay injected
     result = run(launcher, {"HINDSIGHT_API_TOKEN": "explicit-qa-token"})
     assert result.returncode == 0 and "token=explicit-qa-token" in result.stdout
+    assert "omp-no-herdr-veil.yml" in result.stdout and "omp-nested-no-memory.yml" not in result.stdout
+
+    # Inside Herdr, non-nested: token loaded + no-herdr-veil overlay omitted
+    result = run(launcher, {"HINDSIGHT_API_TOKEN": "explicit-qa-token", "HC_TERMINAL_ID": "t42"})
+    assert result.returncode == 0 and "token=explicit-qa-token" in result.stdout
+    assert "omp-no-herdr-veil.yml" not in result.stdout and "omp-nested-no-memory.yml" not in result.stdout
+
+    # Outside Herdr, nested: token skipped + both overlays injected
     result = run(launcher, {"PI_SESSION_FILE": "nested", "QA_SOPS_MODE": "fail"})
     assert result.returncode == 0 and "token=unset" in result.stdout
-    assert "arg=--config" in result.stdout and "no-memory.yml" in result.stdout
+    assert "omp-nested-no-memory.yml" in result.stdout and "omp-no-herdr-veil.yml" in result.stdout
+
+    # Inside Herdr, nested: token skipped + only no-memory overlay injected
+    result = run(launcher, {"PI_SESSION_FILE": "nested", "QA_SOPS_MODE": "fail", "HC_TERMINAL_ID": "t42"})
+    assert result.returncode == 0 and "token=unset" in result.stdout
+    assert "omp-nested-no-memory.yml" in result.stdout and "omp-no-herdr-veil.yml" not in result.stdout
 result = run(linux, {})
 assert result.returncode == 0 and "token=synthetic-qa-token" in result.stdout
 for mode in ("empty", "fail"):
@@ -59,5 +73,5 @@ for mode in ("empty", "fail"):
     assert "token is missing or inaccessible" in result.stderr
 result = run(linux, {"PI_SESSION_FILE": "nested", "OMP_NESTED_MEMORY": "1"})
 assert result.returncode == 0 and "token=synthetic-qa-token" in result.stdout
-assert "arg=--config" not in result.stdout
-print("PASS: env override, SOPS load/failure/empty, nested no-memory and opt-in; Darwin syntax/env/nested paths.")
+assert "omp-nested-no-memory.yml" not in result.stdout and "omp-no-herdr-veil.yml" in result.stdout
+print("PASS: env override, SOPS load/failure/empty, nested no-memory, Herdr veil gating, and opt-in; Darwin syntax/env/nested paths.")

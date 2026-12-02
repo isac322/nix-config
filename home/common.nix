@@ -305,13 +305,75 @@ let
   # merges this set into that file instead of replacing it. The alternative,
   # a system-wide managed-mcp.json, takes exclusive control of MCP and would
   # suppress the claude.ai connectors and every plugin-provided server.
+  #
+  # `herdr-veil` is omitted here and injected per-session via `--plugin-dir`
+  # in `claude-launcher.nix` only when `$HC_TERMINAL_ID` is set.
   claudeMcpServers =
     remoteMcpServers
     // {
       codegraph = codegraphMcpServer;
-      "herdr-veil" = herdrVeilMcpServer;
     }
     // lib.optionalAttrs camofoxCfg.enable { camofox = camofoxMcpServer "claude"; };
+
+  herdrVeilClaudePlugin = pkgs.linkFarm "herdr-veil-claude-plugin" [
+    {
+      name = ".claude-plugin/plugin.json";
+      path = pkgs.writeText "herdr-veil-claude-plugin.json" (
+        builtins.toJSON {
+          name = "herdr-veil";
+          version = pkgs.herdr-veil.version;
+          description = "Blind secret handoff through Herdr.app";
+        }
+      );
+    }
+    {
+      name = ".mcp.json";
+      path = pkgs.writeText "herdr-veil-claude-mcp.json" (
+        builtins.toJSON {
+          mcpServers = {
+            "herdr-veil" = herdrVeilMcpServer;
+          };
+        }
+      );
+    }
+    {
+      name = "skills/herdr-veil/SKILL.md";
+      path = "${pkgs.herdr-veil}/share/herdr-veil/agents/SKILL.md";
+    }
+  ];
+
+  claudeLauncher =
+    import ./claude-launcher.nix
+      {
+        inherit (pkgs) writeTextFile;
+      }
+      {
+        target = lib.getExe agents.claude-code;
+        herdrVeilPluginDir = herdrVeilClaudePlugin;
+      };
+
+  claudePackage =
+    pkgs.runCommand "claude-code-wrapped-${agents.claude-code.version or "0"}"
+      {
+        meta.mainProgram = "claude";
+      }
+      ''
+        shopt -s nullglob dotglob
+        mkdir -p "$out/bin"
+        for entry in ${agents.claude-code}/*; do
+          name=$(basename "$entry")
+          if [ "$name" != "bin" ]; then
+            ln -s "$entry" "$out/$name"
+          fi
+        done
+        for bin in ${agents.claude-code}/bin/*; do
+          name=$(basename "$bin")
+          if [ "$name" != "claude" ]; then
+            ln -s "$bin" "$out/bin/$name"
+          fi
+        done
+        ln -s ${lib.escapeShellArg (lib.getExe claudeLauncher)} "$out/bin/claude"
+      '';
 
   # Static Codex settings, provider definitions, features, and MCP servers live
   # in `/etc/codex/config.toml` (modules/common.nix). `codex-launcher.nix`
@@ -518,50 +580,50 @@ in
   # one legacy entry copied the other system-layer server back in, and every
   # switch traded `camofox` for `codegraph` and back.
   home.activation.codexMigrateLegacyUserMcp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    config="$HOME/.codex/config.toml"
+        config="$HOME/.codex/config.toml"
 
-    if [ -r "$config" ]; then
-      ${pkgs.python3.withPackages (ps: [ ps.tomlkit ])}/bin/python3 -c '
-import os, sys, tempfile
-from collections.abc import MutableMapping
-import tomlkit
+        if [ -r "$config" ]; then
+          ${pkgs.python3.withPackages (ps: [ ps.tomlkit ])}/bin/python3 -c '
+    import os, sys, tempfile
+    from collections.abc import MutableMapping
+    import tomlkit
 
-path, dry_run = sys.argv[1], sys.argv[2] != ""
-try:
-    with open(path, encoding="utf-8") as f:
-        doc = tomlkit.parse(f.read())
-except Exception as exc:
-    print(f"codex-migrate-legacy-mcp: skipping unparseable {path}: {exc}", file=sys.stderr)
-    sys.exit(0)
-servers = doc.get("mcp_servers")
-if not isinstance(servers, MutableMapping):
-    sys.exit(0)
-legacy = [
-    name for name in ("codegraph", "camofox", "herdr-veil")
-    if isinstance(servers.get(name), MutableMapping)
-    and str(servers[name].get("command", "")).startswith("/nix/store/")
-]
-if not legacy:
-    sys.exit(0)
-if dry_run:
-    print(f"codex-migrate-legacy-mcp: would remove legacy /nix/store MCP entries {legacy} from {path}.", file=sys.stderr)
-    sys.exit(0)
-for name in legacy:
-    del servers[name]
-if not servers:
-    del doc["mcp_servers"]
-fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".config.toml.")
-try:
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(tomlkit.dumps(doc))
-    os.chmod(tmp, os.stat(path).st_mode & 0o777)
-    os.replace(tmp, path)
-except BaseException:
-    os.unlink(tmp)
-    raise
-print(f"codex-migrate-legacy-mcp: removed legacy /nix/store MCP entries {legacy} from {path}.", file=sys.stderr)
-' "$config" "$DRY_RUN_CMD"
-    fi
+    path, dry_run = sys.argv[1], sys.argv[2] != ""
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = tomlkit.parse(f.read())
+    except Exception as exc:
+        print(f"codex-migrate-legacy-mcp: skipping unparseable {path}: {exc}", file=sys.stderr)
+        sys.exit(0)
+    servers = doc.get("mcp_servers")
+    if not isinstance(servers, MutableMapping):
+        sys.exit(0)
+    legacy = [
+        name for name in ("codegraph", "camofox", "herdr-veil")
+        if isinstance(servers.get(name), MutableMapping)
+        and str(servers[name].get("command", "")).startswith("/nix/store/")
+    ]
+    if not legacy:
+        sys.exit(0)
+    if dry_run:
+        print(f"codex-migrate-legacy-mcp: would remove legacy /nix/store MCP entries {legacy} from {path}.", file=sys.stderr)
+        sys.exit(0)
+    for name in legacy:
+        del servers[name]
+    if not servers:
+        del doc["mcp_servers"]
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".config.toml.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(tomlkit.dumps(doc))
+        os.chmod(tmp, os.stat(path).st_mode & 0o777)
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+    print(f"codex-migrate-legacy-mcp: removed legacy /nix/store MCP entries {legacy} from {path}.", file=sys.stderr)
+    ' "$config" "$DRY_RUN_CMD"
+        fi
   '';
 
   # Codex opens agent files with O_NOFOLLOW and reports a symlinked one as "agent
@@ -676,8 +738,9 @@ print(f"codex-migrate-legacy-mcp: removed legacy /nix/store MCP entries {legacy}
     # llm-agents tracks these upstreams daily and supplies matching cached
     # outputs for every platform this configuration manages.
     # `antigravity-cli` is installed via `programs.antigravity-cli.package` above;
-    # `codexPackage` wraps `agents.codex` with runtime proxy-origin injection.
-    agents.claude-code
+    # `claudePackage` wraps `agents.claude-code` with Herdr-only plugin injection;
+    # `codexPackage` wraps `agents.codex` with runtime proxy-origin and Herdr MCP injection.
+    claudePackage
     codexPackage
 
     # Official OMP and herdr-core standalone binaries. `nix run .#update-packages`

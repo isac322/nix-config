@@ -87,6 +87,7 @@ let
     mcp_servers = {
       codegraph = toCodexStdioMcp mcpServers.codegraph;
       "herdr-veil" = toCodexStdioMcp mcpServers.herdrVeil // {
+        enabled = false;
         tool_timeout_sec = 330;
       };
     }
@@ -134,5 +135,6 @@ in
     pkgs.git
   ];
 
-  environment.etc."codex/config.toml".source = tomlFormat.generate "codex-config.toml" codexSystemConfig;
+  environment.etc."codex/config.toml".source =
+    tomlFormat.generate "codex-config.toml" codexSystemConfig;
 }

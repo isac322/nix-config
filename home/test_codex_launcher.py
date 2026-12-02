@@ -67,6 +67,7 @@ def run(argv, home, extra_env=None):
             "CODEX_CUSTOM_API_KEY",
             "CLIPROXYAPI_ORIGIN",
             "CLIPROXYAPI_API_KEY",
+            "HC_TERMINAL_ID",
             "HOME",
         }
     }
@@ -327,4 +328,43 @@ for bad in (
     pairs = split_overrides(got["argv"], ["exec"])
     assert pairs == {"model_provider": '"openai"'}, (bad, pairs)
 
-print("PASS: codex launcher syntax, minimal URL injection, user TOML/-c precedence, env.sh fallback, pass-through, and privacy checks.")
+# 15. HC_TERMINAL_ID enables herdr-veil MCP only when non-empty and not in pass-through commands
+got = run(["exec"], home=home_empty, extra_env={"HC_TERMINAL_ID": ""})
+pairs = split_overrides(got["argv"], ["exec"])
+assert pairs == {"model_provider": '"openai"'}, pairs
+
+got = run(["exec"], home=home_empty, extra_env={"HC_TERMINAL_ID": "t42", **both_env})
+pairs = split_overrides(got["argv"], ["exec"])
+assert pairs == {
+    **expected_urls_only,
+    "experimental_realtime_ws_base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/realtime"',
+    "mcp_servers.herdr-veil.enabled": "true",
+}, pairs
+
+got = run(
+    ["exec"],
+    home=home_envsh,
+    extra_env={"CODEX_NO_CUSTOM_PROVIDER": "1", "HC_TERMINAL_ID": "t42"},
+)
+assert got["argv"] == [
+    "-c",
+    'model_provider="openai"',
+    "-c",
+    "mcp_servers.herdr-veil.enabled=true",
+    "exec",
+], got
+
+for pass_args in (
+    ["--help"],
+    ["-h"],
+    ["--version"],
+    ["-V"],
+    ["help"],
+    ["completion", "zsh"],
+):
+    assert (
+        run(pass_args, home=home_empty, extra_env={"HC_TERMINAL_ID": "t42", **both_env})["argv"]
+        == pass_args
+    ), pass_args
+
+print("PASS: codex launcher syntax, minimal URL injection, user TOML/-c precedence, env.sh fallback, pass-through, Herdr MCP gating, and privacy checks.")

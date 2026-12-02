@@ -16,6 +16,10 @@
 # Setting `CODEX_NO_CUSTOM_PROVIDER=1` selects `model_provider="openai"` before
 # user arguments so the default system `custom` provider is bypassed.
 #
+# When `HC_TERMINAL_ID` is set (running inside a Herdr terminal), enables the
+# system-declared `herdr-veil` MCP server (`enabled = false` in
+# `/etc/codex/config.toml`) for that session only.
+#
 # The script runs under /bin/sh and execs the real binary directly so on macOS
 # no non-platform executable sits in front of `codex` and TCC still charges
 # `codex`'s own grant.
@@ -38,6 +42,9 @@ writeTextFile {
     fi
 
     if [ "''${CODEX_NO_CUSTOM_PROVIDER:-}" = 1 ]; then
+      if [ -n "''${HC_TERMINAL_ID:-}" ]; then
+        exec "${target}" -c 'model_provider="openai"' -c 'mcp_servers.herdr-veil.enabled=true' "$@"
+      fi
       exec "${target}" -c 'model_provider="openai"' "$@"
     fi
 
@@ -266,6 +273,9 @@ writeTextFile {
       elif [ "$_effective_provider" = "cliproxyapi" ] && [ -n "$_cpa_origin" ]; then
         set -- "$@" -c "experimental_realtime_ws_base_url=\"''${_cpa_origin}/v1/realtime\""
       fi
+    fi
+    if [ -n "''${HC_TERMINAL_ID:-}" ]; then
+      set -- "$@" -c "mcp_servers.herdr-veil.enabled=true"
     fi
 
     _i=0
