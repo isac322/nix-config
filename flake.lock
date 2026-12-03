@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796230872,
-        "narHash": "sha256-9a7gXi6n3D0sDrTLAxe7nPuGnORAJLEUD5RdYAnQaIs=",
+        "lastModified": 1796271879,
+        "narHash": "sha256-6Z1TGu7XPMSZEXnRZM9VyoWw6y3qiJp6RNUXbZVXj48=",
         "ref": "master",
-        "rev": "143473a3f5ea6e53c3b3160ea2fa1bf0d57c2440",
+        "rev": "2804134ce5809d705ea299e4f98ad4552b065788",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -319,10 +319,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796262822,
-        "narHash": "sha256-dLlqeCWIairndj3SKbevD8qmhYTzasaV9ap89cSyWyE=",
+        "lastModified": 1796276810,
+        "narHash": "sha256-Tq+wbYfFkPpZPR3WoFnPDfrOMyDqeJSxDPvqTBKGBkg=",
         "ref": "refs/heads/main",
-        "rev": "773cfb9aefdccdb149e725118cd44f83cc9b120f",
+        "rev": "69b9fe284c5f6566bb6766bb6c87e6ee12ea0ce5",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"

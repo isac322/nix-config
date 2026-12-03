@@ -161,29 +161,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.16/herdr-keep-client.tar.gz",
-          "digest": "sha256:b1c649a045860646cbdde3498a487a5f44ac76c9477fe4d6b8c351724587c69f",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keep-client.tar.gz",
+          "digest": "sha256:c69f8e2adaa390a11a49556be4dd860a046411ed988c0cda23db18672737d637",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.16/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:2270c332484f9cb123eaac5de7322c90cccf22d5e2cda20f2eee118a81620bfa",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:93383299135e8cd0bbfc6bd91aa7b068e4fef7411b672129f61035e48e72ffae",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.16/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:470344c07f16ac55a94ca8c8ba23b302b69cd35c9269d42518ea84fab727d35a",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:b34bf58bbdec3c957adfd2b4be2b4355f79589473b1c341caac844aa4737633b",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.16/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:0bd48a24e5eab8a090d5c2cbcbbd1463e04620ed9ac2dd0335939a825bfcca61",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:f76b38bf0cea668108dbb741e8b4be0a92785f970ecc4ec1bc557b349c6cf0f1",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.16"
+      "tag_name": "v0.1.17"
     },
     "herdrVeil": {
       "assets": [
@@ -218,24 +218,24 @@
     "ntn": {
       "assets": [
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.34/ntn-aarch64-apple-darwin.tar.gz",
-          "digest": "sha256:0707ac7284bd81a7622de1a8fd1b7b0d98b1dd28190a7db2fe365dfde4eb9463",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.35/ntn-aarch64-apple-darwin.tar.gz",
+          "digest": "sha256:83d3e4cb407cf7b0c1917ab69c4cd81bf0874e708fccc6e156f62a91d980e43d",
           "name": "ntn-aarch64-apple-darwin.tar.gz"
         },
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.34/ntn-aarch64-unknown-linux-musl.tar.gz",
-          "digest": "sha256:4f3c2f0ec2b30daed12bb5d3b20797913246101c26b0ee87de3434667a3845bd",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.35/ntn-aarch64-unknown-linux-musl.tar.gz",
+          "digest": "sha256:7e0f2e7984c9166b07d15660a3e3f6c66bb9112960de439a423432b43ab9d8ad",
           "name": "ntn-aarch64-unknown-linux-musl.tar.gz"
         },
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.34/ntn-x86_64-unknown-linux-musl.tar.gz",
-          "digest": "sha256:4e3c0bc5fdddf3dc3e46629be5488360bb29ed43964485f8c9c5c2a75a1e049e",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.35/ntn-x86_64-unknown-linux-musl.tar.gz",
+          "digest": "sha256:559569552326723ec0a0c1e25d526582e761612cfc0a456a1880e65bab957e9b",
           "name": "ntn-x86_64-unknown-linux-musl.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.23.34"
+      "tag_name": "v0.23.35"
     },
     "omo": {
       "assets": [
@@ -400,24 +400,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-bN2Dcc049ww7pZ4l9LXe1H2yoiIaWmOQ7266zn7yM2hb+BBwCDKEb339tq1Q5mNDXfovPuaUmK3MLPejaMXIbw==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.3.0.tgz"
+        "integrity": "sha512-D+iSHK77iqluVaFM7V37NGQmPMaeLm4hPvfougvgXWvJWDivXtDhhf+nPCGUjfFDINBLiEOoKO0n4id+G9EexQ==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.4.0.tgz"
       },
-      "version": "68.3.0"
+      "version": "68.4.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-71ZvVodY8b/J6jZiaKS1GdbTE6cspuN5ogdy8hUkVptQZn3xUGkN+KjGj1FP1c4gMsY0lXMMc6lNLvgEJMwzSg==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.3.0.tgz"
+        "integrity": "sha512-d/aZWDOREPorWjnoF22OHhGaNNtmeyQuC27f+NhFLYf0lCpN375ltCo0uyb7NXHV0ZiSfYDXHI7zSZXRkpZZ9g==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.4.0.tgz"
       },
-      "version": "68.3.0"
+      "version": "68.4.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-0cJ2bysVB9Mc9jWMdjNyjwO7/8c20wC8zVg7AVC+mlhEYrmIpnEiYDFsulIev0Onw77lIgP+WccPb4WrtOia8g==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.3.0.tgz"
+        "integrity": "sha512-EKD8+ywdxVZO6r/U41ES/tSEsF/720LK3xglUqkgF5OeNllBcgK2bG2lk7sI7qhRaqLyxxwfZOpW3e1gmRP87Q==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.4.0.tgz"
       },
-      "version": "68.3.0"
+      "version": "68.4.0"
     }
   },
   "schema": 1
