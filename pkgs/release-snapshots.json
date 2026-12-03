@@ -188,24 +188,24 @@
     "herdrVeil": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-veil/releases/download/v0.1.1/herdr-veil-macos-aarch64.tar.gz",
-          "digest": "sha256:e7d2b0acded532dff1fe94fd872860ee03e17dec176769f918de2bc1a78303ae",
+          "browser_download_url": "https://github.com/isac322/herdr-veil/releases/download/v0.1.2/herdr-veil-macos-aarch64.tar.gz",
+          "digest": "sha256:e923f47586e682f2c6b4bc36070495610f264eed66734cf7357377f960c80a73",
           "name": "herdr-veil-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-veil/releases/download/v0.1.1/herdr-veil-linux-aarch64.tar.gz",
-          "digest": "sha256:d1814e901d7136d7d3b5fc37b42dfc1c25a7a992c8752302cbf81c061f279f31",
+          "browser_download_url": "https://github.com/isac322/herdr-veil/releases/download/v0.1.2/herdr-veil-linux-aarch64.tar.gz",
+          "digest": "sha256:7d729d0f48535b623f4808c44fd4fb7394141ba68897afe9cc58e867e9ae0533",
           "name": "herdr-veil-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-veil/releases/download/v0.1.1/herdr-veil-linux-x86_64.tar.gz",
-          "digest": "sha256:38acf0d338ebf8038526d01a3c26f6660139fccc5cdec2d653a480c1d5779102",
+          "browser_download_url": "https://github.com/isac322/herdr-veil/releases/download/v0.1.2/herdr-veil-linux-x86_64.tar.gz",
+          "digest": "sha256:d0f027ca04722ba49a8eede3e218d234ffa12adce1879de37f4fe3d5d16d9537",
           "name": "herdr-veil-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.1"
+      "tag_name": "v0.1.2"
     },
     "langfuse": {
       "dependencies": {},
