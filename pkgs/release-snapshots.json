@@ -161,29 +161,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keep-client.tar.gz",
-          "digest": "sha256:c69f8e2adaa390a11a49556be4dd860a046411ed988c0cda23db18672737d637",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:1297c40a105fae6b2193e590678ca0e562571daa4051cc9af0714f76fb65835f",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:93383299135e8cd0bbfc6bd91aa7b068e4fef7411b672129f61035e48e72ffae",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:01488cac4cb9739708267f545c80bf75b9fa99412c70dfabdf25b929e46b6183",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:b34bf58bbdec3c957adfd2b4be2b4355f79589473b1c341caac844aa4737633b",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:48bdf288db72399aee82d9525a2653cb0897505204002bb4d30326ff956bc13b",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.1.17/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:f76b38bf0cea668108dbb741e8b4be0a92785f970ecc4ec1bc557b349c6cf0f1",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:9558a5450a5cfda6dc4e36d204d3a445bb32b805d9ae4d7a31c29eae57e3b25a",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.17"
+      "tag_name": "v0.2.0"
     },
     "herdrVeil": {
       "assets": [
@@ -400,24 +400,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-D+iSHK77iqluVaFM7V37NGQmPMaeLm4hPvfougvgXWvJWDivXtDhhf+nPCGUjfFDINBLiEOoKO0n4id+G9EexQ==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.4.0.tgz"
+        "integrity": "sha512-Gb9lP/hpW44+bMkOBsW0bojDazVZ2YOHExJKhD8rqjUnXfcW69wNW2ucZARoIFiYDJDfTcxn84xlyAe1EQfCzA==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.5.0.tgz"
       },
-      "version": "68.4.0"
+      "version": "68.5.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-d/aZWDOREPorWjnoF22OHhGaNNtmeyQuC27f+NhFLYf0lCpN375ltCo0uyb7NXHV0ZiSfYDXHI7zSZXRkpZZ9g==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.4.0.tgz"
+        "integrity": "sha512-/1NjL2r0wP1vEtLJ4b73wgOJ+USsSwIzuN0AnXM8v3CwygPwVkaeregMkua/vvjS0VYGouMoifajVp7DMa1RFg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.5.0.tgz"
       },
-      "version": "68.4.0"
+      "version": "68.5.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-EKD8+ywdxVZO6r/U41ES/tSEsF/720LK3xglUqkgF5OeNllBcgK2bG2lk7sI7qhRaqLyxxwfZOpW3e1gmRP87Q==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.4.0.tgz"
+        "integrity": "sha512-UTCOTpMnaC1jp4Z7x2h72kToDSUsHhB3pKOlhUCTUYP1fpeDdmSJ7EiV+tMSVFyxmyp3Xiz64dw71GL9ZDFN8A==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.5.0.tgz"
       },
-      "version": "68.4.0"
+      "version": "68.5.0"
     }
   },
   "schema": 1
