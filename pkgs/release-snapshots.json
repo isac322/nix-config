@@ -218,24 +218,24 @@
     "ntn": {
       "assets": [
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.33/ntn-aarch64-apple-darwin.tar.gz",
-          "digest": "sha256:ba7ecb13d728547c54a4d3ae7d95b8dfb4a243fbf6ae164101643d5570c9a3e8",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.34/ntn-aarch64-apple-darwin.tar.gz",
+          "digest": "sha256:0707ac7284bd81a7622de1a8fd1b7b0d98b1dd28190a7db2fe365dfde4eb9463",
           "name": "ntn-aarch64-apple-darwin.tar.gz"
         },
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.33/ntn-aarch64-unknown-linux-musl.tar.gz",
-          "digest": "sha256:800e653512fa0aac80a76b63800d0a05f4606acc912afc150dd48064f0096a06",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.34/ntn-aarch64-unknown-linux-musl.tar.gz",
+          "digest": "sha256:4f3c2f0ec2b30daed12bb5d3b20797913246101c26b0ee87de3434667a3845bd",
           "name": "ntn-aarch64-unknown-linux-musl.tar.gz"
         },
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.33/ntn-x86_64-unknown-linux-musl.tar.gz",
-          "digest": "sha256:54f218fe6d99790ac9024dbbec6d073819507bd51a259cb2f0b944c613c109b2",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.34/ntn-x86_64-unknown-linux-musl.tar.gz",
+          "digest": "sha256:4e3c0bc5fdddf3dc3e46629be5488360bb29ed43964485f8c9c5c2a75a1e049e",
           "name": "ntn-x86_64-unknown-linux-musl.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.23.33"
+      "tag_name": "v0.23.34"
     },
     "omo": {
       "assets": [
@@ -400,24 +400,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-e+EvQEl1BhmOZ14zq4yGKl6TPSplZViN8cJcAgJ3DwZMgYMEJYBYTh9ygw8/mFriTl0Xt8tSUu3sUoaOlR5mLQ==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.2.0.tgz"
+        "integrity": "sha512-bN2Dcc049ww7pZ4l9LXe1H2yoiIaWmOQ7266zn7yM2hb+BBwCDKEb339tq1Q5mNDXfovPuaUmK3MLPejaMXIbw==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.3.0.tgz"
       },
-      "version": "68.2.0"
+      "version": "68.3.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-fokfEFQvZaSogBD+yPVfc7pYoMWZFj/hJle0TXl56Hhtw/E8AuX2d8s/mWbvlnG1SL1j3aaVU8yaJevxIz+Cfg==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.2.0.tgz"
+        "integrity": "sha512-71ZvVodY8b/J6jZiaKS1GdbTE6cspuN5ogdy8hUkVptQZn3xUGkN+KjGj1FP1c4gMsY0lXMMc6lNLvgEJMwzSg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.3.0.tgz"
       },
-      "version": "68.2.0"
+      "version": "68.3.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-CbANfBy1LPapMfpbQCu5g8Y9Ke6g+bNWy7kP2yq06GVZ9DFPCQtnQVv1oHTSv3Gk8IJzNRNFIPF5WrP2nuMt+A==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.2.0.tgz"
+        "integrity": "sha512-0cJ2bysVB9Mc9jWMdjNyjwO7/8c20wC8zVg7AVC+mlhEYrmIpnEiYDFsulIev0Onw77lIgP+WccPb4WrtOia8g==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.3.0.tgz"
       },
-      "version": "68.2.0"
+      "version": "68.3.0"
     }
   },
   "schema": 1

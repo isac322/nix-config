@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796139702,
-        "narHash": "sha256-UcipgNmSPre+lsTXe5OxCuPXl0Q8sCBuJgGfkye5nQ4=",
+        "lastModified": 1796258577,
+        "narHash": "sha256-JOmV/evYClDLH9lKzqMgd8Y3akjOw6v3IcTDfMB7G3I=",
         "ref": "refs/heads/master",
-        "rev": "d21484342a1431b018f41e753b328ad049983649",
+        "rev": "81a2cb67c8bd6d3bb6cf777ce5eeab457aee8543",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -319,10 +319,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796258098,
-        "narHash": "sha256-wJDS/+vVy889h2GcSgMh8NylDL9fFA7bo2x1L7BLlgc=",
+        "lastModified": 1796262822,
+        "narHash": "sha256-dLlqeCWIairndj3SKbevD8qmhYTzasaV9ap89cSyWyE=",
         "ref": "refs/heads/main",
-        "rev": "c917a311d8172ef395b7b74341e9c8aab3a78700",
+        "rev": "773cfb9aefdccdb149e725118cd44f83cc9b120f",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
