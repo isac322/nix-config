@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796319066,
-        "narHash": "sha256-xDnEV0K42ECY4q26UAxR+ondCg7sXwJRS60Dvyjh1Ws=",
+        "lastModified": 1796398911,
+        "narHash": "sha256-fXAhbDNkfXNjnUQzf6GlIvC0Pmos8OXerYVKMIEJ3EY=",
         "ref": "refs/heads/master",
-        "rev": "53ff0d0af9cc5c3ddc8b9e91cd7342700b2896d2",
+        "rev": "469c7c30663f08b63f82c1929af21112eeddea74",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796309565,
-        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+        "lastModified": 1796401240,
+        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
         "ref": "master",
-        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -319,10 +319,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796358831,
-        "narHash": "sha256-ERSSQ6hckKWx2yTX8fslA/KndhsjlSorC/2EkDXJXqk=",
+        "lastModified": 1796400842,
+        "narHash": "sha256-5wSRU3C3bH9/y3y3GbyL9qxTOqCgEwNGwdUcIxZum04=",
         "ref": "refs/heads/main",
-        "rev": "63469aab280ac4e0829ef97f85f7a224c85569ca",
+        "rev": "150bd1753f44f6b4805e4437815e74edfe52836b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
