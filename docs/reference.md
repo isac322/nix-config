@@ -189,9 +189,10 @@ UUID, Claude Code는 `CLAUDE_CODE_SESSION_ID`를 쓰고, 세션 ID를 MCP 자식
 
 `Camofox.app`은 브라우저 코어가 아니라 LaunchServices bridge다. HTTP/HTTPS 기본
 handler로 선택하면 URL을 `CAMOFOX_USER_ID=omp`, `sessionKey=default-browser`로 기존
-API에 POST한다. 앱 등록은 switch가 하지만, 기본 브라우저 선택은 macOS 시스템 설정의
-사용자 설정이므로 자동화하지 않는다. 원본 `Camoufox.app`을 직접 기본 브라우저로
-선택하면 daemon 밖의 별도 Firefox process와 profile이 생기므로 그 경로는 쓰지 않는다.
+API에 POST한다. 앱 등록과 기본 handler 지정은 switch가 한다. Camofox가 있는 Mac은
+자동화 전용이라 이 선택을 시스템 설정에 맡기지 않는다. 원본 `Camoufox.app`이
+기본 브라우저가 되면 daemon 밖의 별도 Firefox process와 profile이 생기므로 그 경로는
+쓰지 않는다.
 
 각 `userId`의 BrowserContext는 쿠키와 웹 스토리지를 나누지만 같은 Aqua 화면을
 사용할 수 있다. RustDesk는 그 화면의 desktop·Dock·menu bar와 위에 놓인 모든 앱을

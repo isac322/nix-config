@@ -584,11 +584,12 @@ in
     # HTTPS URLs and creates tabs in the daemon's fixed `default-browser`
     # namespace under the shared `omp` user.
     #
-    # Register the copied app, but leave the default-browser choice to System
-    # Settings. duti maps URL schemes to dynamic UTIs on current macOS and
-    # LSSetDefaultRoleHandlerForContentType rejects those writes with error -50;
-    # making that user preference an activation prerequisite prevents an
-    # otherwise valid switch.
+    # Register the copied app, then make it the HTTP/HTTPS and HTML handler.
+    # Every Mac with Camofox exists for automation, so the handler is part of
+    # the configuration rather than a System Settings choice. duti and
+    # LSSetDefaultRoleHandlerForContentType fail with error -50 on current
+    # macOS, so this writes the LaunchServices handler preference through
+    # cfprefsd and restarts the per-user lsd that caches it.
     home.activation.camofoxUrlHandlerRegistration = lib.hm.dag.entryAfter [ "copyApps" ] ''
       appPath=${lib.escapeShellArg "${config.home.homeDirectory}/Applications/Home Manager Apps/Camofox.app"}
       lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
@@ -603,12 +604,44 @@ in
       fi
     '';
 
+    home.activation.camofoxDefaultBrowser = lib.hm.dag.entryAfter [ "camofoxUrlHandlerRegistration" ] ''
+      domain=com.apple.LaunchServices/com.apple.launchservices.secure
+      bundleId=com.bhyoo.camofox-url-handler
+      jq=${lib.getExe pkgs.jq}
+
+      current=$(/usr/bin/defaults export "$domain" - | /usr/bin/plutil -convert json -o - -)
+      if ! printf '%s' "$current" | "$jq" -e --arg b "$bundleId" '
+        [(.LSHandlers // [])[]
+          | select(.LSHandlerRoleAll == $b)
+          | (.LSHandlerURLScheme // .LSHandlerContentType)]
+        | (["http", "https", "public.html"] - .) == []
+      ' >/dev/null; then
+        updated=$(printf '%s' "$current" | "$jq" --arg b "$bundleId" '
+          .LSHandlers = [(.LSHandlers // [])[]
+            | select((.LSHandlerURLScheme // .LSHandlerContentType)
+                | IN("http", "https", "public.html") | not)]
+            + [
+              { LSHandlerURLScheme: "http", LSHandlerRoleAll: $b },
+              { LSHandlerURLScheme: "https", LSHandlerRoleAll: $b },
+              { LSHandlerContentType: "public.html", LSHandlerRoleAll: $b }
+            ]
+        ')
+        if [ -n "$DRY_RUN_CMD" ]; then
+          echo "camofox-url-handler: would set $bundleId as the default browser." >&2
+        else
+          printf '%s' "$updated" | /usr/bin/plutil -convert xml1 -o - - \
+            | /usr/bin/defaults import "$domain" -
+          /usr/bin/killall lsd 2>/dev/null || true
+        fi
+      fi
+    '';
+
     home.packages = [
       # OMP references this package directly. PATH exposure remains for the
       # documented Claude Code and Codex MCP registration commands.
       pkgs.camofox-mcp-session
-      # LaunchServices registers this bridge during activation. Selecting it as
-      # the default web browser remains a one-time System Settings choice.
+      # LaunchServices registers this bridge during activation and the
+      # activation above selects it as the default web browser.
       camofoxUrlHandler
     ];
   };

@@ -697,12 +697,13 @@ Camoufox 코어를 직접 띄우는 앱이 아니라 LaunchServices bridge다. H
 따라서 Finder, `open`, 다른 앱의 링크도 MCP와 같은 공유 로그인 상태를 쓰되 특정
 OMP 대화의 탭 namespace에는 들어가지 않는다.
 
-switch는 앱을 LaunchServices에 등록한다. 기본 브라우저 선택은 시스템 설정 >
-데스크탑 및 Dock > 기본 웹 브라우저에서 `Camofox`로 한 번 지정한다. 현재 macOS에서
-`duti`로 HTTP/HTTPS handler를 바꾸면 error -50으로 실패하므로 원격 activation의
-성공 조건으로 두지 않는다.
+switch는 앱을 LaunchServices에 등록하고 HTTP/HTTPS와 `public.html`의 기본
+handler로 지정한다. Camofox가 있는 Mac은 자동화 전용이므로 시스템 설정에서 고르지
+않는다. 현재 macOS에서 `duti`는 error -50으로 실패하므로, activation이
+`com.apple.launchservices.secure`의 `LSHandlers`를 `defaults import`로 쓰고 사용자
+`lsd`를 재시작한다. 이미 지정돼 있으면 아무것도 바꾸지 않는다.
 
-선택 뒤 handler 등록과 실제 URL 전달을 확인한다.
+switch 뒤 handler 등록과 실제 URL 전달을 확인한다.
 
 ```sh
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
