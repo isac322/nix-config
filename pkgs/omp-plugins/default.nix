@@ -9,24 +9,6 @@
 }:
 
 let
-  sourcePackage =
-    name: source:
-    let
-      package = builtins.fromJSON (builtins.readFile "${source}/package.json");
-    in
-    stdenvNoCC.mkDerivation {
-      pname = name;
-      inherit (package) version;
-      src = source;
-      dontBuild = true;
-      installPhase = ''
-        runHook preInstall
-        mkdir -p "$out"
-        cp -R . "$out/"
-        runHook postInstall
-      '';
-    };
-
   npmPackage =
     {
       name,
@@ -145,8 +127,6 @@ let
       piCodegraphPackageLock;
 
   plugins = {
-    "pi-anthropic-web-fetch" = sourcePackage "pi-anthropic-web-fetch" sourceInputs.piAnthropicWebFetch;
-    "pi-google-url-context" = sourcePackage "pi-google-url-context" sourceInputs.piGoogleUrlContext;
     "@isac322/pi-codegraph" = npmPackage {
       name = "pi-codegraph";
       source = sourceInputs.piCodegraph;

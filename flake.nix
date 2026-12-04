@@ -85,14 +85,6 @@
       url = "git+https://github.com/MichaelAquilina/zsh-auto-notify.git?ref=master&shallow=1";
       flake = false;
     };
-    pi-anthropic-web-fetch-source = {
-      url = "git+https://github.com/code-yeongyu/pi-anthropic-web-fetch.git?ref=main&shallow=1";
-      flake = false;
-    };
-    pi-google-url-context-source = {
-      url = "git+https://github.com/code-yeongyu/pi-google-url-context.git?ref=main&shallow=1";
-      flake = false;
-    };
 
     # Lets nix-darwin manage /etc/nix/nix.custom.conf declaratively. It forces
     # `nix.enable = false`, leaving /etc/nix/nix.conf to Determinate Nix.
@@ -140,8 +132,6 @@
       sourceInputs = {
         camofoxBrowser = inputs.camofox-browser-source;
         piCodegraph = inputs.pi-codegraph-source;
-        piAnthropicWebFetch = inputs.pi-anthropic-web-fetch-source;
-        piGoogleUrlContext = inputs.pi-google-url-context-source;
       };
       packageOverlay = nixpkgs.lib.composeExtensions (import inputs.rust-overlay-source) (
         import ./pkgs/overlay.nix {

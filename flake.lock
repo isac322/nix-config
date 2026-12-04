@@ -537,24 +537,6 @@
         "url": "https://github.com/NixOS/nixpkgs.git"
       }
     },
-    "pi-anthropic-web-fetch-source": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792969390,
-        "narHash": "sha256-FsTPmcyMNRk/uor+oeRGjJRxApLUYmvjPFTvvkjHgw4=",
-        "ref": "main",
-        "rev": "b51223a54249375d43039965d282c8813d4a9a7f",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/code-yeongyu/pi-anthropic-web-fetch.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/code-yeongyu/pi-anthropic-web-fetch.git"
-      }
-    },
     "pi-codegraph-source": {
       "flake": false,
       "locked": {
@@ -573,24 +555,6 @@
         "url": "https://github.com/isac322/pi-codegraph.git"
       }
     },
-    "pi-google-url-context-source": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792969552,
-        "narHash": "sha256-N8cLeCExNLbomvlKVC2dNabh2B4//pwNCpiwxoT3xZg=",
-        "ref": "main",
-        "rev": "c886ab3e48e205d6d81208ef0e428a5bf3065dfc",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/code-yeongyu/pi-google-url-context.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/code-yeongyu/pi-google-url-context.git"
-      }
-    },
     "root": {
       "inputs": {
         "agent-toolkit": "agent-toolkit",
@@ -606,9 +570,7 @@
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-firefox-darwin": "nixpkgs-firefox-darwin",
-        "pi-anthropic-web-fetch-source": "pi-anthropic-web-fetch-source",
         "pi-codegraph-source": "pi-codegraph-source",
-        "pi-google-url-context-source": "pi-google-url-context-source",
         "rust-overlay-source": "rust-overlay-source",
         "zsh-auto-notify-source": "zsh-auto-notify-source"
       }
