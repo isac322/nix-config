@@ -1,5 +1,5 @@
 {
-  "beardriveChecksums": "b42fb4f48d6215e6db0cb6654063a03b95f18ef9ea79909a1f307efc4ea5b172  beardrive_0.20.0_darwin_amd64.tar.gz\n2ed218b1956e1aed7bd2d7f7813a3598ad5e09fb9fd6d6196b368fcdefb32b73  beardrive_0.20.0_darwin_arm64.tar.gz\ne8ad6d8dec6bac67f8d293a97c7412a6ea0f9085414fd76d5767bc0104c107e6  beardrive_0.20.0_linux_amd64.tar.gz\ncd962e8a49f325e19be127446b48bea76aa3ece03460b4f9e29e1b45d12a3902  beardrive_0.20.0_linux_arm64.tar.gz\n",
+  "beardriveChecksums": "146750f1ee1e40308b0cb2e32c12634ae6e04c54beea529b9dcc29c72a41dfaf  beardrive_0.20.1_darwin_amd64.tar.gz\n482bf65b9a038d8f7dcb4c7c459243ec635b0bcdeb26c5ac8b6cc4ac8d7e9d12  beardrive_0.20.1_darwin_arm64.tar.gz\ndeb0dfb883bf077244587c834f0a86ca12b590c4e58417bee609aebe394820ec  beardrive_0.20.1_linux_amd64.tar.gz\nea3cb486d8e92e066475853c86c6d378b61329242abe5d53ddc31d32cef5adc0  beardrive_0.20.1_linux_arm64.tar.gz\n",
   "npmSourceOverrides": {
     "piCodegraph": {}
   },
