@@ -341,16 +341,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796329380,
-        "narHash": "sha256-1EucZyuO+EhI1OxoDvDJxL9dv7p+XvJdpcUV91kf5D8=",
+        "lastModified": 1796383335,
+        "narHash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ=",
         "ref": "refs/heads/main",
-        "rev": "6a857f7c6d24407ac519eb96cbce9e198db4894b",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "6a857f7c6d24407ac519eb96cbce9e198db4894b",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
