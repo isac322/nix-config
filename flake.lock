@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1796240047,
-        "narHash": "sha256-lxdWzaWlVM66knD9/R8Rpl7lbqqr+YHu5YHF4BYgu7c=",
+        "lastModified": 1796345066,
+        "narHash": "sha256-QHvj1ojIg72pdGNBCrp1mGHC7Lc51wVBX5S3OgT2dww=",
         "ref": "refs/heads/main",
-        "rev": "a244bf700dfab0f33c52c2bb0c25c14ce2ac5cbf",
+        "rev": "baab3d66f93b1f6e0970c4aa8348cf49c62249c0",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796258577,
-        "narHash": "sha256-JOmV/evYClDLH9lKzqMgd8Y3akjOw6v3IcTDfMB7G3I=",
+        "lastModified": 1796319066,
+        "narHash": "sha256-xDnEV0K42ECY4q26UAxR+ondCg7sXwJRS60Dvyjh1Ws=",
         "ref": "refs/heads/master",
-        "rev": "81a2cb67c8bd6d3bb6cf777ce5eeab457aee8543",
+        "rev": "53ff0d0af9cc5c3ddc8b9e91cd7342700b2896d2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796271879,
-        "narHash": "sha256-6Z1TGu7XPMSZEXnRZM9VyoWw6y3qiJp6RNUXbZVXj48=",
+        "lastModified": 1796309565,
+        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
         "ref": "master",
-        "rev": "2804134ce5809d705ea299e4f98ad4552b065788",
+        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -319,10 +319,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796299003,
-        "narHash": "sha256-5Xda+QgyyPh/pHA/5jj2cbxfXwVlzph98WctKJ3VwrU=",
+        "lastModified": 1796358831,
+        "narHash": "sha256-ERSSQ6hckKWx2yTX8fslA/KndhsjlSorC/2EkDXJXqk=",
         "ref": "refs/heads/main",
-        "rev": "1b869a1e565a7e7961b5b1f7698a85e11700f84e",
+        "rev": "63469aab280ac4e0829ef97f85f7a224c85569ca",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -341,16 +341,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796228076,
-        "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
+        "lastModified": 1796329380,
+        "narHash": "sha256-1EucZyuO+EhI1OxoDvDJxL9dv7p+XvJdpcUV91kf5D8=",
         "ref": "refs/heads/main",
-        "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+        "rev": "6a857f7c6d24407ac519eb96cbce9e198db4894b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+        "rev": "6a857f7c6d24407ac519eb96cbce9e198db4894b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -385,10 +385,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796097184,
-        "narHash": "sha256-ODt8fCTzG7Ijfja5S9j9Ea9Gle0XJrbeVRwuCG58ut8=",
+        "lastModified": 1796352728,
+        "narHash": "sha256-WCJhx2FSyKfD6WUafVV0uQdMSzxHh6deihCY1P5zvRg=",
         "ref": "master",
-        "rev": "1722c669c27ac41528d73e4933f4bbede026f34b",
+        "rev": "577bc862f3874459327c8b4cdf40c276c7e3f496",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-darwin/nix-darwin.git"
@@ -616,10 +616,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1796256626,
-        "narHash": "sha256-/L4uvDrichl8boKZs0QaqdlSAeOezITK6Mhj8bAicAE=",
+        "lastModified": 1796353221,
+        "narHash": "sha256-tKpgnniZzHs0eu/1P+dvZ2admRcLS/nXtul1D0QUlgg=",
         "ref": "master",
-        "rev": "65e6dc6424233dc80372f78d01e284978058c139",
+        "rev": "1928353e39033deab9c4e158c48ece41258878ce",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
