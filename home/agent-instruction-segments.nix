@@ -133,13 +133,13 @@ in
     // {
       description = "Block tagging or publishing a release until every change since the latest release tag is reviewed and no regression or new bug remains.";
     };
-  korean-only-opus =
-    (segment ./files/agent-instructions/segments/korean-only-opus.md "critical" [
+  local-tools-opus =
+    (segment ./files/agent-instructions/segments/local-tools-opus.md "critical" [
       "omp"
       "claude"
     ] 800)
     // {
-      description = "On Claude Opus 5.5 only, write every user-facing message in Korean regardless of the language of system, tool, or agent messages.";
+      description = "On Claude Opus 5.5, use local tools for local work and report only observed tool errors.";
     };
 
   response-style = segment ./files/agent-instructions/segments/response-style.md "personality" [
