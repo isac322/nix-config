@@ -300,6 +300,7 @@
             camofox-url-handler
             deskpad
             displayplacer
+            joern
             ;
         }
       );
@@ -324,6 +325,7 @@
               "camofox-browser"
               "deskpad"
               "displayplacer"
+              "joern"
               "t3code-cli"
             ]
           );

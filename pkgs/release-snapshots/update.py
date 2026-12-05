@@ -415,6 +415,12 @@ def build_snapshot(previous_snapshot: dict[str, Any] | None) -> dict[str, Any]:
                 "herdr-veil-linux-x86_64.tar.gz",
             ],
         ),
+        "joern": latest(
+            "joern",
+            "joernio/joern",
+            "v",
+            lambda _version: ["joern-cli-macos-arm64.zip"],
+        ),
         "langfuse": npm_latest("langfuse-cli", include_dependencies=True),
         "ntn": ntn_release(),
         "omo": latest(

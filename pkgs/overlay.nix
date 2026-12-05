@@ -123,6 +123,9 @@ let
       displayplacer = final.callPackage ./displayplacer/package.nix {
         manifestFile = releaseManifests.displayplacer;
       };
+      joern = final.callPackage ./joern/package.nix {
+        manifestFile = releaseManifests.joern;
+      };
 
       # macOS only in practice — it shells out to /usr/bin/security. Declared here
       # rather than in a role file because it is a program, and this is where this
