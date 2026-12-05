@@ -218,24 +218,24 @@
     "ntn": {
       "assets": [
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.35/ntn-aarch64-apple-darwin.tar.gz",
-          "digest": "sha256:83d3e4cb407cf7b0c1917ab69c4cd81bf0874e708fccc6e156f62a91d980e43d",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.36/ntn-aarch64-apple-darwin.tar.gz",
+          "digest": "sha256:cb7a36a3051e816e9a26b0afe8924407cbcdeccdb59f87d88b3a735b3f7cebfc",
           "name": "ntn-aarch64-apple-darwin.tar.gz"
         },
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.35/ntn-aarch64-unknown-linux-musl.tar.gz",
-          "digest": "sha256:7e0f2e7984c9166b07d15660a3e3f6c66bb9112960de439a423432b43ab9d8ad",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.36/ntn-aarch64-unknown-linux-musl.tar.gz",
+          "digest": "sha256:e14ba74fe59a1c14dca8dbeb0f3f08c9c6b713eacc09d78914d4920f9c58f072",
           "name": "ntn-aarch64-unknown-linux-musl.tar.gz"
         },
         {
-          "browser_download_url": "https://ntn.dev/releases/v0.23.35/ntn-x86_64-unknown-linux-musl.tar.gz",
-          "digest": "sha256:559569552326723ec0a0c1e25d526582e761612cfc0a456a1880e65bab957e9b",
+          "browser_download_url": "https://ntn.dev/releases/v0.23.36/ntn-x86_64-unknown-linux-musl.tar.gz",
+          "digest": "sha256:df330926833105301ccc29e754e2a0dc7986c729e70a962e3db427bd034dc82a",
           "name": "ntn-x86_64-unknown-linux-musl.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.23.35"
+      "tag_name": "v0.23.36"
     },
     "omo": {
       "assets": [
@@ -262,24 +262,24 @@
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.3/omp-darwin-arm64",
-          "digest": "sha256:a2ed6dedfee33a6d35e56218eeca05f23c226658d6f6da0356ee13a56eaae7be",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-darwin-arm64",
+          "digest": "sha256:6a1e00c7cfc55019e4dd064ce34e13743f3425d16dba672d035441e683571e5b",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.3/omp-linux-musl-arm64",
-          "digest": "sha256:f896781f39df59afccfdb5a8374ee87178b5d72856baae354b8b8cb2eb3ff2b4",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-linux-musl-arm64",
+          "digest": "sha256:26acc0738657c8055dbfd2b322b330b056c4efde499f7428c0ab457096f05646",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.3/omp-linux-musl-x64",
-          "digest": "sha256:92e2c4bd6fb0646ad1655043a490dc75c09f951330ff0e7b5925e79452f03f48",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-linux-musl-x64",
+          "digest": "sha256:326e5ec29cf64f601db76e1716c23e6a28548880cf8cd60f4bba3c7e6cf095f9",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.4.3"
+      "tag_name": "v19.4.4"
     },
     "posthog": [
       {
@@ -335,24 +335,24 @@
     "slack": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.14.0/slack_cli_4.14.0_macOS_arm64.tar.gz",
-          "digest": "sha256:b93806166c66cefa8cb3c8142cf1fa97888f47fce439f83676a8a8091bd4fedc",
-          "name": "slack_cli_4.14.0_macOS_arm64.tar.gz"
+          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.15.0/slack_cli_4.15.0_macOS_arm64.tar.gz",
+          "digest": "sha256:a1e9d60ed087d86710aeff2b184064b1509f699c4638ddc616ea5195e150b97a",
+          "name": "slack_cli_4.15.0_macOS_arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.14.0/slack_cli_4.14.0_linux_arm64.tar.gz",
-          "digest": "sha256:09b6e99187b42d28f5540783263de3a671424bbc8199712459ea70bc495fb172",
-          "name": "slack_cli_4.14.0_linux_arm64.tar.gz"
+          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.15.0/slack_cli_4.15.0_linux_arm64.tar.gz",
+          "digest": "sha256:cb798885aa6b075484c6e67efef47838aec506936c6e748d492e426e0e0a9915",
+          "name": "slack_cli_4.15.0_linux_arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.14.0/slack_cli_4.14.0_linux_amd64.tar.gz",
-          "digest": "sha256:180a564df41ba1de5c98f62b5470ea101e83ba6eae46dfdbf231b10ff42e66d4",
-          "name": "slack_cli_4.14.0_linux_amd64.tar.gz"
+          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.15.0/slack_cli_4.15.0_linux_amd64.tar.gz",
+          "digest": "sha256:42577facb7d43ef2988843defee7ccb080502eebe463508e5d91ced9f1fac122",
+          "name": "slack_cli_4.15.0_linux_amd64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v4.14.0"
+      "tag_name": "v4.15.0"
     },
     "supabase": {
       "assets": [
