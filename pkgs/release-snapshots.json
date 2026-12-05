@@ -161,29 +161,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.3/herdr-keep-client.tar.gz",
-          "digest": "sha256:ad46b724f8da390b3d2cdd49de59b06d07ca41afe21a2c399eecbed6a8bab6fa",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.3.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:8f045d0c52c1b50bb6d83479dda8717f565a779ac507c7bff3f6565e89d9f601",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.3/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:cc37d04bc9a42cb0f81c9455e2309893d05c1e690c8567005279f4ae0c2b02df",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.3.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:24f46fb79d422d3c3bff8e215a1de5d808532e06bfd2cfc6f425252c44a4d01d",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.3/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:dee418de552f0bff649c7e4f0d49ac8e93088178e5c1ddb0959baa66bc52f164",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.3.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:25730e4c720fece099c4b6cae4d44bdf45cc266c0dbd1e3d2712df4943a83014",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.2.3/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:c7453d10a7fab894b7c4a21e7b910d1f55b9d9b3a5e0090c9b7c53b49526c4fb",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.3.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:7d8292208f82f9e9f731fadc7c3eddd54e9f4b75b90ec3bbce71136ee5ee3849",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.2.3"
+      "tag_name": "v0.3.0"
     },
     "herdrVeil": {
       "assets": [
@@ -240,24 +240,24 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.96/omo-darwin-arm64",
-          "digest": "sha256:3e6594f4e66c7841aec8d7918860cd180d5a71fa4ee37fc940cc08ea52c52641",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.99/omo-darwin-arm64",
+          "digest": "sha256:5a7e16f9ed50769176d969245cd0c255dd97ceaf39bd53d45ea2da7a797574b2",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.96/omo-linux-arm64",
-          "digest": "sha256:46ebc2ce64d3b13b97be9b64de3360bceb21eb70177f0c09a32b06c5929a1e53",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.99/omo-linux-arm64",
+          "digest": "sha256:9bd64674caa412abc7277b8c15d1da4ed350ad6a70a20d0cb5f39c60faa25797",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.96/omo-linux-x64",
-          "digest": "sha256:bdd3be0b7d90051643e8ec35798865249b2a41074c45875cdb659596308f0e1d",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.99/omo-linux-x64",
+          "digest": "sha256:579075281523be8bbce637ae1aba4f890b810297ebb92c5b71a926e8a349756c",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.96"
+      "tag_name": "v5.1.99"
     },
     "omp": {
       "assets": [
