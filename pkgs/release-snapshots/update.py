@@ -419,7 +419,11 @@ def build_snapshot(previous_snapshot: dict[str, Any] | None) -> dict[str, Any]:
             "joern",
             "joernio/joern",
             "v",
-            lambda _version: ["joern-cli-macos-arm64.zip"],
+            lambda _version: [
+                "joern-cli-macos-arm64.zip",
+                "joern-cli-linux-arm64.zip",
+                "joern-cli-linux-x86_64.zip",
+            ],
         ),
         "langfuse": npm_latest("langfuse-cli", include_dependencies=True),
         "ntn": ntn_release(),

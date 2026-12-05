@@ -213,6 +213,16 @@
           "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.701/joern-cli-macos-arm64.zip",
           "digest": "sha256:f5df62d2565698eaf96954beb7e62657458d6abc9ab1e8471a093b07a4179c04",
           "name": "joern-cli-macos-arm64.zip"
+        },
+        {
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.701/joern-cli-linux-arm64.zip",
+          "digest": "sha256:649464d99fe2e0d41c815c32828fd85accb732d6007a5c1bcddb3da5c723eba6",
+          "name": "joern-cli-linux-arm64.zip"
+        },
+        {
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.701/joern-cli-linux-x86_64.zip",
+          "digest": "sha256:689430afef9d24432acfc0817294757fd47a0437f1383055d3408cd4b5c4767d",
+          "name": "joern-cli-linux-x86_64.zip"
         }
       ],
       "draft": false,

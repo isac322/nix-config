@@ -133,7 +133,16 @@ in
 
   environment.systemPackages = [
     pkgs.git
+    pkgs.joern
+    pkgs.jdk21
   ];
+
+  # Expose JOERN_HOME and JDK 21 across every host (macOS and NixOS) for
+  # Codicta and interactive CPG analysis.
+  environment.variables = {
+    JOERN_HOME = "${pkgs.joern}/share/joern-cli";
+    JAVA_HOME = "${pkgs.jdk21}";
+  };
 
   environment.etc."codex/config.toml".source =
     tomlFormat.generate "codex-config.toml" codexSystemConfig;

@@ -1,17 +1,27 @@
-# Prebuilt Joern CLI distribution for Apple Silicon macOS. Includes the JVM
-# frontends (`jssrc2cpg`, `rust2cpg`, `gosrc2cpg`, etc.) and their bundled native
-# astgen binaries (`astgen`, `rust_ast_gen`, `goastgen`). Upstream shell
-# wrappers invoke `greadlink` on Darwin and rely on JDK 21 on PATH/JAVA_HOME,
-# so both are wired explicitly for stripped environments such as Codicta.
+# Prebuilt Joern CLI distribution for Apple Silicon macOS and Linux. Includes
+# the JVM frontends (`jssrc2cpg`, `rust2cpg`, `gosrc2cpg`, etc.) and their
+# bundled native astgen binaries (`astgen`, `rust_ast_gen`, `goastgen`). Upstream
+# shell wrappers invoke `greadlink` on Darwin and rely on JDK 21 and POSIX/GNU
+# utilities on PATH/JAVA_HOME, so both are wired explicitly for stripped
+# environments such as Codicta.
 {
+  autoPatchelfHook,
+  bash,
   coreutils,
   fetchurl,
+  gawk,
+  gnugrep,
+  gnused,
+  icu,
   jdk21,
   lib,
   manifestFile,
+  openssl,
   python3,
+  stdenv,
   stdenvNoCC,
   unzip,
+  zlib,
 }:
 
 let
@@ -21,11 +31,20 @@ let
     assetName =
       {
         "aarch64-darwin" = "joern-cli-macos-arm64.zip";
+        "aarch64-linux" = "joern-cli-linux-arm64.zip";
+        "x86_64-linux" = "joern-cli-linux-x86_64.zip";
       }
       .${stdenvNoCC.hostPlatform.system}
-        or (throw "joern package is currently configured for aarch64-darwin only (got ${stdenvNoCC.hostPlatform.system})");
+        or (throw "joern package does not publish a binary for ${stdenvNoCC.hostPlatform.system}");
   };
   canExecute = stdenvNoCC.buildPlatform.canExecute stdenvNoCC.hostPlatform;
+  runtimePath = lib.makeBinPath [
+    bash
+    coreutils
+    gawk
+    gnugrep
+    gnused
+  ];
 in
 stdenvNoCC.mkDerivation {
   pname = "joern";
@@ -33,12 +52,24 @@ stdenvNoCC.mkDerivation {
 
   src = fetchurl { inherit (asset) url hash; };
   dontUnpack = true;
-  dontFixup = true;
+  dontBuild = true;
+  dontStrip = true;
+  dontFixup = stdenvNoCC.hostPlatform.isDarwin;
 
   nativeBuildInputs = [
     python3
     unzip
+  ]
+  ++ lib.optionals stdenvNoCC.hostPlatform.isLinux [ autoPatchelfHook ];
+
+  buildInputs = lib.optionals stdenvNoCC.hostPlatform.isLinux [
+    stdenv.cc.cc.lib
+    zlib
+    openssl
+    icu
   ];
+
+  autoPatchelfIgnoreMissingDeps = lib.optionals stdenvNoCC.hostPlatform.isLinux [ "*" ];
 
   installPhase = ''
     runHook preInstall
@@ -55,17 +86,18 @@ stdenvNoCC.mkDerivation {
       exit 1
     fi
 
-    ${lib.getExe python3} - "$out/share/joern-cli" "${coreutils}/bin/readlink" "${jdk21}" <<'PY'
+    ${lib.getExe python3} - "$out/share/joern-cli" "${coreutils}/bin/readlink" "${jdk21}" "${runtimePath}" <<'PY'
     from pathlib import Path
     import sys
 
     root = Path(sys.argv[1])
     gnu_readlink = sys.argv[2]
     jdk21 = sys.argv[3]
+    runtime_path = sys.argv[4]
     inject = (
         f'JAVA_HOME="''${{JAVA_HOME:-{jdk21}}}"\n'
         'export JAVA_HOME\n'
-        'PATH="''${JAVA_HOME}/bin''${PATH:+:$PATH}"\n'
+        f'PATH="''${{JAVA_HOME}}/bin''${{PATH:+:$PATH}}:{runtime_path}"\n'
     )
 
     for entry in sorted(root.iterdir()):
@@ -79,7 +111,11 @@ stdenvNoCC.mkDerivation {
         if first_nl < 0:
             continue
         shebang = text[: first_nl + 1]
-        body = text[first_nl + 1 :].replace("greadlink", gnu_readlink)
+        body = (
+            text[first_nl + 1 :]
+            .replace("greadlink", gnu_readlink)
+            .replace("$(readlink ", f"$({gnu_readlink} ")
+        )
         entry.write_text(shebang + inject + body, encoding="utf-8")
         entry.chmod(entry.stat().st_mode | 0o111)
     PY
@@ -106,7 +142,11 @@ stdenvNoCC.mkDerivation {
     homepage = "https://joern.io/";
     license = lib.licenses.asl20;
     mainProgram = "joern";
-    platforms = [ "aarch64-darwin" ];
+    platforms = [
+      "aarch64-darwin"
+      "aarch64-linux"
+      "x86_64-linux"
+    ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     maintainers = [ ];
   };

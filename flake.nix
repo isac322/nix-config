@@ -288,6 +288,7 @@
             t3code-cli
             tempo-cli
             cf
+            joern
             ;
         }
         // nixpkgs.lib.optionalAttrs (system == "aarch64-linux" || system == "x86_64-linux") {
@@ -300,7 +301,6 @@
             camofox-url-handler
             deskpad
             displayplacer
-            joern
             ;
         }
       );
