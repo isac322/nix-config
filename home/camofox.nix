@@ -577,19 +577,18 @@ in
       };
     };
 
-    # macOS must not launch Camoufox.app directly for ordinary links. Doing so
-    # would create a second, unmanaged Firefox process outside the Camofox
-    # daemon's BrowserContext, session isolation, and persistent cookie store.
-    # Camofox.app is a small LaunchServices bridge instead: it receives HTTP and
-    # HTTPS URLs and creates tabs in the daemon's fixed `default-browser`
-    # namespace under the shared `omp` user.
+    # macOS should launch the Camofox bridge only on the unattended server.
+    # Portable Macs keep Firefox as the handler for ordinary links.
     #
-    # Register the copied app, then make it the HTTP/HTTPS and HTML handler.
-    # Every Mac with Camofox exists for automation, so the handler is part of
-    # the configuration rather than a System Settings choice. duti and
-    # LSSetDefaultRoleHandlerForContentType fail with error -50 on current
-    # macOS, so this writes the LaunchServices handler preference through
-    # cfprefsd and restarts the per-user lsd that caches it.
+    # Camofox.app is a small LaunchServices bridge: on the server it receives
+    # HTTP and HTTPS URLs and creates tabs in the daemon's fixed
+    # `default-browser` namespace under the shared `omp` user.
+    #
+    # Register the copied app. The default handler below is selected by the
+    # machine role.
+    # duti and LSSetDefaultRoleHandlerForContentType fail with error -50 on
+    # current macOS, so this writes the LaunchServices handler preference
+    # through cfprefsd and restarts the per-user lsd that caches it.
     home.activation.camofoxUrlHandlerRegistration = lib.hm.dag.entryAfter [ "copyApps" ] ''
       appPath=${lib.escapeShellArg "${config.home.homeDirectory}/Applications/Home Manager Apps/Camofox.app"}
       lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
@@ -606,7 +605,11 @@ in
 
     home.activation.camofoxDefaultBrowser = lib.hm.dag.entryAfter [ "camofoxUrlHandlerRegistration" ] ''
       domain=com.apple.LaunchServices/com.apple.launchservices.secure
-      bundleId=com.bhyoo.camofox-url-handler
+      bundleId=${
+        lib.escapeShellArg (
+          if camofoxCfg.virtualDisplay then "com.bhyoo.camofox-url-handler" else "org.mozilla.firefox"
+        )
+      }
       jq=${lib.getExe pkgs.jq}
 
       current=$(/usr/bin/defaults export "$domain" - | /usr/bin/plutil -convert json -o - -)
