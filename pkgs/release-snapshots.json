@@ -284,24 +284,24 @@
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-darwin-arm64",
-          "digest": "sha256:6a1e00c7cfc55019e4dd064ce34e13743f3425d16dba672d035441e683571e5b",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-darwin-arm64",
+          "digest": "sha256:4b3d1e655a218a5463fcb8f3edefb4a68b3373caac4882bae3798fce4503ac6d",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-linux-musl-arm64",
-          "digest": "sha256:26acc0738657c8055dbfd2b322b330b056c4efde499f7428c0ab457096f05646",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-musl-arm64",
+          "digest": "sha256:91e95544b626b7a22cb65bdd311e51bb0b87f5e09d1270ff6bb9802424d6585b",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-linux-musl-x64",
-          "digest": "sha256:326e5ec29cf64f601db76e1716c23e6a28548880cf8cd60f4bba3c7e6cf095f9",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-musl-x64",
+          "digest": "sha256:2928885f6c477239179f157085a6ee3408d8bbfb35a3710b420b32fdc02a9c76",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.4.4"
+      "tag_name": "v19.4.5"
     },
     "posthog": [
       {
@@ -401,24 +401,24 @@
     "t3code": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/t3-0.1.13-darwin-arm64.tar.gz",
-          "digest": "sha256:d83b2e1ef9557e12f340a7299646203cdcdd5ee0af3272e6922c26410cfef396",
-          "name": "t3-0.1.13-darwin-arm64.tar.gz"
+          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-darwin-arm64.tar.gz",
+          "digest": "sha256:3c81a83ff430ab595097d573b78adeb4b2106b981bba0ea1f8d138af7c7260ab",
+          "name": "t3-0.1.14-darwin-arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/t3-0.1.13-linux-arm64.tar.gz",
-          "digest": "sha256:c553c17db07030d032808989427db5022bf04027ebcec2218c69fb1a5fa1377f",
-          "name": "t3-0.1.13-linux-arm64.tar.gz"
+          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-arm64.tar.gz",
+          "digest": "sha256:33044030a98677fd09fc47eb2ad01eea166c53416be25fe46269c97fe27c82af",
+          "name": "t3-0.1.14-linux-arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/t3-0.1.13-linux-x64.tar.gz",
-          "digest": "sha256:64e0f8446d3f618b157d4e5a0a6808ab3c8bf1a1b3e44eab3100e554be05e5d7",
-          "name": "t3-0.1.13-linux-x64.tar.gz"
+          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-x64.tar.gz",
+          "digest": "sha256:fa7dac81fc43fe23a0fca9aff1dfbbd3aee1c34de8081a5c3055246153ced0d2",
+          "name": "t3-0.1.14-linux-x64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.13"
+      "tag_name": "v0.1.14"
     },
     "vercelDarwinArm64": {
       "dist": {
