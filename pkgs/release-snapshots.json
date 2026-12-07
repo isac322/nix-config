@@ -210,24 +210,24 @@
     "joern": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.702/joern-cli-macos-arm64.zip",
-          "digest": "sha256:cc08d3c87bab9fef85af60f151023f2e5f303fa5a42d87bdd2778e028280acc8",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.703/joern-cli-macos-arm64.zip",
+          "digest": "sha256:1251826f358b547b81b7c19b57dcc5bbd37802c571c615b0619e0e84e38f1b4f",
           "name": "joern-cli-macos-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.702/joern-cli-linux-arm64.zip",
-          "digest": "sha256:f2ba99976743124dd4c7376ce49d60ccbb00efbb3dd1f49aa64a9dab292a6a6a",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.703/joern-cli-linux-arm64.zip",
+          "digest": "sha256:00dfbcde84c11fb8fcc027675937fd77ffc1b171c91018a82e9d597a64b86fb6",
           "name": "joern-cli-linux-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.702/joern-cli-linux-x86_64.zip",
-          "digest": "sha256:a23bd9afeea99827ff8e72ef7b9e2d031a6e01f8da330faf796651f2395cd961",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.703/joern-cli-linux-x86_64.zip",
+          "digest": "sha256:e67275c67c0732cf9285a38a7cbdec21dfb9aeb85f64f8ddf9a1e2427e678c42",
           "name": "joern-cli-linux-x86_64.zip"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v4.0.702"
+      "tag_name": "v4.0.703"
     },
     "langfuse": {
       "dependencies": {},
@@ -284,24 +284,24 @@
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.7/omp-darwin-arm64",
-          "digest": "sha256:66e1c2ce221826f0b684eb4e4e1c412eac119de7da5b6541c296450d63b18fa9",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.8/omp-darwin-arm64",
+          "digest": "sha256:706f3b77302adad31dae1ea86581927aa5e8e89aae45bff6a0306b824d14960f",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.7/omp-linux-musl-arm64",
-          "digest": "sha256:9a4280acf8acc67cb3e3f2543dee27c5f2e4bf559cefdd257b7890a1fce7ab19",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.8/omp-linux-musl-arm64",
+          "digest": "sha256:1b882b4a45eea41aa15d40a4188722df1dfd159d810bda0102994402df9849f0",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.7/omp-linux-musl-x64",
-          "digest": "sha256:43a136178efdc924887fcb748105b84e726070d2796cc3d893d324aab6115cb2",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.8/omp-linux-musl-x64",
+          "digest": "sha256:e0336b8203ea110a3050302d69aa15cf9a32edf456dc27b54b5f4015236642ee",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.4.7"
+      "tag_name": "v19.4.8"
     },
     "posthog": [
       {
