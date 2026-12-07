@@ -161,29 +161,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.0/herdr-keep-client.tar.gz",
-          "digest": "sha256:192ba6e39dbda8783a7dc2649f5fcacdbfaccd6ddbda1fa061cef0358f4046bb",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keep-client.tar.gz",
+          "digest": "sha256:33ab138d497267281ee16caf8d17612f33165a31ec110af0c7faac1fb928295f",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.0/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:d0af3d4e8a55961c952dce9db79939728df38bf7f11dba053a531ceb93e65a22",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:992ef30f1851fcba0acb43ce9cce9410d8009b22d05346db443dc6ad7387500e",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.0/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:df33052621f54453219819a0b9d5ce76515cce20b00332ffcfbe8334e42ba2d3",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:b37c1173819a5b6aa666af57a774688eb70484fc1d755da8b4c4ca3325d40ef4",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.0/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:37572abbe61ad10ddfed0cda6ee8b33f666354f47555e7f046d68622f1106de4",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:50858d7f2369cbd8c37252d6f631b6d978f8433437fd7c551c7df36d533db313",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.4.0"
+      "tag_name": "v0.4.1"
     },
     "herdrVeil": {
       "assets": [
@@ -262,46 +262,46 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.100/omo-darwin-arm64",
-          "digest": "sha256:4560b4edd7a8645e876481c044b3cf22773aeefbf50652abcca3eb864ed2a4c9",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.101/omo-darwin-arm64",
+          "digest": "sha256:488b74c5e4e2d920f4d9c3d0630aa88e2f1b2340833ab27b78d1801494071223",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.100/omo-linux-arm64",
-          "digest": "sha256:0eb3642b23e5894e47fe04f9bcacab96c0b0c325b8798ea20b0d4c1cbaa82e50",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.101/omo-linux-arm64",
+          "digest": "sha256:10daafa3f3b8515268b875931f98640e8a402440002fe7871398b6882ae1afae",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.100/omo-linux-x64",
-          "digest": "sha256:a8db05d7a57d75e61abeda727d9cd9dbae19cb224a7bf8150c30396861a72e1c",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.101/omo-linux-x64",
+          "digest": "sha256:a3492ac3f406ca6b534bf3939219a856e70ff8e9e37ccb0ce4c9a6804bfca62c",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.100"
+      "tag_name": "v5.1.101"
     },
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.6/omp-darwin-arm64",
-          "digest": "sha256:623ccaa5b1df8093ba5838a39930ac5dfb1b37913b1e68eb22d51c82235edf61",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.7/omp-darwin-arm64",
+          "digest": "sha256:66e1c2ce221826f0b684eb4e4e1c412eac119de7da5b6541c296450d63b18fa9",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.6/omp-linux-musl-arm64",
-          "digest": "sha256:1ba6a7bc6fd562fbce3858731fea5eb1df4bd0b28a7982080162449e7d3f00de",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.7/omp-linux-musl-arm64",
+          "digest": "sha256:9a4280acf8acc67cb3e3f2543dee27c5f2e4bf559cefdd257b7890a1fce7ab19",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.6/omp-linux-musl-x64",
-          "digest": "sha256:1edf37669c74189edc5f52a5153f7f0b3a4c34e13a9d053681cc6cc017bb67d7",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.7/omp-linux-musl-x64",
+          "digest": "sha256:43a136178efdc924887fcb748105b84e726070d2796cc3d893d324aab6115cb2",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.4.6"
+      "tag_name": "v19.4.7"
     },
     "posthog": [
       {
