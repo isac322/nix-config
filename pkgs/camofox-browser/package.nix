@@ -98,10 +98,8 @@ buildNpmPackage {
   # unlink it immediately so credentials never pass through model context.
   #
   # Upstream closes a session within a minute of its last tab closing. Keep the
-  # empty session open (SESSION_TIMEOUT_MS=0 on the wrapper below) and save its
-  # state when it goes idle instead of tearing down early. Idle tabs still
-  # close after TAB_INACTIVITY_MS; the shared context and the browser process
-  # stay warm so a request never waits on a cold launch or cookie restore.
+  # empty session until SESSION_TIMEOUT_MS (30 minutes here, set on the wrapper
+  # below) and save its state when it goes idle instead of tearing down early.
   #
   # Playwright Firefox has no protocol API for offline per-origin localStorage,
   # so both newContext({ storageState }) and context.storageState() open a
@@ -215,8 +213,7 @@ buildNpmPackage {
       --set CAMOFOX_CRASH_REPORT_ENABLED false \
       --set-default CAMOFOX_LOCALE "en-US" \
       --set-default CAMOFOX_TIMEZONE "Asia/Seoul" \
-      --set-default SESSION_TIMEOUT_MS 0 \
-      --set-default BROWSER_IDLE_TIMEOUT_MS 0 \
+      --set-default SESSION_TIMEOUT_MS 1800000 \
       ${lib.optionalString stdenv.hostPlatform.isDarwin "--set CAMOFOX_INTERACTIVE desktop \\"}
       --set SENTRY_DSN ""
   '';
