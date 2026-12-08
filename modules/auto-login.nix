@@ -151,10 +151,14 @@ in
         chmod 0600 ${lib.escapeShellArg cfg.passwordFile}
 
         # /etc/kcpassword stays root-only, and never wider than what wrote it.
-        umask 077
-
-        /usr/bin/perl -e ${lib.escapeShellArg kcpasswordPerl} \
-          < ${lib.escapeShellArg cfg.passwordFile} > /etc/kcpassword.new
+        # The umask stays in this subshell: activation continues after this
+        # script, and its `ln -sfn … /run/current-system` would otherwise make a
+        # root-only symlink that breaks `readlink -f` for every other account.
+        (
+          umask 077
+          /usr/bin/perl -e ${lib.escapeShellArg kcpasswordPerl} \
+            < ${lib.escapeShellArg cfg.passwordFile} > /etc/kcpassword.new
+        )
         chmod 0600 /etc/kcpassword.new
         chown root:wheel /etc/kcpassword.new
         mv -f /etc/kcpassword.new /etc/kcpassword
