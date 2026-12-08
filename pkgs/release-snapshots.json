@@ -122,19 +122,19 @@
     "herdrApp": {
       "assets": [
         {
-          "browser_download_url": "https://releases.herdr.dev/app/0.1.20/herdr-app-linux-aarch64.tar.gz",
-          "digest": "sha256:ded27ad7fc1e23932a4db951f42b6b8f7919bd57477fe3cbdc8a2f69922a6ff4",
+          "browser_download_url": "https://releases.herdr.dev/app/0.1.21/herdr-app-linux-aarch64.tar.gz",
+          "digest": "sha256:cf5f607729cbd2a67142ceeadfb0806cef07c7367e4e87dc3800e53efb8bbfa2",
           "name": "herdr-app-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://releases.herdr.dev/app/0.1.20/herdr-app-linux-x86_64.tar.gz",
-          "digest": "sha256:d52ba97b72b319e0457bccf97489cbea5b636fdbfbf8e50732fb7d17c2bcd2d4",
+          "browser_download_url": "https://releases.herdr.dev/app/0.1.21/herdr-app-linux-x86_64.tar.gz",
+          "digest": "sha256:bcd5055b2309268cdd9e7fa4b6ddfa3e3abc5c6ffb133dcbe61cea44a4a51d35",
           "name": "herdr-app-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.20"
+      "tag_name": "v0.1.21"
     },
     "herdrCore": {
       "assets": [
@@ -422,24 +422,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-xoWqcBKmVFeVc2hfLn1VFoI/z0POSxnhLtUxMBJZxCdyaRLmYuByD/00KWKVHYdvQJS4hWBS03Ydur9yTIbYAA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.7.0.tgz"
+        "integrity": "sha512-Y8OPACVxiDYCadigKtI6B3xim352rxQLE+1DJsLugHdYB6YeHj0dGA7h/dAbQIwCCPBVpWlkwg4Vud/CSjcgLg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.9.0.tgz"
       },
-      "version": "68.7.0"
+      "version": "68.9.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-iEeQH1wFVCu3YrcTWTMI7P3gPZ0pPuh/UWN1XywJNCiRPXgOd6StlsRnFWxVdCWFk1hdrE0Udhgz+aAJ3eBtMQ==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.7.0.tgz"
+        "integrity": "sha512-+B+vem3Npb/2D/wkNXomlZR1eet4qcaZmg5XChC97MetIvkHT1hO4g6ghA/cdBbwqivmO/t3v76BRJ0mIyTgJg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.9.0.tgz"
       },
-      "version": "68.7.0"
+      "version": "68.9.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-vg5ENbgZev+tTDaVsvSnzlmfw5x1BoSO67+T2AFw/x6tZlM2EGkssOFDupbEbVRh+wPYxV2fAV4PsxqS+0xdiA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.7.0.tgz"
+        "integrity": "sha512-1547DyAlwzm30ranu/HjnGgyNW9XTKhuT2iQNp2t4SoKMY7dODu/Tb+9BlRMFZ1uISL1Nzi7Lil3XBsOzekgwg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.9.0.tgz"
       },
-      "version": "68.7.0"
+      "version": "68.9.0"
     }
   },
   "schema": 1
