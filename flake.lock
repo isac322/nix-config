@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619730,
-        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
+        "lastModified": 1796710576,
+        "narHash": "sha256-CtXp+8J+20o1ujJIWB8DDrRlKYeEKhdS8BHajrOI93E=",
         "ref": "master",
-        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
+        "rev": "8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -319,10 +319,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796688560,
-        "narHash": "sha256-PJjzxWzyiI6Ve23spkJZohdK9htD1yffHyE0pX25cKE=",
+        "lastModified": 1796719550,
+        "narHash": "sha256-JUsoWHcVKlhcLbitaKg7ndfxqpvyewd7sI5VhH2PI38=",
         "ref": "refs/heads/main",
-        "rev": "eeb47ae8990e7b9aab73d7b33c9d25d5a927b9c9",
+        "rev": "f28c8037d990fc9231c2bf7d80bd5e2bdad246dd",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -341,16 +341,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796689164,
-        "narHash": "sha256-x2hRuTniZ0uujeKRzDg4TPMDvwsAZZ+cOE2p5XF9Xqo=",
+        "lastModified": 1796713126,
+        "narHash": "sha256-YJTz/5PWR2F7LVelZou2VoHkiQAw0eBY5W077QAyg7o=",
         "ref": "refs/heads/main",
-        "rev": "c120f9ea8c9f451d7d7f4c046453e59a01b9d7a7",
+        "rev": "703363a2be47705b2da0fe9f5a223fce99217274",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "c120f9ea8c9f451d7d7f4c046453e59a01b9d7a7",
+        "rev": "703363a2be47705b2da0fe9f5a223fce99217274",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -505,16 +505,16 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1796122893,
-        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "lastModified": 1796307004,
+        "narHash": "sha256-sIqF3AGEo0BfrfsKxVQ5jdtEAwMInffjfJ5QCdL83lw=",
         "ref": "refs/heads/master",
-        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "rev": "9166c1c574e359658c018c4a8a852ded7e553a18",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
       },
       "original": {
-        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "rev": "9166c1c574e359658c018c4a8a852ded7e553a18",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
