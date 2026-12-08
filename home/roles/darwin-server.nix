@@ -131,54 +131,305 @@ let
     fi
   '';
 
-  # 1Password CLI session keeper for unattended server SSH sessions.
-  # Caches a session token in ~/.config/op/session.env (valid for 30 minutes).
-  # Sourcing the cached file takes 0ms. When missing or older than 25 minutes,
-  # it signs in non-interactively using the master password stored in the login
-  # keychain and updates the cache.
-  ensureOpSession = pkgs.writeText "ensure-op-session.sh" ''
-    _op_session_file="$HOME/.config/op/session.env"
-    _op_renew=1
-    _op_tmpdir="''${_DARWIN_USER_TEMP_DIR:-$(/usr/bin/getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp)}"
+  # 1Password CLI auto-login wrapper for the unattended server Mac.
+  #
+  # Coding-agent harnesses, non-interactive shells, and launchd jobs do not run
+  # interactive zsh hooks, and ~/.config/agents/env.sh sets TMPDIR=/data/tmp
+  # (while op expects sessions under DARWIN_USER_TEMP_DIR). Replacing the old
+  # zsh-only ensureOpSession/op() pair with a PATH wrapper normalizes TMPDIR
+  # across every caller, prevents multi-daemon socket contention, and refreshes
+  # cached sessions on demand under lockf via Apple-signed /usr/bin/security
+  # (docs/decisions/0033-keychain-items-owned-by-stable-signatures.md).
+  opRefreshSession = pkgs.writeShellApplication {
+    name = "op-refresh-session";
+    runtimeInputs = [ ];
+    text = ''
+      op_tmpdir="$1"
+      cache_dir="$2"
+      cache_file="$3"
 
-    if [ -r "$_op_session_file" ]; then
-      _op_mtime=$(/usr/bin/stat -f %m "$_op_session_file" 2>/dev/null || echo 0)
-      _op_now=$(/bin/date +%s)
-      if [ $(( _op_now - _op_mtime )) -lt 1500 ]; then
-        . "$_op_session_file"
-        if TMPDIR="$_op_tmpdir" ${pkgs._1password-cli}/bin/op item list >/dev/null 2>&1; then
-          _op_renew=0
-        fi
-      fi
-    fi
+      uid=$(/usr/bin/id -u)
+      now=$(/bin/date +%s)
 
-    if [ "$_op_renew" -eq 1 ]; then
-      /bin/mkdir -p "$HOME/.config/op"
-      _op_pw=$(/usr/bin/security find-generic-password -s "op-master-password" -a "isac@runbear.io" -w 2>/dev/null || true)
-      if [ -n "$_op_pw" ]; then
-        _op_out=$(printf '%s\n' "$_op_pw" | TMPDIR="$_op_tmpdir" ${pkgs._1password-cli}/bin/op signin 2>/dev/null || true)
-        if [ -n "$_op_out" ]; then
-          _op_tmp_file="$_op_session_file.$$.tmp"
-          (
-            umask 077
-            printf '%s\n' "$_op_out" > "$_op_tmp_file"
-            echo 'export OP_ACCOUNT="runbear"' >> "$_op_tmp_file"
-            _op_val=$(printf '%s\n' "$_op_out" | /usr/bin/sed -n 's/^export OP_SESSION_[^=]*=//p')
-            if [ -n "$_op_val" ]; then
-              echo "export OP_SESSION_runbear=$_op_val" >> "$_op_tmp_file"
+      # Double-checked locking: another caller may have refreshed while waiting.
+      if [[ -f "$cache_file" && ! -L "$cache_file" ]]; then
+        stat_info=$(/usr/bin/stat -f '%u %Lp %m' "$cache_file" 2>/dev/null || true)
+        if [[ "$stat_info" =~ ^([0-9]+)\ ([0-9]+)\ ([0-9]+)$ ]]; then
+          file_uid="''${BASH_REMATCH[1]}"
+          file_mode="''${BASH_REMATCH[2]}"
+          file_mtime="''${BASH_REMATCH[3]}"
+          age=$(( now - file_mtime ))
+          if [[ "$file_uid" == "$uid" && "$file_mode" == "600" ]] && (( age >= 0 && age < 1380 )); then
+            line_var=""
+            line_token=""
+            { IFS= read -r line_var && IFS= read -r line_token; } < "$cache_file" || true
+            if [[ "$line_var" =~ ^OP_SESSION_[A-Za-z0-9_]+$ && -n "$line_token" ]]; then
+              exit 0
             fi
-          )
-          /bin/mv -f "$_op_tmp_file" "$_op_session_file"
-          . "$_op_session_file"
-        elif [ -r "$_op_session_file" ]; then
-          . "$_op_session_file"
+          fi
         fi
-      elif [ -r "$_op_session_file" ]; then
-        . "$_op_session_file"
       fi
-    fi
-    unset _op_session_file _op_renew _op_mtime _op_now _op_pw _op_out _op_tmp_file _op_val _op_tmpdir
-  '';
+
+      keychain="$HOME/Library/Keychains/login.keychain-db"
+      if ! ${lib.getExe pkgs.keychain-unlocked} "$keychain" </dev/null >/dev/null 2>&1; then
+        echo "op: login keychain is locked; skipping auto-signin" >&2
+        exit 1
+      fi
+
+      pw=""
+      pw=$(/usr/bin/security find-generic-password -s "op-master-password" -a "isac@runbear.io" -w "$keychain" </dev/null 2>/dev/null || true)
+      if [[ -z "$pw" ]]; then
+        echo "op: failed to read op-master-password from login keychain" >&2
+        exit 1
+      fi
+
+      signin_out=""
+      signin_out=$(printf '%s\n' "$pw" | TMPDIR="$op_tmpdir" ${pkgs._1password-cli}/bin/op signin --account runbear 2>/dev/null || true)
+      unset pw
+
+      var_name=""
+      token=""
+      sq="'"
+      while IFS= read -r line; do
+        if [[ "$line" =~ ^export[[:space:]]+(OP_SESSION_[A-Za-z0-9_]+)=(.+)$ ]]; then
+          var_name="''${BASH_REMATCH[1]}"
+          raw_val="''${BASH_REMATCH[2]}"
+          if [[ "$raw_val" == \"*\" ]]; then
+            token="''${raw_val#\"}"
+            token="''${token%\"}"
+          elif [[ "$raw_val" == "$sq"*"$sq" ]]; then
+            token="''${raw_val#"$sq"}"
+            token="''${token%"$sq"}"
+          else
+            token="$raw_val"
+          fi
+          break
+        fi
+      done <<< "$signin_out"
+
+      if [[ -z "$var_name" || -z "$token" ]]; then
+        echo "op: automatic signin failed; cache left untouched" >&2
+        exit 1
+      fi
+
+      umask 077
+      tmp_file=""
+      tmp_file=$(/usr/bin/mktemp "$cache_dir/session.XXXXXX")
+      trap '/bin/rm -f "$tmp_file"' EXIT
+      printf '%s\n%s\n' "$var_name" "$token" > "$tmp_file"
+      /bin/chmod 600 "$tmp_file"
+      /bin/mv -f "$tmp_file" "$cache_file"
+      trap - EXIT
+    '';
+  };
+
+  opWrapper = lib.hiPrio (
+    pkgs.writeShellApplication {
+      name = "op";
+      runtimeInputs = [ ];
+      text = ''
+        real_op=${lib.escapeShellArg "${pkgs._1password-cli}/bin/op"}
+
+        cmd=""
+        subcmd=""
+        has_help=0
+        has_version=0
+        has_session_flag=0
+        account_flag=""
+        config_flag=""
+        expect=""
+
+        for arg in "$@"; do
+          if [[ -n "$expect" ]]; then
+            case "$expect" in
+              account) account_flag="$arg" ;;
+              config) config_flag="$arg" ;;
+            esac
+            expect=""
+            continue
+          fi
+          case "$arg" in
+            --)
+              break
+              ;;
+            -h | --help)
+              has_help=1
+              ;;
+            -v | --version)
+              if [[ -z "$cmd" ]]; then
+                has_version=1
+              fi
+              ;;
+            --account=*)
+              account_flag="''${arg#--account=}"
+              ;;
+            --account)
+              expect="account"
+              ;;
+            --config=*)
+              config_flag="''${arg#--config=}"
+              ;;
+            --config)
+              expect="config"
+              ;;
+            --session=*)
+              has_session_flag=1
+              ;;
+            --session)
+              has_session_flag=1
+              expect="value"
+              ;;
+            --encoding=* | --format=*)
+              ;;
+            --encoding | --format)
+              expect="value"
+              ;;
+            -*)
+              ;;
+            *)
+              if [[ -z "$cmd" ]]; then
+                cmd="$arg"
+              elif [[ -z "$subcmd" ]]; then
+                subcmd="$arg"
+              fi
+              ;;
+          esac
+        done
+
+        eff_config="''${config_flag:-''${OP_CONFIG_DIR:-}}"
+        eff_config="''${eff_config%/}"
+        default_config="''${HOME%/}/.config/op"
+
+        if [[ -z "$cmd" || "$has_help" -eq 1 || "$has_version" -eq 1 ]] \
+          || [[ "$cmd" == "help" || "$cmd" == "completion" || "$cmd" == "__complete" || "$cmd" == "__completeNoDesc" || "$cmd" == "update" ]] \
+          || [[ -n "''${OP_SERVICE_ACCOUNT_TOKEN:-}" || -n "''${OP_CONNECT_HOST:-}" || -n "''${OP_CONNECT_TOKEN:-}" ]] \
+          || [[ -n "$eff_config" && "$eff_config" != "$default_config" ]]; then
+          exec "$real_op" "$@"
+        fi
+
+        op_tmpdir=""
+        op_tmpdir=$(/usr/bin/getconf DARWIN_USER_TEMP_DIR 2>/dev/null || true)
+        op_tmpdir="''${op_tmpdir%/}"
+        if [[ -z "$op_tmpdir" || ! -d "$op_tmpdir" ]]; then
+          echo "op: failed to resolve DARWIN_USER_TEMP_DIR" >&2
+          exit 1
+        fi
+        export TMPDIR="$op_tmpdir"
+
+        eff_account="''${account_flag:-''${OP_ACCOUNT:-}}"
+        is_managed_account=0
+        case "$eff_account" in
+          "" | "runbear" | "isac@runbear.io" | "runbear.1password.com" | "https://runbear.1password.com")
+            is_managed_account=1
+            ;;
+        esac
+
+        if [[ -n "''${OP_NO_AUTO_SIGNIN:-}" || "$has_session_flag" -eq 1 || "$is_managed_account" -eq 0 ]]; then
+          exec "$real_op" "$@"
+        fi
+
+        uid=""
+        uid=$(/usr/bin/id -u)
+        cache_dir="$op_tmpdir/op-wrapper.$uid"
+        cache_file="$cache_dir/session"
+        lock_file="$cache_dir/session.lock"
+
+        ensure_cache_dir() {
+          if [[ ! -e "$cache_dir" && ! -L "$cache_dir" ]]; then
+            ( umask 077 && /bin/mkdir "$cache_dir" )
+          fi
+          if [[ ! -d "$cache_dir" || -L "$cache_dir" ]]; then
+            echo "op: invalid cache directory $cache_dir" >&2
+            exit 1
+          fi
+          local dir_stat=""
+          dir_stat=$(/usr/bin/stat -f '%u %Lp' "$cache_dir" 2>/dev/null || true)
+          if [[ "$dir_stat" != "$uid 700" ]]; then
+            echo "op: unsafe permissions or ownership on $cache_dir ($dir_stat)" >&2
+            exit 1
+          fi
+        }
+
+        cached_var=""
+        cached_token=""
+        load_cache() {
+          local max_age="$1"
+          local stat_info="" file_uid="" file_mode="" file_mtime="" now="" age=0
+          local line_var="" line_token=""
+          cached_var=""
+          cached_token=""
+          [[ -f "$cache_file" && ! -L "$cache_file" ]] || return 1
+          stat_info=$(/usr/bin/stat -f '%u %Lp %m' "$cache_file" 2>/dev/null || true)
+          [[ "$stat_info" =~ ^([0-9]+)\ ([0-9]+)\ ([0-9]+)$ ]] || return 1
+          file_uid="''${BASH_REMATCH[1]}"
+          file_mode="''${BASH_REMATCH[2]}"
+          file_mtime="''${BASH_REMATCH[3]}"
+          now=$(/bin/date +%s)
+          age=$(( now - file_mtime ))
+          [[ "$file_uid" == "$uid" && "$file_mode" == "600" ]] || return 1
+          (( age >= 0 && age < max_age )) || return 1
+          { IFS= read -r line_var && IFS= read -r line_token; } < "$cache_file" || return 1
+          [[ "$line_var" =~ ^OP_SESSION_[A-Za-z0-9_]+$ && -n "$line_token" ]] || return 1
+          cached_var="$line_var"
+          cached_token="$line_token"
+          return 0
+        }
+
+        export_managed_session() {
+          unset OP_SESSION_runbear OP_SESSION_BBIUYMO6UVADJMWWVPB5O33S64 OP_SESSION_SFLNOPAZPBESZNG6M2MTKFJMSI
+          export "$cached_var=$cached_token"
+          export OP_SESSION_runbear="$cached_token"
+          export OP_ACCOUNT="''${OP_ACCOUNT:-runbear}"
+        }
+
+        case "$cmd" in
+          signin | daemon | cleanup)
+            exec "$real_op" "$@"
+            ;;
+          account)
+            case "$subcmd" in
+              list | add)
+                exec "$real_op" "$@"
+                ;;
+              forget)
+                /bin/rm -f "$cache_file"
+                exec "$real_op" "$@"
+                ;;
+            esac
+            ;;
+          plugin)
+            case "$subcmd" in
+              list | clear | init | inspect | credential)
+                exec "$real_op" "$@"
+                ;;
+            esac
+            ;;
+          signout)
+            if [[ -z "''${OP_SESSION_runbear:-}" && -z "''${OP_SESSION_BBIUYMO6UVADJMWWVPB5O33S64:-}" ]] && load_cache 1800; then
+              export_managed_session
+            fi
+            status=0
+            "$real_op" "$@" || status=$?
+            if (( status == 0 )); then
+              /bin/rm -f "$cache_file"
+            fi
+            exit "$status"
+            ;;
+        esac
+
+        ensure_cache_dir
+        if ! load_cache 1380; then
+          /usr/bin/lockf -k -t 30 "$lock_file" ${lib.getExe opRefreshSession} "$op_tmpdir" "$cache_dir" "$cache_file" </dev/null >/dev/null || true
+          load_cache 1380 || true
+        fi
+        if [[ -n "$cached_token" ]]; then
+          export_managed_session
+        fi
+
+        exec "$real_op" "$@"
+      '';
+    }
+  );
 
   # Both Macs follow Orca's Homebrew cask. The server calls the CLI symlink
   # installed by the cask rather than carrying a separately pinned Nix package.
@@ -946,15 +1197,10 @@ in
 
   # Unattended server sessions over SSH or interactive zsh sessions get their own
   # security context, separate from the Aqua GUI session. Unlock the login keychain
-  # and ensure a valid 1Password CLI session token on shell initialization.
+  # on shell initialization; op authentication is handled by opWrapper on PATH.
   programs.zsh.envExtra = lib.mkIf autoLogin.enable ''
     if [[ -o interactive ]] || [ -n "''${SSH_CONNECTION:-}''${SSH_CLIENT:-}''${SSH_TTY:-}" ]; then
       ${unlockKeychain}
-      . ${ensureOpSession}
-
-      op() {
-        TMPDIR="''${_DARWIN_USER_TEMP_DIR:-$(/usr/bin/getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp)}" ${pkgs._1password-cli}/bin/op "$@"
-      }
     fi
   '';
 
@@ -991,5 +1237,6 @@ in
     goBuildWrapper
     pkgs.terraform-ls
   ]
+  ++ lib.optionals autoLogin.enable [ opWrapper ]
   ++ lib.optionals t3Cfg.enable [ t3StableWrapper ];
 }

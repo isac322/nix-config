@@ -43,7 +43,7 @@ If a proxy is not accepting connections, restart only the affected environment:
 | Agent traces (Tempo) | `curl` (Tempo HTTP API) | `curl -sK <(printf 'header = "cf-access-token: %s"\n' "$t") -H 'X-Scope-OrgID: <tenant>' 'https://tempo.runbear.io/api/search?limit=20'` (also `/api/v2/search/tags`, `/api/traces/<trace-id>`) | `$t` is the Access JWT for `https://tempo.runbear.io`. `<tenant>` is `product-prod` for Prod or `product-staging` for Staging; a wrong tenant returns empty results, not an error |
 | Errors & stack traces | `sentry` | `sentry issues list ...` | Authenticate with `skill://sentry-cli-login` when required |
 | Billing & customers | `stripe` | `stripe ...` / `stripe --live ...` | Default is Test. Use `--live` only when investigating Prod |
-| Secrets & credentials | `op` | `op item get ...` / `op read ...` | Source session cache or sign in via Keychain (see below) |
+| Secrets & credentials | `op` | `op item get ...` / `op read ...` | Automatic on server Mac via `op` wrapper; manual Keychain sign-in elsewhere |
 | Notion pages, data sources & files | `ntn` | `ntn pages ...` / `ntn datasources ...` / `ntn files ...` / `ntn api v1/...` | Use for all Notion work instead of browser automation or web fetching. Check `ntn whoami`; authenticate with `ntn login` when required. Discover endpoints with `ntn api ls` and read request shapes with `ntn api <path> -X <METHOD> --spec` or `--docs` instead of guessing or fetching web docs |
 | Supabase projects | `supabase` | `supabase projects list --output-format json` / `supabase logs ...` / `supabase db ...` | Authenticate with `supabase login --no-browser` when required; look up a shared Runbear login in 1Password before asking the user. Hosted changes only proceed with `--yes` or `SUPABASE_YES`; never pass either without the user's explicit approval |
 | Cloudflare resources (zones, DNS, Workers, Access, R2, ...) | `cf` | `cf cli search "<task>"`, then `<discovered command> --help`; `cf docs search "<question>"` for documentation | Use `cf` before the Cloudflare dashboard; use the browser only for an operation `cf` cannot perform. Check `cf auth whoami`; authenticate with `cf auth login` when required. Keep search queries anonymous: no names, domains, emails, or IDs |
@@ -59,18 +59,10 @@ Keys differ between Dev and Prod. Retrieve them from macOS Keychain without comm
 Pass via `--public-key` / `--secret-key` flags or export as `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY`.
 
 ### 1Password CLI credentials
-When accessing secrets or credentials via `op` CLI:
-- If `~/.config/op/session.env` exists and is recent, source it before calling `op`:
+- On the server Mac, the `op` wrapper on `PATH` (`home/roles/darwin-server.nix`) normalizes `TMPDIR` to `DARWIN_USER_TEMP_DIR`, caches the session under `$DARWIN_USER_TEMP_DIR/op-wrapper.<uid>/` (23-minute TTL), and refreshes authentication on demand from `op-master-password` in the login keychain — call `op` directly.
+- On hosts without that wrapper, or when signing in manually with `OP_NO_AUTO_SIGNIN=1`, sign in non-interactively using the master password in macOS Keychain:
   ```sh
-  [ -r ~/.config/op/session.env ] && . ~/.config/op/session.env
-  ```
-- If not signed in, session is missing, or commands fail with `not currently signed in` or `no active session found`, sign in non-interactively using the master password in macOS Keychain:
-  ```sh
-  eval "$(/usr/bin/security find-generic-password -s "op-master-password" -a "isac@runbear.io" -w 2>/dev/null | TMPDIR="$(/usr/bin/getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp)" op signin 2>/dev/null)"
-  ```
-- When calling `op` directly from scripts where `TMPDIR` is redirected (e.g. `/data/tmp`), prefix `op` with the macOS user temp directory so `com.agilebits.op.501` session files are discovered:
-  ```sh
-  TMPDIR="$(/usr/bin/getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp)" op <command>
+  eval "$(/usr/bin/security find-generic-password -s "op-master-password" -a "isac@runbear.io" -w 2>/dev/null | TMPDIR="$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)" op signin --account runbear 2>/dev/null)"
   ```
 - Never print or commit the master password, session tokens, or plaintext secrets retrieved from 1Password.
 - Shared Runbear service logins live in 1Password rather than in personal accounts; for example, Pylon uses `bear@runbear.io`. Look the item up with `op item list` / `op item get` before asking the user.

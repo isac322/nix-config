@@ -19,6 +19,11 @@
   알 수 있어 YAML 프로필 파일에는 토큰을 넣지 않는다.
 - `ntn`: 그대로 둔다. Developer ID(`LBQJ96FQ8D`) 로 서명돼 있어 버전이 바뀌어도
   같은 바이너리로 인정된다.
+- `op` (서버 Mac): `op` 바이너리 자체는 Developer ID(`2BUA8C4S2C`) 서명이다.
+  다만 서버 Mac 에서는 `home/roles/darwin-server.nix` 의 `op` 래퍼가
+  `keychain-unlocked` 로 잠금 여부를 먼저 확인한 뒤 Apple 서명의
+  `/usr/bin/security` 로만 `op-master-password` 항목을 읽어 세션을 자동
+  갱신한다.
 
 ## 어떻게 드러났나
 
@@ -106,8 +111,9 @@ gws 는 키를 스스로 Security.framework 로 읽으므로 래퍼를 둔다:
 
 ## 한계
 
-- 래퍼를 거치지 않은 gws·supabase(스토어 경로를 직접 실행) 는 여전히 키체인을 직접
-  읽어 창을 띄울 수 있다. PATH 의 `gws`·`supabase` 는 래퍼다.
+- 래퍼를 거치지 않은 gws·supabase·op(스토어 경로를 직접 실행) 는 여전히 키체인을 직접
+  읽어 창을 띄울 수 있다(단, `op` 의 경우 스토어 경로 직접 실행은 키체인 자동
+  갱신을 건너뛴다). PATH 의 `gws`·`supabase`·서버 Mac 의 `op` 는 래퍼다.
 - supabase 의 `unlink` 는 키체인을 보지 않으므로, 옛 Go CLI 가 프로젝트별로 남긴
   `Supabase CLI` 항목이 있다면 지우지 않는다. `logout` 은 지운다.
 - 키체인 항목이 다른 32바이트 키로 바뀌면 래퍼는 알아채지 못하고, gws 가 복호화에
