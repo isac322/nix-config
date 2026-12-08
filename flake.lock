@@ -555,6 +555,23 @@
         "url": "https://github.com/isac322/pi-codegraph.git"
       }
     },
+    "remotion-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796641002,
+        "narHash": "sha256-qdUC17r9ZFOm8Z5MpcOITzIIqYqyJm1WmjvjaTDveUg=",
+        "ref": "refs/heads/main",
+        "rev": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/remotion-dev/skills.git"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/remotion-dev/skills.git"
+      }
+    },
     "root": {
       "inputs": {
         "agent-toolkit": "agent-toolkit",
@@ -571,6 +588,7 @@
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-firefox-darwin": "nixpkgs-firefox-darwin",
         "pi-codegraph-source": "pi-codegraph-source",
+        "remotion-skills": "remotion-skills",
         "rust-overlay-source": "rust-overlay-source",
         "zsh-auto-notify-source": "zsh-auto-notify-source"
       }
