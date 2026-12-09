@@ -769,6 +769,9 @@ in
     # Read-only, deadline-bounded GitHub PR waits shared by all agent harnesses.
     pkgs.github-pr-wait
 
+    # Append-only cleanup-resource ledger CLI and fail-closed sweeper shared by all agent harnesses.
+    pkgs.cleanup-ledger
+
     # BearDrive's CLI is useful on every node, but joining a project is mutable
     # per-user state: `bdrive init` selects a folder and hub, authenticates, and
     # installs the upstream login item. Nix supplies the pinned executable only

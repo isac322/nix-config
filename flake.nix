@@ -279,6 +279,7 @@
             beardrive
             jevify-writing
             github-pr-wait
+            cleanup-ledger
             ntn
             herdr-core
             herdr-keepd

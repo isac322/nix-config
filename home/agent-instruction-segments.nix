@@ -102,7 +102,7 @@ in
       300
     )
     // {
-      description = "Record every temporary resource in a per-session append-only JSONL cleanup-resource ledger under ~/.cache/cleanup-ledgers, link child and takeover ledgers, sweep for unrecorded candidates before reporting, and delete only proven-owned resources after the user declares the task finished or requests cleanup.";
+      description = "Record every temporary resource (including Docker volumes, networks, compose stacks, and failed-command partial resources) in ~/.cache/cleanup-ledgers via cleanup-ledger, and pass cleanup-ledger sweep before reporting cleanup done.";
     };
 
   pull-request-creation-approval =

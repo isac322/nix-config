@@ -51,6 +51,7 @@ let
       jevify-writing = final.callPackage ./jevify-writing/package.nix { };
       agy-hindsight = final.callPackage ./agy-hindsight/package.nix { };
       github-pr-wait = final.callPackage ./github-pr-wait/package.nix { };
+      cleanup-ledger = final.callPackage ./cleanup-ledger/package.nix { };
       beardrive = final.callPackage ./beardrive/package.nix {
         checksumsFile = beardriveChecksums;
       };
