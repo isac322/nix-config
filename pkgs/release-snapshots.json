@@ -89,11 +89,11 @@
     },
     "cf": {
       "draft": false,
-      "hash": "sha256-kAsWRe+5F3ikfX3PeUPZpWdo9YdPhGP7gllbynopL2w=",
-      "pnpmDepsHash": "sha256-h0RRaSaBdOo9JUtgt6zgFfvigLgq1LQPN1nouj3zkYI=",
+      "hash": "sha256-H0kSzoCw7FOVr34QXMfXCMcUFYcL32/r2O+jSuDUiWk=",
+      "pnpmDepsHash": "sha256-VyMJvXazhyM0eNWFJ8XtwVw4K+XWxGDGESqVTe85Gcs=",
       "prerelease": false,
-      "tag_name": "cf@1.0.0-rc.9",
-      "version": "1.0.0-rc.9"
+      "tag_name": "cf@1.0.0",
+      "version": "1.0.0"
     },
     "deskpad": {
       "assets": [
@@ -161,29 +161,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keep-client.tar.gz",
-          "digest": "sha256:33ab138d497267281ee16caf8d17612f33165a31ec110af0c7faac1fb928295f",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.5.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:7ac2461d5e81fc0ad5c20df66f14c112865a2489d0fd37285ba1ada5194840fb",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:992ef30f1851fcba0acb43ce9cce9410d8009b22d05346db443dc6ad7387500e",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.5.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:45bdbcb32070d7fa802fb064b51659ac0ade51ba84fc0c201e6c8aa8f703570b",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:b37c1173819a5b6aa666af57a774688eb70484fc1d755da8b4c4ca3325d40ef4",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.5.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:f646b3515fc5e14cce8fefd77503baf4e0b790e7de665a6b41b2ce119e843466",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.4.1/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:50858d7f2369cbd8c37252d6f631b6d978f8433437fd7c551c7df36d533db313",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.5.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:dc5846e56673d0120061b5bdabb15372e9df5c8d0db5076065889881f6368b7b",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.4.1"
+      "tag_name": "v0.5.0"
     },
     "herdrVeil": {
       "assets": [
