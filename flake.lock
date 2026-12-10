@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1796863968,
-        "narHash": "sha256-DP59FZ52j099+5C7QpEMr5nh7D0eOQ+K67IO0hF9n2Y=",
+        "lastModified": 1796905951,
+        "narHash": "sha256-mYOrBzq9PkomwZqLHrAm5gznWkL8V1HxW6oD8VQKkK4=",
         "ref": "refs/heads/main",
-        "rev": "4835b7a8e0248f010a0a1a2ed6e3ec8ead15a9c2",
+        "rev": "00e3c72bbac1aa7ae4b71432d24f772b2fb80a69",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -319,10 +319,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796866111,
-        "narHash": "sha256-3nIIGQjMc5ufVq2QoGfy/NkmWk8yF3pLKxo4GvVaIjE=",
+        "lastModified": 1796892588,
+        "narHash": "sha256-AzEMS/8ufOPZl+8Gi1tVp9gSol3wcUlSFl2gFmwdbjI=",
         "ref": "refs/heads/main",
-        "rev": "6b31da1dc1b88259f599e00dd33099cf17b0dda2",
+        "rev": "ea6c368455ab63a77ae59aabe933fa560691c019",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -341,16 +341,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796842283,
-        "narHash": "sha256-JjubZlT56sJFzKNVwltl42tHGHgGxnZn20Au5ANEyOY=",
+        "lastModified": 1796892309,
+        "narHash": "sha256-wXvZDH4OY4dFYOuGhD0nlzorXDypJL15cLWxl8DyA7U=",
         "ref": "refs/heads/main",
-        "rev": "f46e5c53ed027aa52192272dc151e9666922f3ff",
+        "rev": "e641f80b4ed274d2eafaadef87d9fa8590edd6a0",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "f46e5c53ed027aa52192272dc151e9666922f3ff",
+        "rev": "e641f80b4ed274d2eafaadef87d9fa8590edd6a0",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -458,10 +458,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796806577,
-        "narHash": "sha256-uIimKamrI+lvWjiyVQARwYLx2xGZGJLGd/CUxzYe6DA=",
+        "lastModified": 1796905497,
+        "narHash": "sha256-7kMKBaY2QyzCJU1F7cZ/1vb+LpcNwEwpFmOAq5a757E=",
         "ref": "refs/heads/main",
-        "rev": "7b2461a848f2bfb45d689b8337cbfceebd0dcfe4",
+        "rev": "3b81ebfc5af5ce9e16e79aa35fa6131ef4ff2aec",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
