@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1796817131,
-        "narHash": "sha256-THs6tIkOnTj+Zd3YRfLSCTms7RIL6Tp6Vy+klV55bZo=",
+        "lastModified": 1796863968,
+        "narHash": "sha256-DP59FZ52j099+5C7QpEMr5nh7D0eOQ+K67IO0hF9n2Y=",
         "ref": "refs/heads/main",
-        "rev": "eee96b709ea077887a7e41e6b2a9cf307dc4887f",
+        "rev": "4835b7a8e0248f010a0a1a2ed6e3ec8ead15a9c2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796820986,
-        "narHash": "sha256-7ySlhArUWuh0nxlfrCmtF6uwI2XGTlN2xRbQty5TDzg=",
+        "lastModified": 1796856176,
+        "narHash": "sha256-ahbcE2Lmd+jvTDjnVIFYcSTJIm+JHlLotKYXUCe1ogY=",
         "ref": "refs/heads/master",
-        "rev": "eba403a9d6a66be78e603a478578e8202f42c324",
+        "rev": "659a754703124dea701df9d4a2b9b3852006723f",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -319,10 +319,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796807135,
-        "narHash": "sha256-6Mm9jdZGPU2usOcKgKEtApDJAKLfubtiKIDr0IS3mWg=",
+        "lastModified": 1796866111,
+        "narHash": "sha256-3nIIGQjMc5ufVq2QoGfy/NkmWk8yF3pLKxo4GvVaIjE=",
         "ref": "refs/heads/main",
-        "rev": "446a8aa66ce04ca9cfc5290c8b6352507cb57942",
+        "rev": "6b31da1dc1b88259f599e00dd33099cf17b0dda2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -341,16 +341,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796814412,
-        "narHash": "sha256-D8X7zelYHZVTN+2l/RFe+eOHBYYSGM8Ck//7vs7HU+Q=",
+        "lastModified": 1796842283,
+        "narHash": "sha256-JjubZlT56sJFzKNVwltl42tHGHgGxnZn20Au5ANEyOY=",
         "ref": "refs/heads/main",
-        "rev": "c75f5c2152a177b8cc227a3e57c1b91801c6e059",
+        "rev": "f46e5c53ed027aa52192272dc151e9666922f3ff",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "c75f5c2152a177b8cc227a3e57c1b91801c6e059",
+        "rev": "f46e5c53ed027aa52192272dc151e9666922f3ff",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -385,10 +385,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796818278,
-        "narHash": "sha256-UDbZeGnNNjHPmTHEBTT4+g99kAHvrhlDXXa0uiOWQ3w=",
+        "lastModified": 1796864769,
+        "narHash": "sha256-XcOK2DSuA0mAGNEpVyW9cffzc0SqEN7YtWn+FU0zV3A=",
         "ref": "master",
-        "rev": "e87288a41938a084dc87b761627fcff734fe8eb1",
+        "rev": "6aeca6d08f214472307be8f701f398307e2d0567",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-darwin/nix-darwin.git"
@@ -522,10 +522,10 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1796459985,
-        "narHash": "sha256-AZFmkgxVzf8pAhn1IBXYyU2NJbHI5o0zg+6ptEIfHbA=",
+        "lastModified": 1796739320,
+        "narHash": "sha256-rBwpUr767wnbGsb/7X+EfDzkbY//HPduw1gSK2M5jGI=",
         "ref": "nixpkgs-unstable",
-        "rev": "81aaf405385a4a2b475fa9983647adf5e057f87b",
+        "rev": "9215894a320ddc5c43b6bae70a5aee66b7fe061a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
