@@ -77,6 +77,11 @@ Pass via `--public-key` / `--secret-key` flags or export as `LANGFUSE_PUBLIC_KEY
 - Use `gcloud` CLI for GCP resource inspection, BigQuery, and project management.
 - When login or ADC credentials expire (401, `invalid_grant`, reauth required), automate authentication using `skill://gcloud-camofox-adc-auth`.
 
+### Privileged Access Manager (PAM)
+- Whenever you request a GCP PAM grant that requires peer approval (for example, T3 `ops-sensitive`), immediately prepare a Slack approval request mentioning the eligible approvers (such as `@bale` and `@liam_hwang` in `#team-dev`) with the Grant ID, purpose, duration, and GCP PAM approval console link (`https://console.cloud.google.com/iam-admin/pam/grants/approvals?project=<project>` or `?organizationId=<org-id>`). Follow the `runbear-slack-automation` guard before posting outside exempt test channels.
+- Whenever waiting for one or more pending PAM grants, spawn one event-driven background waiter process per grant using `gcloud beta logging tail 'protoPayload.resourceName:"<grant-id>"' --project=<project>` (with `PYTHONUNBUFFERED=1` so piped events flush immediately, a single post-open `gcloud pam grants describe` race check, and reconnect on Cloud Logging's 1-hour stream limit). Never use periodic polling loops or recurring timers to wait for PAM approval.
+- As soon as the waiter reports `ACTIVE`, immediately execute the authorized work and withdraw the grant with `gcloud beta pam grants withdraw` (verify `WITHDRAWN`/`ENDED`).
+
 ### Kubernetes (`kubectl` & GKE)
 - Switch cluster contexts via `kubectl config use-context <context>`.
 - Available Runbear cluster contexts:
