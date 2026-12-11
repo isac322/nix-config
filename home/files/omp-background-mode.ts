@@ -8,7 +8,7 @@
 //   orchestration on Opus while offloading implementation and review work from Anthropic quota.
 // - `sol`: GPT-6.2 Sol main agent and subagents, spending ChatGPT Codex quota instead of
 //   Anthropic quota wherever a measured equal exists.
-// - `astra`: GPT-6.2 Astra main agent with GPT-6.2 Sol task subagents, spending ChatGPT Codex
+// - `astra`: GPT-6.3 Astra main agent with GPT-6.2 Sol task subagents, spending ChatGPT Codex
 //   quota instead of Anthropic quota.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -30,7 +30,7 @@ const OPUS = "anthropic/claude-opus-5-5";
 const SOL = "openai-codex/gpt-6.2-sol";
 const GROK = "xai-oauth/grok-4.7-build-fast";
 const SONNET = "anthropic/claude-sonnet-5-5";
-const ASTRA = "openai-codex/gpt-6.2-astra";
+const ASTRA = "openai-codex/gpt-6.3-astra";
 const PROC_STREAMS_PATH_RE = /^proc:\/\/[^/]+\/streams(?:\/.*)?$/;
 // Native `wait` idle-window footers (`elapsedReport` in OMP's `tools/wait.ts`) that only ask the
 // agent to wait again or end its turn. A footer naming an agent blocked on the caller is not a
@@ -55,7 +55,7 @@ const BUILTIN_OMP_TOOLS: Record<string, true> = {
 };
 
 // Byte-for-byte contiguous sections for GPT `/bg` profiles from:
-// - `openai/codex` (`6c0cee502d215e5df2dd9a303cf2e252229c9e12`) `codex-rs/models-manager/models.json` (`slug: "gpt-6.2-sol"`, identical for `gpt-6.2-astra`; `instructions_template`: first two paragraphs of `# When to ask the user for permission`, `# Autonomy and persistence`, `## Writing style`, `## Final answer`, `# Rules for getting work done`, `# Coding Style`, and the last two `# Other instructions:` bullets)
+// - `openai/codex` (`219674a394f68f29af6b2a10225c5bd176c9b74c`) `codex-rs/models-manager/models.json` (`slug: "gpt-6.3-astra"`; `instructions_template`: first two paragraphs of `# When to ask the user for permission`, `# Autonomy and persistence`, `## Writing style`, `## Final answer`, `# Rules for getting work done`, `# Coding Style`, and the last two `# Other instructions:` bullets)
 // - `openai/codex` (`970111f6cb62cc02fe36a82ea7d71b37a2889c97`) `codex-rs/core/gpt_5_1_prompt.md` (`## Validating your work`)
 // - `multica-ai/andrej-karpathy-skills` (`2c606141936f1eeef17fa3043a72095b4765b9c2`) `CLAUDE.md` (`1. Think Before Coding`, `2. Simplicity First`, `3. Surgical Changes`)
 // - the former `isac-decision-brief` skill (`DBR-01`..`DBR-12`, now kept only here for GPT `/bg`)
@@ -262,7 +262,7 @@ const PROFILES: Record<string, Profile> = {
 const SUBCOMMANDS = [
 	{ name: "on", description: "Opus main agent, Sol implementer, roles re-curated around it" },
 	{ name: "sol", description: "GPT-6.2 Sol main agent, Sol implementer, roles re-curated around it" },
-	{ name: "astra", description: "GPT-6.2 Astra main agent, Sol implementer, roles re-curated around it" },
+	{ name: "astra", description: "GPT-6.3 Astra main agent, Sol implementer, roles re-curated around it" },
 	{ name: "off", description: "Restore the base config and the previous model" },
 	{ name: "status", description: "Show the active profile and key roles" },
 ];
