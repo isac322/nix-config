@@ -1,5 +1,5 @@
 # The `codex` on PATH: runs the real binary, injecting ONLY the runtime URL
-# overrides (`model_providers.*.base_url`,
+# overrides (`model_providers.custom.base_url`,
 # `model_providers.custom.model_catalog_url`,
 # `experimental_realtime_ws_base_url`) that Codex cannot read from environment
 # variables.
@@ -49,9 +49,9 @@ writeTextFile {
     fi
 
     # Scrubbed non-interactive callers (such as launchd services) never run
-    # `.zshenv`, so fall back to `~/.config/agents/env.sh` only when neither
-    # origin variable is present in the process environment.
-    if [ -z "''${CODEX_CUSTOM_ORIGIN+set}" ] && [ -z "''${CLIPROXYAPI_ORIGIN+set}" ] \
+    # `.zshenv`, so fall back to `~/.config/agents/env.sh` only when
+    # CODEX_CUSTOM_ORIGIN is absent from the process environment.
+    if [ -z "''${CODEX_CUSTOM_ORIGIN+set}" ] \
       && [ -n "''${HOME:-}" ] && [ -r "$HOME/.config/agents/env.sh" ]; then
       . "$HOME/.config/agents/env.sh"
     fi
@@ -135,7 +135,6 @@ writeTextFile {
     }
 
     _custom_origin=$(normalize_origin "''${CODEX_CUSTOM_ORIGIN:-}")
-    _cpa_origin=$(normalize_origin "''${CLIPROXYAPI_ORIGIN:-}")
 
     _cli_provider=""
     _cli_realtime_set=0
@@ -247,9 +246,6 @@ writeTextFile {
     elif [ -n "$_custom_origin" ]; then
       _effective_provider="custom"
       _fallback_provider=""
-    elif [ -n "$_cpa_origin" ]; then
-      _effective_provider="cliproxyapi"
-      _fallback_provider="cliproxyapi"
     else
       _effective_provider="openai"
       _fallback_provider="openai"
@@ -264,14 +260,9 @@ writeTextFile {
       set -- "$@" -c "model_providers.custom.base_url=\"''${_custom_origin}/openai/backend-api/codex\""
       set -- "$@" -c "model_providers.custom.model_catalog_url=\"''${_custom_origin}/openai/backend-api/codex/models\""
     fi
-    if [ -n "$_cpa_origin" ]; then
-      set -- "$@" -c "model_providers.cliproxyapi.base_url=\"''${_cpa_origin}/v1\""
-    fi
     if [ "$_user_realtime_set" -eq 0 ]; then
       if [ "$_effective_provider" = "custom" ] && [ -n "$_custom_origin" ]; then
         set -- "$@" -c "experimental_realtime_ws_base_url=\"''${_custom_origin}/openai/backend-api/codex/realtime\""
-      elif [ "$_effective_provider" = "cliproxyapi" ] && [ -n "$_cpa_origin" ]; then
-        set -- "$@" -c "experimental_realtime_ws_base_url=\"''${_cpa_origin}/v1/realtime\""
       fi
     fi
     if [ -n "''${HC_TERMINAL_ID:-}" ]; then

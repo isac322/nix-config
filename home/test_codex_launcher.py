@@ -48,6 +48,7 @@ for label, content in privacy_targets:
     lowered = content.lower()
     for forbidden in ("cc" "lb", "cc_" "lb", "cc-" "lb", "run" "bear"):
         assert forbidden not in lowered, f"forbidden token {forbidden!r} in {label}"
+    assert "cliproxy" not in lowered, f"cliproxyapi leftover in {label}"
 
 launcher = root / "codex"
 launcher.write_text(rendered.stdout)
@@ -122,58 +123,50 @@ assert pairs == {
     "experimental_realtime_ws_base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/realtime"',
 }, pairs
 
-# 3. Only CLIPROXYAPI_ORIGIN (trailing slash) -> falls back default provider to cliproxyapi
+# 3. A leftover CLIPROXYAPI_ORIGIN is ignored.
 got = run(
     [],
     home=home_empty,
     extra_env={"CLIPROXYAPI_ORIGIN": "https://proxy-b.example.invalid/"},
 )
 pairs = split_overrides(got["argv"], [])
-assert pairs == {
-    "model_provider": '"cliproxyapi"',
-    "model_providers.cliproxyapi.base_url": '"https://proxy-b.example.invalid/v1"',
-    "experimental_realtime_ws_base_url": '"https://proxy-b.example.invalid/v1/realtime"',
-}, pairs
+assert pairs == {"model_provider": '"openai"'}, pairs
 
-# 4. Both origins set -> ONLY the 4 URLs, realtime points to custom
+# 4. CODEX_CUSTOM_ORIGIN -> custom URLs and realtime, no model_provider override
 both_env = {
     "CODEX_CUSTOM_ORIGIN": "https://proxy-a.example.invalid",
-    "CLIPROXYAPI_ORIGIN": "https://proxy-b.example.invalid",
 }
 got = run(["app-server"], home=home_empty, extra_env=both_env)
 pairs = split_overrides(got["argv"], ["app-server"])
 expected_urls_only = {
     "model_providers.custom.base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex"',
     "model_providers.custom.model_catalog_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/models"',
-    "model_providers.cliproxyapi.base_url": '"https://proxy-b.example.invalid/v1"',
 }
 assert pairs == {
     **expected_urls_only,
     "experimental_realtime_ws_base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/realtime"',
 }, pairs
 
-# 5. All 6 CLI -c/--config forms overriding model_provider=cliproxyapi
+# 5. All 6 CLI -c/--config forms overriding model_provider=other
+#    suppress the launcher realtime URL.
 for flag_args in (
-    ["-c", "model_provider=cliproxyapi", "exec", "hi"],
-    ["--config", 'model_provider="cliproxyapi"'],
-    ["-c=model_provider='cliproxyapi'"],
-    ["--config=model_provider = cliproxyapi"],
-    ["-cmodel_provider=cliproxyapi"],
-    ["exec", "-c", "model_provider=openai", "-c", "model_provider=cliproxyapi", "--cd=/tmp", "hi"],
+    ["-c", "model_provider=other", "exec", "hi"],
+    ["--config", 'model_provider="other"'],
+    ["-c=model_provider='other'"],
+    ["--config=model_provider = other"],
+    ["-cmodel_provider=other"],
+    ["exec", "-c", "model_provider=openai", "-c", "model_provider=other", "--cd=/tmp", "hi"],
 ):
     got = run(flag_args, home=home_empty, extra_env=both_env)
     pairs = split_overrides(got["argv"], flag_args)
-    assert pairs == {
-        **expected_urls_only,
-        "experimental_realtime_ws_base_url": '"https://proxy-b.example.invalid/v1/realtime"',
-    }, (flag_args, pairs)
+    assert pairs == expected_urls_only, (flag_args, pairs)
 
-# 6. CLI -c model_provider=openai -> omits model_provider and realtime URL, keeps both base_urls
+# 6. CLI -c model_provider=openai -> omits model_provider and realtime URL, keeps custom base URLs
 got = run(["-c", "model_provider=openai"], home=home_empty, extra_env=both_env)
 pairs = split_overrides(got["argv"], ["-c", "model_provider=openai"])
 assert pairs == expected_urls_only, pairs
 
-# 7. CLI -c experimental_realtime_ws_base_url=... -> omits launcher's realtime URL, keeps both base_urls
+# 7. CLI -c experimental_realtime_ws_base_url=... -> omits launcher's realtime URL, keeps custom base URLs
 rt_args = ["-c", 'experimental_realtime_ws_base_url="https://override.example/rt"']
 got = run(rt_args, home=home_empty, extra_env=both_env)
 pairs = split_overrides(got["argv"], rt_args)
@@ -189,41 +182,38 @@ assert pairs == {
 }, pairs
 
 # 8. User config.toml (~/.codex/config.toml and CODEX_HOME/config.toml) inspections
-home_cpa = root / "home-cpa"
-(home_cpa / ".codex").mkdir(parents=True)
-(home_cpa / ".codex" / "config.toml").write_text(
+home_user = root / "home-user"
+(home_user / ".codex").mkdir(parents=True)
+(home_user / ".codex" / "config.toml").write_text(
     '# top-level comment\n'
     'model = "gpt-6.2-sol"\n'
-    'model_provider = "cliproxyapi" # comment after quoted value\n\n'
+    'model_provider = "other" # comment after quoted value\n\n'
     '[features]\n'
     'daemon_auto_start = false\n'
 )
-got = run(["exec"], home=home_cpa, extra_env=both_env)
-pairs = split_overrides(got["argv"], ["exec"])
-assert pairs == {
-    **expected_urls_only,
-    "experimental_realtime_ws_base_url": '"https://proxy-b.example.invalid/v1/realtime"',
-}, pairs
-
-# Same for single-quoted openai in CODEX_HOME override, plus CLI -c beats file provider
-custom_codex_home = root / "custom-codex-home"
-custom_codex_home.mkdir()
-(custom_codex_home / "config.toml").write_text("model_provider = 'openai'\r\n")
-got = run(["exec"], home=home_cpa, extra_env={**both_env, "CODEX_HOME": str(custom_codex_home)})
+got = run(["exec"], home=home_user, extra_env=both_env)
 pairs = split_overrides(got["argv"], ["exec"])
 assert pairs == expected_urls_only, pairs
 
-# CLI -c model_provider=cliproxyapi wins over file's model_provider='openai' for realtime URL
-got = run(
-    ["-c", "model_provider=cliproxyapi"],
-    home=home_cpa,
-    extra_env={**both_env, "CODEX_HOME": str(custom_codex_home)},
-)
-pairs = split_overrides(got["argv"], ["-c", "model_provider=cliproxyapi"])
+# Single-quoted custom in CODEX_HOME still selects the realtime URL.
+custom_codex_home = root / "custom-codex-home"
+custom_codex_home.mkdir()
+(custom_codex_home / "config.toml").write_text("model_provider = 'custom'\r\n")
+got = run(["exec"], home=home_user, extra_env={**both_env, "CODEX_HOME": str(custom_codex_home)})
+pairs = split_overrides(got["argv"], ["exec"])
 assert pairs == {
     **expected_urls_only,
-    "experimental_realtime_ws_base_url": '"https://proxy-b.example.invalid/v1/realtime"',
+    "experimental_realtime_ws_base_url": '"https://proxy-a.example.invalid/openai/backend-api/codex/realtime"',
 }, pairs
+
+# CLI -c model_provider=other wins over the file and drops the realtime URL.
+got = run(
+    ["-c", "model_provider=other"],
+    home=home_user,
+    extra_env={**both_env, "CODEX_HOME": str(custom_codex_home)},
+)
+pairs = split_overrides(got["argv"], ["-c", "model_provider=other"])
+assert pairs == expected_urls_only, pairs
 
 # model_provider appearing ONLY inside a [table] after top-level is ignored
 home_table_only = root / "home-table-only"
@@ -231,7 +221,7 @@ home_table_only = root / "home-table-only"
 (home_table_only / ".codex" / "config.toml").write_text(
     'model = "gpt-6.2-sol"\n'
     '[projects."/tmp"]\n'
-    'model_provider = "cliproxyapi"\n'
+    'model_provider = "other"\n'
     'experimental_realtime_ws_base_url = "https://ignored.example/rt"\n'
 )
 got = run(["exec"], home=home_table_only, extra_env=both_env)
@@ -265,7 +255,6 @@ pairs = split_overrides(got["argv"], ["exec"])
 assert pairs == {
     "model_providers.custom.base_url": '"https://envsh-a.example.invalid/openai/backend-api/codex"',
     "model_providers.custom.model_catalog_url": '"https://envsh-a.example.invalid/openai/backend-api/codex/models"',
-    "model_providers.cliproxyapi.base_url": '"https://envsh-b.example.invalid/v1"',
     "experimental_realtime_ws_base_url": '"https://envsh-a.example.invalid/openai/backend-api/codex/realtime"',
 }, pairs
 assert got["keys"] == {
@@ -284,11 +273,11 @@ assert pairs == {"model_provider": '"openai"'}, pairs
 got = run(["exec"], home=home_envsh, extra_env={"CODEX_NO_CUSTOM_PROVIDER": "1"})
 assert got["argv"] == ["-c", 'model_provider="openai"', "exec"], got
 got = run(
-    ["-c", "model_provider=cliproxyapi"],
+    ["-c", "model_provider=other"],
     home=home_envsh,
     extra_env={"CODEX_NO_CUSTOM_PROVIDER": "1"},
 )
-assert got["argv"] == ["-c", 'model_provider="openai"', "-c", "model_provider=cliproxyapi"], got
+assert got["argv"] == ["-c", 'model_provider="openai"', "-c", "model_provider=other"], got
 
 # 13. Help/version/completion pass-through (even with CODEX_NO_CUSTOM_PROVIDER=1)
 for pass_args in (
@@ -306,7 +295,7 @@ for pass_args in (
     ), pass_args
 
 # 14. `--` delimiter stops -c scanning; malformed origins are ignored cleanly
-dd_args = ["exec", "--", "-c", "model_provider=cliproxyapi"]
+dd_args = ["exec", "--", "-c", "model_provider=other"]
 got = run(dd_args, home=home_empty, extra_env=both_env)
 pairs = split_overrides(got["argv"], dd_args)
 assert pairs == {

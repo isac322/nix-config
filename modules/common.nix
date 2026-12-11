@@ -67,21 +67,6 @@ let
           external_web_access = true;
         };
       };
-
-      cliproxyapi = {
-        name = "OpenAI";
-        env_key = "CLIPROXYAPI_API_KEY";
-        wire_api = "responses";
-        supports_websockets = true;
-        supports_standalone_web_search = true;
-        http_headers = {
-          x-openai-actor-authorization = "cliproxyapi";
-        };
-        capabilities = {
-          remote_compaction = "v2";
-          external_web_access = true;
-        };
-      };
     };
 
     mcp_servers = {
