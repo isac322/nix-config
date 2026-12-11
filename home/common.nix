@@ -909,8 +909,11 @@ in
     # `CLIPROXYAPI_ORIGIN` through `home/codex-launcher.nix` (which also falls
     # back to sourcing this file in scrubbed launchd environments) to pass only
     # the proxy `base_url` and `experimental_realtime_ws_base_url` with `-c`.
-    # Its absence is the normal state on a host that talks to the vendors
-    # directly.
+    # `grok` reads `GROK_XAI_API_BASE_URL` and `XAI_API_KEY` directly; the Mac
+    # wrapper in `home/darwin.nix` sources this file when a scrubbed parent
+    # did not. Its absence is the normal state on a host that talks to the
+    # vendors directly.
+
     #
     # `.zshenv` rather than `.zshrc`: an agent started from a script or an
     # editor gets no interactive shell, and Home Manager appends `envExtra`

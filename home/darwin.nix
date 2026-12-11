@@ -357,6 +357,18 @@ let
       done <<<"$grips"
     '';
   };
+
+  # `grok` reads GROK_XAI_API_BASE_URL and XAI_API_KEY from the environment.
+  # A shell gets them from ~/.config/agents/env.sh via .zshenv. launchd and
+  # other scrubbed parents do not, so load that file when neither variable
+  # is already set, then exec the signed binary.
+  grok = pkgs.writeShellScriptBin "grok" ''
+    if [ -z "''${GROK_XAI_API_BASE_URL+set}" ] && [ -z "''${XAI_API_KEY+set}" ] \
+      && [ -n "''${HOME:-}" ] && [ -r "$HOME/.config/agents/env.sh" ]; then
+      . "$HOME/.config/agents/env.sh"
+    fi
+    exec ${lib.getExe pkgs.grok-cli} "$@"
+  '';
 in
 {
   imports = [
@@ -733,6 +745,8 @@ in
     pkgs.uv
     pkgs.vercel-cli
     # xAI's Grok Build CLI. Not Homebrew's unmaintained regex tool named grok.
-    pkgs.grok-cli
+    # The wrapper loads ~/.config/agents/env.sh when the gateway variables
+    # are not already in the environment.
+    grok
   ];
 }
