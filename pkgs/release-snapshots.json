@@ -183,29 +183,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.7.1/herdr-keep-client.tar.gz",
-          "digest": "sha256:fe483ce52e1ff2d5dbb4253054d7f7b981572cd94dfcfb21eb3dd399ef6b1a29",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:7e088a485836f1af6ff7f0adf39b193d989e825cb0c2c9f8cbf8c6292dbd1e41",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.7.1/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:01d66be430d43acc73520daec9a0bce9b3649df7089b9df2675d5c7391304284",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:73a492e177e57e61eded57ec26625e5c2d1609224d57bde71f4510a0d55b3d1c",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.7.1/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:4a32524522cc1b2c82ee546ed9c77092ae4c7f7f8558dc0221d98f599af99091",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:8186d1e9e47db2c6867220ca002b70765d85bceb949468a43aee2d483ca332be",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.7.1/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:b2f4da893e033d4c79f64760009e2267640c5edf6f5398b08ff8d0c0e6657351",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:c3aa24a19bb199f40e878988a0fb25616fa4b538b7bcb97debaf5c7953af8b96",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.7.1"
+      "tag_name": "v0.8.0"
     },
     "herdrVeil": {
       "assets": [
@@ -306,24 +306,24 @@
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.5.0/omp-darwin-arm64",
-          "digest": "sha256:e2db3221f66bdd5651dde165d12a9a3d966e20bf90e3dd090ed66c1ae4684023",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-darwin-arm64",
+          "digest": "sha256:1aed978fbff8fe8e735f0be59574be14ed9731037dfce09c16c9470ca974401f",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.5.0/omp-linux-musl-arm64",
-          "digest": "sha256:f410bba44fd209c05e0eca46e572536b0a649a69ee78ff631bf65294137bb575",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-linux-musl-arm64",
+          "digest": "sha256:43e52750f87a877a10b1de1a61e0c4ac4654caa643bd23be5d30e717b764bfca",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.5.0/omp-linux-musl-x64",
-          "digest": "sha256:5c4a5b77976811fe3e285040738e19b54c9138ab87a10c0f87a0a84024013fd9",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-linux-musl-x64",
+          "digest": "sha256:eedf4e827fe7baaecb1e7f06445b6ed2a02f0269fdbbd04d721542dd528443e1",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.5.0"
+      "tag_name": "v19.5.1"
     },
     "posthog": [
       {
