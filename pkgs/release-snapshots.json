@@ -422,24 +422,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-LuRYuLy353xR4nYTsHaNgJeVNeIBl6LO+9hgUKG+R48cxoyyFQ9yDp33AhzIwGfn+5TRyedDyk+Atu52HneocQ==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-68.10.0.tgz"
+        "integrity": "sha512-GB2TpQkwP4ICkyBJqZnryv6O+qgh2dhuz7SCk8tyJsdsDB4jk9V/u+A3590kbg0O/nFeg4HB4aIbr895LOg9Mg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.0.0.tgz"
       },
-      "version": "68.10.0"
+      "version": "69.0.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-coaf7PyAhceFp3SbiqmVFkKjXz4YwQN8/Zk0rR5Q3dfgAkvSASSAh/g6Oe0J/ubxpicbGZFskf/jRPLmQm6beQ==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-68.10.0.tgz"
+        "integrity": "sha512-SokjePO2ivIlqhbVjAeff0CsKZqS1NSeqeiE+np2St1q9taSnrzTswQRMfYlGlZchR6cG5Uh1i31ItNlSNlLRA==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.0.0.tgz"
       },
-      "version": "68.10.0"
+      "version": "69.0.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-5oDsTTSrBJCMJ8hNZ5Z0WspZ1P5/eEQWYF+qCJdhfetk6iinqKMIe/Xg2j4EyqcWBG86rBiDjuWghlHnHxzYrA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.10.0.tgz"
+        "integrity": "sha512-nFZ9HMGDObsCGT1LbXaJnXhKcxYguVG8HUvX2yl7XvmZO0GH14rJaElzOwj0TJAvuVyh31t90E7rnA1barW6kw==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.0.0.tgz"
       },
-      "version": "68.10.0"
+      "version": "69.0.0"
     }
   },
   "schema": 1
