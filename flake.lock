@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796947768,
-        "narHash": "sha256-zUBqQCrYUwhuTFLvNNpiFuXe6U2LItllkp7bP8gyBPk=",
+        "lastModified": 1797006951,
+        "narHash": "sha256-Lu5QJ0o3VXwUCH3zE6kfrf/05bjRBdVsoUvG1BjDonA=",
         "ref": "refs/heads/master",
-        "rev": "aa3714387d2acdc988d4a55feaebe51f4a582644",
+        "rev": "1bd90b3cad7b7f6d36c9df1f4bef9d3060334391",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -341,16 +341,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796951918,
-        "narHash": "sha256-0ThEGATk7lA6i6XuNk+7shuDdQKscnc73Q73aaS7zh0=",
+        "lastModified": 1796993132,
+        "narHash": "sha256-Y/M9Gz/HSZfmsW3wlGARfJe+W9x+XY3osBjzOyGcAtw=",
         "ref": "refs/heads/main",
-        "rev": "3c86edb22294daf3848ca9a86b0577276c52abb1",
+        "rev": "2bc8d3a15ef31587a65e7e3804a087eac103b169",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "3c86edb22294daf3848ca9a86b0577276c52abb1",
+        "rev": "2bc8d3a15ef31587a65e7e3804a087eac103b169",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -458,10 +458,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796905497,
-        "narHash": "sha256-7kMKBaY2QyzCJU1F7cZ/1vb+LpcNwEwpFmOAq5a757E=",
+        "lastModified": 1796994322,
+        "narHash": "sha256-WGDiuEPEpHP7kQurJmajgkpIljP5VwUr+y3Ths/nhtc=",
         "ref": "refs/heads/main",
-        "rev": "3b81ebfc5af5ce9e16e79aa35fa6131ef4ff2aec",
+        "rev": "ab662794a62f59660c71b80ec60b0665844d4cd7",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
@@ -522,10 +522,10 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1796739320,
-        "narHash": "sha256-rBwpUr767wnbGsb/7X+EfDzkbY//HPduw1gSK2M5jGI=",
+        "lastModified": 1796878850,
+        "narHash": "sha256-TlmpqH6o1ciXoNPdBIHY8RT2AiH9EOpE5wBr7PCz4eI=",
         "ref": "nixpkgs-unstable",
-        "rev": "9215894a320ddc5c43b6bae70a5aee66b7fe061a",
+        "rev": "aa994752b26810444f71141fd14eb427c0748824",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
