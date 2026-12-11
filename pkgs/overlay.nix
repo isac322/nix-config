@@ -92,6 +92,9 @@ let
       t3code-cli = final.callPackage ./t3code-cli/package.nix {
         manifestFile = releaseManifests.t3code;
       };
+      grok-cli = final.callPackage ./grok-cli/package.nix {
+        manifestFile = releaseManifests.grok;
+      };
       # nixpkgs trails Argo CD by a minor release; the upstream CLI binary
       # follows the latest stable tag.
       argocd = final.callPackage ./argocd/package.nix {

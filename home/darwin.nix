@@ -732,5 +732,7 @@ in
     pkgs.stern
     pkgs.uv
     pkgs.vercel-cli
+    # xAI's Grok Build CLI. Not Homebrew's unmaintained regex tool named grok.
+    pkgs.grok-cli
   ];
 }

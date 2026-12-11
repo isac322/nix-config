@@ -316,6 +316,28 @@ def herdr_release(channel: str, package_prefix: str, targets: tuple[str, ...]) -
     return {"assets": assets, "draft": False, "prerelease": False, "tag_name": f"v{version}"}
 
 
+def grok_release() -> dict[str, Any]:
+    # xAI publishes Grok Build at https://x.ai/cli rather than GitHub Releases.
+    # `stable` is the version pointer. The installer prefers the zstd artifact.
+    base = "https://x.ai/cli"
+    version = fetch_bytes(f"{base}/stable").decode("utf-8").strip()
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9._]+)?", version) is None:
+        raise RuntimeError(f"unexpected grok cli version: {version!r}")
+    assets = []
+    for target in ("macos-aarch64", "linux-aarch64", "linux-x86_64"):
+        name = f"grok-{target}.zst"
+        url = f"{base}/grok-{version}-{target}.zst"
+        print(f"hashing {name}", file=sys.stderr)
+        assets.append(
+            {
+                "browser_download_url": url,
+                "digest": sha256_digest(url),
+                "name": name,
+            }
+        )
+    return {"assets": assets, "draft": False, "prerelease": False, "tag_name": f"v{version}"}
+
+
 def build_snapshot(previous_snapshot: dict[str, Any] | None) -> dict[str, Any]:
     previous_releases = (previous_snapshot or {}).get("releaseManifests", {})
 
@@ -377,6 +399,7 @@ def build_snapshot(previous_snapshot: dict[str, Any] | None) -> dict[str, Any]:
             "v",
             lambda version: [f"displayplacer-apple-v{version.replace('.', '')}"],
         ),
+        "grok": grok_release(),
         "herdrApp": herdr_release(
             "app",
             "herdr-app",

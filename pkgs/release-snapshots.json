@@ -119,6 +119,28 @@
       "prerelease": false,
       "tag_name": "v1.4.0"
     },
+    "grok": {
+      "assets": [
+        {
+          "browser_download_url": "https://x.ai/cli/grok-1.0.106-macos-aarch64.zst",
+          "digest": "sha256:46b281d976f62bd38f2a377601ee6e13c9da8c8b482217b58fc5051d7bd05079",
+          "name": "grok-macos-aarch64.zst"
+        },
+        {
+          "browser_download_url": "https://x.ai/cli/grok-1.0.106-linux-aarch64.zst",
+          "digest": "sha256:f6db9b19a8b295786dad378255ff6ca066bd44f872e02bbb55809c740aa5fbb6",
+          "name": "grok-linux-aarch64.zst"
+        },
+        {
+          "browser_download_url": "https://x.ai/cli/grok-1.0.106-linux-x86_64.zst",
+          "digest": "sha256:bc501f5c1ee8df2826853af7591d035bfaa6d44f292b7d229f7d1ca16b6f9ad9",
+          "name": "grok-linux-x86_64.zst"
+        }
+      ],
+      "draft": false,
+      "prerelease": false,
+      "tag_name": "v1.0.106"
+    },
     "herdrApp": {
       "assets": [
         {

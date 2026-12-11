@@ -193,4 +193,25 @@ assert_raises_runtime(
     PREVIOUS_SNAPSHOT,
 )
 
-print("PASS: update.py camoufox fallback and error propagation checks passed.")
+# grok_release follows the stable pointer and the installer's zstd artifact names.
+with patch.object(update, "fetch_bytes", return_value=b"1.0.106\n"), patch.object(
+    update, "sha256_digest", return_value="sha256:" + "a" * 64
+) as digest:
+    grok_manifest = update.grok_release()
+assert grok_manifest["tag_name"] == "v1.0.106", grok_manifest
+assert [asset["name"] for asset in grok_manifest["assets"]] == [
+    "grok-macos-aarch64.zst",
+    "grok-linux-aarch64.zst",
+    "grok-linux-x86_64.zst",
+], grok_manifest
+assert grok_manifest["assets"][0]["browser_download_url"] == "https://x.ai/cli/grok-1.0.106-macos-aarch64.zst"
+assert digest.call_args_list[0].args == ("https://x.ai/cli/grok-1.0.106-macos-aarch64.zst",)
+with patch.object(update, "fetch_bytes", return_value=b"stable\n"):
+    try:
+        update.grok_release()
+    except RuntimeError as error:
+        assert "unexpected grok cli version" in str(error), error
+    else:
+        raise AssertionError("grok_release accepted a non-version pointer")
+
+print("PASS: update.py camoufox fallback, grok release shape, and error propagation checks passed.")

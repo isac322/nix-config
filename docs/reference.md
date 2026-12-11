@@ -705,6 +705,7 @@ attribute를 한곳에 모은다. 따라서 모듈은 이 디렉터리의 경로
 | `omp-bin` | GitHub release binary | 공식 standalone `omp`; 상류 Rust·Bun 빌드 생략 |
 | `omo` | GitHub release binary | OmO Native 공식 standalone `omo`; 업그레이드는 Nix가 맡으므로 자체 업데이트 알림을 끈 wrapper로 설치. Sustainable Use License라 unfree 허용 목록에 둔다 |
 | `sentry` | GitHub release binary | getsentry/cli의 현재 platform binary |
+| `grok-cli` | x.ai/cli stable zstd | Grok Build의 `grok`. macOS 바이너리는 Developer ID 서명을 유지한다. Homebrew의 정규식 `grok`가 아니다 |
 | `slack-cli` | GitHub release binary | nixpkgs의 동명 attribute를 갈아끼운다 |
 | `ntn` | ntn.dev release archive | Notion CLI; 상류 설치 스크립트와 같은 target별 archive·`.sha256` |
 | `supabase-cli` | GitHub release binary | nixpkgs보다 최신인 상류 릴리스를 따라간다. 바이너리 이름은 `supabase`. macOS에서는 토큰을 `/usr/bin/security`로만 읽는 래퍼다(ADR 0033) |

@@ -267,6 +267,7 @@
               builtins.elem (nixpkgs.lib.getName pkg) [
                 "omo"
                 "sentry"
+                "grok-cli"
               ];
           };
         in
@@ -291,6 +292,7 @@
             omp-bin
             omo
             t3code-cli
+            grok-cli
             tempo-cli
             cf
             joern
