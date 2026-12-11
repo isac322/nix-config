@@ -304,7 +304,7 @@ GPT `/bg` 프로필이 켜진 세션에만 등록하고, 다른 세션은 OMP �
 - **`herdr-core` (`hc`) 서버 데몬**은 서버 역할의 MBP(`home/roles/darwin-server.nix`)가
   로그인된 Aqua 세션에서 LaunchAgent(`herdr-core`)로 상시 실행하고, NixOS 서버(`home/linux.nix`,
   `modules/nixos.nix`의 `linger = true`)는 systemd 사용자 서비스(`herdr-core`)로 띄운다.
-  switch 시에는 실행 중인 코어를 현재 세대 바이너리로 무중단 재시작(`hc server restart`)한다.
+  switch 시에는 실행 중인 바이너리가 설치된 번들과 다를 때만 코어를 무중단 재시작(`hc server restart`)한다.
 - **`herdr-keep` (`herdr-keepd`, `herdr-keep-client`)** — `pkgs/release-snapshots.json`로
   고정된 `herdr-keepd` 바이너리를 모든 호스트(`home/herdr-keep.nix`)에 설치한다.
   `local.herdrKeep.alwaysOnDaemon` 기본값(`!local.herdrKeep.guiClient`)에 따라

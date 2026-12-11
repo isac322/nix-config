@@ -455,6 +455,17 @@ let
     unset SSH_CONNECTION SSH_CLIENT SSH_TTY
 
     jq=${lib.getExe pkgs.jq}
+    active=${lib.escapeShellArg herdrCoreActiveExe}
+    # `current` is a symlink to the active bundle. `/bin/ps -o comm=` reports
+    # the path used to exec, so a server started through `current` is not the
+    # `active` string. Compare the file, or every switch restarts a core whose
+    # version did not change.
+    same_file() {
+      [ -n "$1" ] && [ -e "$1" ] && [ -e "$2" ] || return 1
+      a=$(/usr/bin/stat -f %d:%i "$1") || return 1
+      b=$(/usr/bin/stat -f %d:%i "$2") || return 1
+      [ -n "$a" ] && [ "$a" = "$b" ]
+    }
     status_json=$(${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server start --json) || exit 1
     running=$(printf '%s\n' "$status_json" | "$jq" -r '.version // empty')
     pid=$(printf '%s\n' "$status_json" | "$jq" -r '.pid // empty')
@@ -462,20 +473,20 @@ let
     holder_pid=$(printf '%s\n' "$status_json" | "$jq" -r '.holder.pid // empty')
     comm=""
     if [ -n "$pid" ]; then
-      comm=$(/bin/ps -p "$pid" -o comm= 2>/dev/null || true)
+      comm=$(/bin/ps -p "$pid" -o comm= 2>/dev/null | /usr/bin/sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
     fi
     holder_comm=""
     if [ -n "$holder_pid" ]; then
-      holder_comm=$(/bin/ps -p "$holder_pid" -o comm= 2>/dev/null || true)
+      holder_comm=$(/bin/ps -p "$holder_pid" -o comm= 2>/dev/null | /usr/bin/sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
     fi
 
     if [ "$running" = ${lib.escapeShellArg pkgs.herdr-core.version} ] \
-      && [ "$comm" = ${lib.escapeShellArg herdrCoreActiveExe} ] \
-      && { [ -z "$holder_pid" ] || [ "$holder_comm" = ${lib.escapeShellArg herdrCoreActiveExe} ]; }; then
+      && same_file "$comm" "$active" \
+      && { [ -z "$holder_pid" ] || same_file "$holder_comm" "$active"; }; then
       exit 0
     fi
 
-    if [ "$live" = "0" ] && [ -n "$holder_pid" ] && [ "$holder_comm" != ${lib.escapeShellArg herdrCoreActiveExe} ]; then
+    if [ "$live" = "0" ] && [ -n "$holder_pid" ] && ! same_file "$holder_comm" "$active"; then
       echo "herdr-core-start: replacing idle pre-bundle holder (''${holder_comm:-unknown}) with ${herdrCoreActiveExe}." >&2
       ${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server stop --json >/dev/null || true
       ${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server start --json >/dev/null
@@ -1061,9 +1072,9 @@ in
     ''
   );
 
-  # Ensure herdr-core is started in the Aqua session at login and smoothly
-  # restarted into the current Nix store generation on switch while keeping
-  # running terminal holder processes alive.
+  # Ensure herdr-core is started in the Aqua session at login. On switch,
+  # restart it only when the running binary is not the installed bundle,
+  # and keep terminal holder processes alive when it does restart.
   launchd.agents.herdr-core = {
     enable = true;
     config = {
