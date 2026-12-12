@@ -28,6 +28,11 @@ type Profile = {
 
 const OPUS = "anthropic/claude-opus-5-5";
 const SOL = "openai-codex/gpt-6.2-sol";
+const SOL_TASK = `${SOL}:medium`;
+const SOL_DELEGATION =
+	"Before delegating implementation to Sol, settle the design. Split independent changes into separately testable tasks. Give each worker the approach, scope and acceptance checks, leaving only implementation details open. Set effort to `lo` for mechanical changes; otherwise omit it for medium.";
+const SOL_IMPLEMENTATION =
+	"When implementing, follow the assigned approach. Report the results and stop once the acceptance checks pass. Return new design decisions to the parent and report unrelated issues without pursuing them.";
 const GROK = "xai-oauth/grok-4.7-build-fast";
 const SONNET = "anthropic/claude-sonnet-5-5";
 const ASTRA = "openai-codex/gpt-6.3-astra";
@@ -223,9 +228,7 @@ const ON_PROFILE: Profile = {
 	mainThinking: "medium",
 	roles: {
 		default: `${OPUS}:medium`,
-		// Planning and slow escalations inherit the base Opus high and Fable 5.2 high roles;
-		// task omits the effort suffix so bundled `task` keeps `thinkingLevel: auto`.
-		task: SOL,
+		task: SOL_TASK,
 	},
 	// Codex-authored work gets a review from Grok 4.7 first, falling back to Sonnet 5.5 in
 	// another model family when Grok quota is depleted; security-reviewer and lightweight
@@ -267,10 +270,16 @@ const SUBCOMMANDS = [
 	{ name: "status", description: "Show the active profile and key roles" },
 ];
 
-function appendDirective(baseText: unknown, directive: string, marker: string): string {
-	const text = typeof baseText === "string" ? baseText.trim() : "";
-	if (text.includes(marker)) return text;
-	return text ? `${text}\n\n${directive}` : directive;
+function appendDirective(prompt: string[], directive: string, marker?: string): string[];
+function appendDirective(prompt: string, directive: string, marker?: string): string;
+function appendDirective(prompt: string | string[], directive: string, marker = directive) {
+	if (Array.isArray(prompt)) {
+		return prompt.some(block => typeof block === "string" && block.includes(marker))
+			? prompt
+			: [...prompt, directive];
+	}
+	if (prompt.includes(marker)) return prompt;
+	return prompt ? `${prompt}\n\n${directive}` : directive;
 }
 
 const BG_ENTRY_TYPE = "bg-mode";
@@ -1039,6 +1048,11 @@ function visibleText(content: unknown): string {
 export default function (pi: ExtensionAPI) {
 	const scope = pi.pi.settings;
 
+	function usesSolTask(): boolean {
+		return lookup("modelRoles")?.get(scope).task === SOL_TASK &&
+			!lookup("task.agentModelOverrides")?.get(scope).task;
+	}
+
 	function applyProfileOverrides(
 		nextMode: string | undefined,
 		rolesOverride?: Record<string, string>,
@@ -1049,10 +1063,13 @@ export default function (pi: ExtensionAPI) {
 		if (!roles || !agents) return;
 		roles.clearOverride(scope);
 		agents.clearOverride(scope);
+		const effort = lookup("task.enableEffort");
+		effort?.clearOverride(scope);
 		const profile = nextMode ? PROFILES[nextMode] : undefined;
 		if (profile) {
 			roles.override(scope, { ...roles.get(scope), ...(rolesOverride ?? profile.roles) });
 			agents.override(scope, { ...agents.get(scope), ...(agentsOverride ?? profile.agents) });
+			if (usesSolTask()) effort?.override(scope, true);
 			active = nextMode;
 		} else {
 			active = undefined;
@@ -1193,30 +1210,21 @@ export default function (pi: ExtensionAPI) {
 		syncFromSession(ctx);
 	});
 
-	// Append `SURGICAL_SCOPE` only for a GPT main model with an active `/bg` profile,
-	// never inside subagents.
 	pi.on("before_agent_start", async (event, ctx) => {
-		if (isSubagentContext(ctx)) return;
-		syncFromSession(ctx);
-		if (!active || !ctx.model?.id.startsWith("gpt-")) return;
-		const marker = "# When to ask the user for permission";
-		const sys = (event as Record<string, unknown>).systemPrompt;
-		if (Array.isArray(sys)) {
-			if (
-				sys.some(
-					(block) =>
-						typeof block === "string" && block.includes(marker),
-				)
-			) {
-				return { systemPrompt: sys };
-			}
-			return { systemPrompt: [...sys, SURGICAL_SCOPE] };
+		const subagent = isSubagentContext(ctx);
+		if (!subagent) syncFromSession(ctx);
+		if (!active) return;
+		let prompt = event.systemPrompt;
+		const solTask = usesSolTask();
+		if (subagent) {
+			if (!solTask || ctx.agent.name !== "task" || `${ctx.model?.provider}/${ctx.model?.id}` !== SOL) return;
+			return { systemPrompt: appendDirective(prompt, SOL_IMPLEMENTATION) };
 		}
-		if (typeof sys === "string") {
-			return {
-				systemPrompt: appendDirective(sys, SURGICAL_SCOPE, marker),
-			};
+		if (ctx.model?.id.startsWith("gpt-")) {
+			prompt = appendDirective(prompt, SURGICAL_SCOPE, "# When to ask the user for permission");
 		}
+		if (solTask) prompt = appendDirective(prompt, SOL_DELEGATION);
+		if (prompt !== event.systemPrompt) return { systemPrompt: prompt };
 	});
 
 	// A new user message starts a fresh decision context. `input` fires only for user

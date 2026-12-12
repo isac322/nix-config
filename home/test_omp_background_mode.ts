@@ -4,7 +4,13 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 mock.module("@oh-my-pi/pi-coding-agent", () => ({}));
-mock.module("@oh-my-pi/pi-coding-agent/config/registry", () => ({ lookup: () => undefined }));
+mock.module("@oh-my-pi/pi-coding-agent/config/registry", () => ({
+	lookup: (key: string) => ({
+		get: (scope: Map<string, unknown>) => scope.get(key) ?? {},
+		override: (scope: Map<string, unknown>, value: unknown) => scope.set(key, value),
+		clearOverride: (scope: Map<string, unknown>) => scope.delete(key),
+	}),
+}));
 mock.module("@oh-my-pi/pi-tui", () => ({ jsx: () => ({}) }));
 
 const mod = await import("./files/omp-background-mode.ts");
@@ -133,6 +139,62 @@ function withCaseDir(
 		rmSync(root, { recursive: true, force: true });
 	}
 }
+
+test("background Sol delegation separates parent and worker prompts and restores task settings", async () => {
+	const settings = new Map<string, unknown>();
+	const handlers = new Map();
+	const schema = () => zod;
+	const zod = { string: schema, object: schema, optional: schema, describe: schema, array: schema,
+		number: schema, boolean: schema, min: schema };
+	mod.default({
+		pi: { settings }, zod,
+		on: (name: string, fn: unknown) => handlers.set(name, fn),
+		registerCommand() {},
+		registerTool() {},
+	} as unknown as Parameters<typeof mod.default>[0]);
+
+	const sol = "openai-codex/gpt-6.2-sol";
+	const opus = "anthropic/claude-opus-5-5";
+	let state: { mode: string; roles?: Record<string, string> } = { mode: "off" };
+	async function prompt(model: string, name = "main", systemPrompt: string[] | string = ["base"]) {
+		const [provider, id] = model.split("/");
+		const ctx = {
+			agent: { kind: name === "main" ? "main" : "sub", name },
+			model: { provider, id },
+			sessionManager: { getBranch: () => [{ type: "custom", customType: "bg-mode", data: state }] },
+		};
+		const result = await handlers.get("before_agent_start")({ systemPrompt }, ctx);
+		return result?.systemPrompt ?? systemPrompt;
+	}
+
+	for (const [mode, model] of [["on", opus], ["sol", sol], ["astra", "openai-codex/gpt-6.3-astra"]]) {
+		state = { mode };
+		const parent = await prompt(model);
+		expect(settings.get("modelRoles")).toMatchObject({ task: `${sol}:medium` });
+		expect(settings.get("task.enableEffort")).toBe(true);
+		expect(parent.join(" ")).toContain("`lo`");
+		expect(parent.join(" ")).not.toContain("Return new design decisions");
+		expect(parent.join(" ").includes("# When to ask")).toBe(mode !== "on");
+		expect(await prompt(model, "main", parent)).toEqual(parent);
+
+		const child = await prompt(sol, "task", "base");
+		expect(child).toContain("stop once the acceptance checks pass");
+		expect(child).not.toContain("`lo`");
+		expect(await prompt(sol, "task", child)).toBe(child);
+		expect(await prompt(sol, "security-reviewer")).toEqual(["base"]);
+		expect(await prompt(opus, "task")).toEqual(["base"]);
+	}
+	state = { mode: "on", roles: { task: opus } };
+	expect(await prompt(opus)).toEqual(["base"]);
+	expect(await prompt(sol, "task")).toEqual(["base"]);
+	expect(settings.has("task.enableEffort")).toBe(false);
+	state = { mode: "on" };
+	await prompt(opus);
+	state = { mode: "off" };
+	expect(await prompt(opus)).toEqual(["base"]);
+	expect(await prompt(sol, "task")).toEqual(["base"]);
+	expect(settings.has("task.enableEffort")).toBe(false);
+});
 
 describe("omp-background-mode statusline switch check", () => {
 	test("QA-7: named exports preserve default ExtensionAPI function", () => {
