@@ -183,29 +183,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.1/herdr-keep-client.tar.gz",
-          "digest": "sha256:107ac1241e5eb548aefafc075dc5b3bdf75abb0e7413545cc43bce8d19d8f96e",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.9.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:8fb6a8963897286e22e368af4a755f87906db579eb785131e19a87f13fd3e678",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.1/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:fef261206171a7a7932681763e48324507ce7337369cae1aabdc36ba1ce29a97",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.9.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:32b440ae99ecab23997ba2d2fdb0730b94eb25dafc416997a5badb29eec6388e",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.1/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:5e27fa9a1abb0627b53767426295763647447ddd1e656e2156508a3ec6fef254",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.9.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:bc919ac44780cf6d00d0163e76f3a42bb9ae5ba99d528dae014877fe9a29f1d4",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.8.1/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:858a4480a53348b29c6f1f28fc74405efb850bc8f9d5ceb81e9891598a699bb0",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.9.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:9161f1b730db548569cd501fdd8cadb487ea7bf0b0ade9da1c29a5f920f4a926",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.8.1"
+      "tag_name": "v0.9.0"
     },
     "herdrVeil": {
       "assets": [
@@ -423,24 +423,24 @@
     "t3code": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-darwin-arm64.tar.gz",
-          "digest": "sha256:df287940e8c75b23f766bc77110351e1d4569ab9e9e62773cc4e3adbe1009d64",
-          "name": "t3-0.1.15-darwin-arm64.tar.gz"
+          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-darwin-arm64.tar.gz",
+          "digest": "sha256:a9cb55a39c98e7d135e966edccc222a08c7ddba23c950e6730a3e045efd714b1",
+          "name": "t3-0.1.16-darwin-arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-arm64.tar.gz",
-          "digest": "sha256:e7dc5bb8d5fd0059fbca314810fd12e5e42b65f4222514059e6cd1b8c4670015",
-          "name": "t3-0.1.15-linux-arm64.tar.gz"
+          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-arm64.tar.gz",
+          "digest": "sha256:44663d582c950774ef9fb1507349d96102dd3e71f5b728a88e20acf67b447c04",
+          "name": "t3-0.1.16-linux-arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-x64.tar.gz",
-          "digest": "sha256:ea80913cdfb6c823614cac110dc86b32dc7a9fb3369cedacea029ef08414e7a4",
-          "name": "t3-0.1.15-linux-x64.tar.gz"
+          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-x64.tar.gz",
+          "digest": "sha256:f1ba7ef3a640126cfdffd328e2ddbc3d634aa251189889f10b2242a481d413ca",
+          "name": "t3-0.1.16-linux-x64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.1.15"
+      "tag_name": "v0.1.16"
     },
     "vercelDarwinArm64": {
       "dist": {
