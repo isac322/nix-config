@@ -291,7 +291,6 @@
             argocd
             omp-bin
             omo
-            t3code-cli
             grok-cli
             tempo-cli
             cf
@@ -333,7 +332,6 @@
               "deskpad"
               "displayplacer"
               "joern"
-              "t3code-cli"
             ]
           );
         in

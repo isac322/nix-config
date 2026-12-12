@@ -768,7 +768,7 @@ bash였고, flake update로 bash가 바뀌자 RustDesk 화면 녹화 권한이 �
 갱신되어도 권한이 유지된다. script는 bash 3.2 문법만 쓴다. `camofox-browser`는 TCC
 권한이 필요 없어 Nix script를 그대로 실행한다.
 
-`omp`와 `herdr-core`, `t3`는 Developer ID 서명이라 신원은 고정이지만 Nix store 경로가
+`omp`와 `herdr-core`는 Developer ID 서명이라 신원은 고정이지만 Nix store 경로가
 release마다 바뀐다. `herdr-keepd` 역시 Mac에서는 외장 볼륨(`/data`) 탐색과 원격 브라우징 시
 macOS TCC 교착(`EINTR`)을 피해야 하는데, ad-hoc 서명 바이너리라 `herdr-keepd` 자체에 권한을
 주면 버전이 올라갈 때마다 `cdhash`가 바뀌어 매번 재승인이 필요해진다. 이를 영구적으로 피하기 위해
@@ -780,24 +780,21 @@ macOS TCC 교착(`EINTR`)을 피해야 하는데, ad-hoc 서명 바이너리라 
 따라서 TCC는 `herdr-keepd`와 하위 도구(`git`, `gh`, `hc`)의 파일 접근 책임을 항상
 `herdr-keepd-supervisor`에 귀속시키며, 전체 디스크 접근 권한을 한 번만 허용하면 이후
 `herdr-keepd`나 `nixpkgs`가 갱신되어도 권한이 그대로 유지된다.
-activation이 `omp`는 `~/.local/libexec/omp/omp`로, `t3`는 `~/.local/libexec/t3/t3`로, `herdr-keepd`는
+activation이 `omp`는 `~/.local/libexec/omp/omp`로, `herdr-keepd`는
 `~/.local/libexec/herdr-keepd/herdr-keepd`로 복사하고(supervisor는 없을 때만 1회 설치), `herdr-core`는 공식 서명 번들을
 `~/.local/share/herdr-core/active/Herdr Core.app`에 `--hc-install-bundle`로
-설치하며, PATH의 `omp`·`herdr-core`·`hc`·`t3`·`herdr-keepd`는 그 고정 경로를 `exec`하는 `/bin/sh`
+설치하며, PATH의 `omp`·`herdr-core`·`hc`·`herdr-keepd`는 그 고정 경로를 `exec`하는 `/bin/sh`
 script다. TCC는 실제 파일의 경로와 서명을 보고, `/bin/sh`는 platform binary라 책임을
 갖지 않으므로 권한은 그 파일과 번들에 그대로 붙는다. 다른 OMP·agy agent가 띄운
 `omp`(환경에 `PI_SESSION_FILE`이나 `ANTIGRAVITY_AGENT=1`이 있음)는 이 script가
-memory를 끈 설정 overlay를 붙여 실행한다. 서버 맥의 `t3code-serve`는 외장 볼륨
-(`/data/data/t3code`)과 하위 도구 실행 시 TCC 팝업 교착을 막기 위해 `~/.local/libexec/t3/t3`에
-전체 디스크 접근 권한이 필요하며, 런처 스크립트(`~/.local/libexec/t3/t3code-serve`)도
-고정 경로로 복사해 `nixpkgs` 갱신만으로 서버가 재시작되지 않게 한다.
+memory를 끈 설정 overlay를 붙여 실행한다.
 
 SIP 때문에 권한 부여는 자동화할 수 없다. 시스템 설정 > 개인정보 보호 및 보안에서
 `+`를 누르고 Cmd+Shift+G로 경로를 입력해 한 번만 추가한다.
 
 | 항목 | 대상 |
 |---|---|
-| 전체 디스크 접근 권한 | `/Applications/Orca.app`, `~/.local/libexec/omp/omp`, `~/.local/libexec/t3/t3`, `~/.local/libexec/herdr-keepd/herdr-keepd-supervisor`, `~/.local/share/herdr-core/active/Herdr Core.app` |
+| 전체 디스크 접근 권한 | `/Applications/Orca.app`, `~/.local/libexec/omp/omp`, `~/.local/libexec/herdr-keepd/herdr-keepd-supervisor`, `~/.local/share/herdr-core/active/Herdr Core.app` |
 | 화면 및 시스템 오디오 녹음 | `/Applications/RustDesk.app` |
 | 손쉬운 사용 | `/Applications/RustDesk.app` (원격 입력) |
 

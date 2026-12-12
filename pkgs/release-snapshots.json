@@ -420,28 +420,6 @@
       "prerelease": false,
       "tag_name": "v3.6.0"
     },
-    "t3code": {
-      "assets": [
-        {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-darwin-arm64.tar.gz",
-          "digest": "sha256:a9cb55a39c98e7d135e966edccc222a08c7ddba23c950e6730a3e045efd714b1",
-          "name": "t3-0.1.16-darwin-arm64.tar.gz"
-        },
-        {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-arm64.tar.gz",
-          "digest": "sha256:44663d582c950774ef9fb1507349d96102dd3e71f5b728a88e20acf67b447c04",
-          "name": "t3-0.1.16-linux-arm64.tar.gz"
-        },
-        {
-          "browser_download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-x64.tar.gz",
-          "digest": "sha256:f1ba7ef3a640126cfdffd328e2ddbc3d634aa251189889f10b2242a481d413ca",
-          "name": "t3-0.1.16-linux-x64.tar.gz"
-        }
-      ],
-      "draft": false,
-      "prerelease": false,
-      "tag_name": "v0.1.16"
-    },
     "vercelDarwinArm64": {
       "dist": {
         "integrity": "sha512-adWcIkA/MWJh8Py9bWB/DDFI+8dhboAZgfO9y1XFp0NkZAR1qzbmai9nBqUxe+n96fjmLIlwO8zJkVB3D3Takw==",

@@ -89,9 +89,6 @@ let
           final.callPackage ./supabase-cli/keychain.nix { supabase-cli = unwrapped; }
         else
           unwrapped;
-      t3code-cli = final.callPackage ./t3code-cli/package.nix {
-        manifestFile = releaseManifests.t3code;
-      };
       grok-cli = final.callPackage ./grok-cli/package.nix {
         manifestFile = releaseManifests.grok;
       };
