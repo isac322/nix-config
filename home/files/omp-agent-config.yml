@@ -67,7 +67,7 @@ task:
   agentAdvisor:
     task: "off"
   agentModelOverrides:
-    reviewer: openai-codex/gpt-6.2-sol:high, xai-oauth/grok-4.7-build-fast:low
+    reviewer: openai-codex/gpt-6.3-astra:medium, xai-oauth/grok-4.7-build-fast:low
     scout: xai-oauth/grok-4.7-build-fast:medium, anthropic/claude-sonnet-5-5:high
     sonic: anthropic/claude-haiku-5-5:low, openai-codex/gpt-6.1-terra:low
     security-reviewer: openai-codex/gpt-6.2-sol:max
