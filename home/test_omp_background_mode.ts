@@ -173,7 +173,7 @@ test("background Sol delegation guides only the parent and restores task setting
 		expect(settings.get("modelRoles")).toMatchObject({ task: `${sol}:medium` });
 		expect(settings.get("task.enableEffort")).toBe(true);
 		expect(parent.join(" ")).toContain("`lo`");
-		expect(parent.join(" ").includes("# When to ask")).toBe(mode !== "on");
+		expect(parent.join(" ").includes("# Autonomy and persistence")).toBe(mode !== "on");
 		expect(await prompt(model, "main", parent)).toEqual(parent);
 
 		expect(await prompt(sol, "task", "base")).toBe("base");
