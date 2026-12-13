@@ -115,7 +115,8 @@ Never edit these deployment targets directly:
 ## Repository anchors
 
 Current canonical meanings include:
-- universal truthfulness and secret-handling invariants: `guardrails` (`persistent`);
+- universal secret-handling invariant: `guardrails` (`persistent`);
+- baseline practices that OMP's built-in system prompt already states (truthful verification reporting, destructive-action questions, real-surface UI checks): `baseline-practices` (`persistent`, every harness except OMP);
 - implementation discipline that must reach every agent, including subagents (root causes, pre-implementation QA, scoped commits): `implementation-discipline` (`persistent`);
 - temporary resource ledger and cleanup boundary: `temporary-resource-cleanup` (`critical`);
 - Runbear infrastructure, telemetry, and environment routing: `runbear` (`context`);

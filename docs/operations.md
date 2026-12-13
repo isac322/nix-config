@@ -415,7 +415,7 @@ github-pr-wait wait "$pr_url" --until merged \
 ```
 
 - 각 PR·목적마다 job 하나와 유한한 마감 시간을 정한다. PR A의 지연이 PR B를 막지
-  않게 한다. OMP에서는 CLI 자체의 `--timeout`이 있으므로 `bash`의 `async: true`,
+  않게 한다. OMP에서는 CLI 자체의 `--timeout`이 있으므로 `bash`의 `cmd &`,
   `timeout: 0`으로 실행할 수 있다. 다른 일이 없으면 자동 결과 전달이나 `wait`를 쓴다.
   임시 polling script를 만들거나 모델이 API 조회를 반복하지 않는다.
 - `wait`의 exit 0은 선택한 조건의 성공만 뜻한다. `snapshot`의 exit 0은 수집 성공이며

@@ -1,8 +1,3 @@
 # Public API changes
 
-Before changing a public API:
-
-1. Find every caller.
-2. Migrate every caller in the same change.
-3. Remove obsolete aliases and compatibility paths.
-4. Verify the changed observable contract.
+Before changing a public API, find every caller, migrate every caller in the same change, remove obsolete aliases and compatibility paths, and verify the changed observable contract.
