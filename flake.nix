@@ -366,6 +366,7 @@
                 name = "update-packages";
                 runtimeInputs = [
                   pkgs.gh
+                  pkgs.git
                   pkgs.nix
                   pkgs.python3
                 ];
