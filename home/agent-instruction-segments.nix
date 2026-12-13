@@ -30,6 +30,14 @@ in
   guardrails =
     segment ./files/agent-instructions/segments/guardrails.md "persistent" allHarnesses
       100;
+  baseline-practices =
+    segment ./files/agent-instructions/segments/baseline-practices.md "persistent"
+      [
+        "claude"
+        "codex"
+        "agy"
+      ]
+      150;
   implementation-discipline =
     segment ./files/agent-instructions/segments/implementation-discipline.md "persistent" allHarnesses
       200;
