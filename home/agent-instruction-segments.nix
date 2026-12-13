@@ -133,14 +133,6 @@ in
     // {
       description = "Block tagging or publishing a release until every change since the latest release tag is reviewed and no regression or new bug remains.";
     };
-  local-tools-opus =
-    (segment ./files/agent-instructions/segments/local-tools-opus.md "critical" [
-      "omp"
-      "claude"
-    ] 800)
-    // {
-      description = "On Claude Opus 5.5, use local tools for local work and report only observed tool errors.";
-    };
 
   response-style = segment ./files/agent-instructions/segments/response-style.md "personality" [
     "omp"
