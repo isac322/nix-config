@@ -30,7 +30,7 @@ const OPUS = "anthropic/claude-opus-5-5";
 const SOL = "openai-codex/gpt-6.2-sol";
 const SOL_TASK = `${SOL}:medium`;
 const SOL_DELEGATION =
-	"When delegating implementation to `task`, leave only implementation details open, and use `lo` effort for mechanical changes.";
+	"When delegating implementation to `task`, leave only implementation details open, tell each worker which files it owns (a lone worker owns the whole change), and use `lo` effort for mechanical changes.";
 const GROK = "xai-oauth/grok-4.7-build-fast";
 const SONNET = "anthropic/claude-sonnet-5-5";
 const ASTRA = "openai-codex/gpt-6.3-astra";
