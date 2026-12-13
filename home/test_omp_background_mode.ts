@@ -140,7 +140,7 @@ function withCaseDir(
 	}
 }
 
-test("background Sol delegation separates parent and worker prompts and restores task settings", async () => {
+test("background Sol delegation guides only the parent and restores task settings", async () => {
 	const settings = new Map<string, unknown>();
 	const handlers = new Map();
 	const schema = () => zod;
@@ -173,14 +173,11 @@ test("background Sol delegation separates parent and worker prompts and restores
 		expect(settings.get("modelRoles")).toMatchObject({ task: `${sol}:medium` });
 		expect(settings.get("task.enableEffort")).toBe(true);
 		expect(parent.join(" ")).toContain("`lo`");
-		expect(parent.join(" ")).not.toContain("Return new design decisions");
 		expect(parent.join(" ").includes("# When to ask")).toBe(mode !== "on");
 		expect(await prompt(model, "main", parent)).toEqual(parent);
 
-		const child = await prompt(sol, "task", "base");
-		expect(child).toContain("stop once the acceptance checks pass");
-		expect(child).not.toContain("`lo`");
-		expect(await prompt(sol, "task", child)).toBe(child);
+		expect(await prompt(sol, "task", "base")).toBe("base");
+		expect(await prompt(sol, "task")).toEqual(["base"]);
 		expect(await prompt(sol, "security-reviewer")).toEqual(["base"]);
 		expect(await prompt(opus, "task")).toEqual(["base"]);
 	}
@@ -192,6 +189,7 @@ test("background Sol delegation separates parent and worker prompts and restores
 	await prompt(opus);
 	state = { mode: "off" };
 	expect(await prompt(opus)).toEqual(["base"]);
+	expect(await prompt(sol)).toEqual(["base"]);
 	expect(await prompt(sol, "task")).toEqual(["base"]);
 	expect(settings.has("task.enableEffort")).toBe(false);
 });

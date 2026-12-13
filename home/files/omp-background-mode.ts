@@ -30,9 +30,7 @@ const OPUS = "anthropic/claude-opus-5-5";
 const SOL = "openai-codex/gpt-6.2-sol";
 const SOL_TASK = `${SOL}:medium`;
 const SOL_DELEGATION =
-	"Before delegating implementation to Sol, settle the design. Split independent changes into separately testable tasks. Give each worker the approach, scope and acceptance checks, leaving only implementation details open. Set effort to `lo` for mechanical changes; otherwise omit it for medium.";
-const SOL_IMPLEMENTATION =
-	"When implementing, follow the assigned approach. Report the results and stop once the acceptance checks pass. Return new design decisions to the parent and report unrelated issues without pursuing them.";
+	"Settle the design before delegating implementation to Sol. Split independent changes into separately testable tasks. Specify the approach, scope, and acceptance criteria, leaving only implementation details open. Use `lo` effort for mechanical changes.";
 const GROK = "xai-oauth/grok-4.7-build-fast";
 const SONNET = "anthropic/claude-sonnet-5-5";
 const ASTRA = "openai-codex/gpt-6.3-astra";
@@ -1211,19 +1209,14 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	pi.on("before_agent_start", async (event, ctx) => {
-		const subagent = isSubagentContext(ctx);
-		if (!subagent) syncFromSession(ctx);
+		if (isSubagentContext(ctx)) return;
+		syncFromSession(ctx);
 		if (!active) return;
 		let prompt = event.systemPrompt;
-		const solTask = usesSolTask();
-		if (subagent) {
-			if (!solTask || ctx.agent.name !== "task" || `${ctx.model?.provider}/${ctx.model?.id}` !== SOL) return;
-			return { systemPrompt: appendDirective(prompt, SOL_IMPLEMENTATION) };
-		}
 		if (ctx.model?.id.startsWith("gpt-")) {
 			prompt = appendDirective(prompt, SURGICAL_SCOPE, "# When to ask the user for permission");
 		}
-		if (solTask) prompt = appendDirective(prompt, SOL_DELEGATION);
+		if (usesSolTask()) prompt = appendDirective(prompt, SOL_DELEGATION);
 		if (prompt !== event.systemPrompt) return { systemPrompt: prompt };
 	});
 
