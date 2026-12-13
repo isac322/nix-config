@@ -475,10 +475,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797081226,
-        "narHash": "sha256-gTatcFYEZXpfSYzVfhbhTlzcCX+CTRzdnX0b2Eq2uCE=",
+        "lastModified": 1797159914,
+        "narHash": "sha256-LxQPUZobzhZxGzmRe3kHvaCJG4y9XTalyqilVWXLiZc=",
         "ref": "refs/heads/main",
-        "rev": "f207589455112a35d8a15c62a5ea846b9bb143aa",
+        "rev": "127eeb3fa921713d5b3c2009248823de47e816e4",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
