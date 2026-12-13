@@ -302,10 +302,10 @@
     "humanizer": {
       "flake": false,
       "locked": {
-        "lastModified": 1797136936,
-        "narHash": "sha256-eqs2WL0CCdVgyxyyHB/IKcej8yNl/kWB6ikFtpKN6e4=",
+        "lastModified": 1797148105,
+        "narHash": "sha256-Y8S28vddBF911sArcxywc1kDAl2HhXaTd+XYWiCLl4Q=",
         "ref": "refs/heads/main",
-        "rev": "5b35b0f0d205cdfc36fc3f07930ca5ed1751a2e3",
+        "rev": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/blader/humanizer.git"
@@ -341,16 +341,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797129247,
-        "narHash": "sha256-ucsVAaU3NytWxd2iTk/WYncsn2NLQMFoiaRHExBxpfg=",
+        "lastModified": 1797151152,
+        "narHash": "sha256-UImoV5FV4aukterQMq4jKYE2kC90qw8UqGq39qScArc=",
         "ref": "refs/heads/main",
-        "rev": "428ae45b531853753cd09de94523b0691feec3c3",
+        "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "428ae45b531853753cd09de94523b0691feec3c3",
+        "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
