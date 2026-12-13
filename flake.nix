@@ -65,6 +65,10 @@
       url = "git+https://github.com/remotion-dev/skills.git?shallow=1";
       flake = false;
     };
+    i-have-adhd = {
+      url = "git+https://github.com/ayghri/i-have-adhd.git?shallow=1";
+      flake = false;
+    };
 
     # Rust's official release components, pinned as a source tree so the
     # configuration can select one exact toolchain without rustup or a second
