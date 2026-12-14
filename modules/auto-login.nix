@@ -154,30 +154,18 @@ in
         # The umask stays in this subshell: activation continues after this
         # script, and its `ln -sfn … /run/current-system` would otherwise make a
         # root-only symlink that breaks `readlink -f` for every other account.
-        kcStamp=${lib.escapeShellArg "${dirOf cfg.passwordFile}/kcpassword-src.stamp"}
-        kcSrcMeta=$(/usr/bin/stat -f '%m:%z' ${lib.escapeShellArg cfg.passwordFile} 2>/dev/null || true)
-        if [ -n "$kcSrcMeta" ] && [ -s /etc/kcpassword ] \
-          && [ "$(/usr/bin/stat -f '%Lp:%Su:%Sg' /etc/kcpassword 2>/dev/null || true)" = "600:root:wheel" ] \
-          && [ -r "$kcStamp" ] && [ "$(<"$kcStamp")" = "$kcSrcMeta" ]; then
-          :
+        (
+          umask 077
+          /usr/bin/perl -e ${lib.escapeShellArg kcpasswordPerl} \
+            < ${lib.escapeShellArg cfg.passwordFile} > /etc/kcpassword.new
+        )
+        if [ -f /etc/kcpassword ] && /usr/bin/cmp -s /etc/kcpassword.new /etc/kcpassword \
+          && [ "$(/usr/bin/stat -f '%Lp:%Su:%Sg' /etc/kcpassword 2>/dev/null || true)" = "600:root:wheel" ]; then
+          rm -f /etc/kcpassword.new
         else
-          (
-            umask 077
-            /usr/bin/perl -e ${lib.escapeShellArg kcpasswordPerl} \
-              < ${lib.escapeShellArg cfg.passwordFile} > /etc/kcpassword.new
-          )
-          if [ -f /etc/kcpassword ] && /usr/bin/cmp -s /etc/kcpassword.new /etc/kcpassword \
-            && [ "$(/usr/bin/stat -f '%Lp:%Su:%Sg' /etc/kcpassword 2>/dev/null || true)" = "600:root:wheel" ]; then
-            rm -f /etc/kcpassword.new
-          else
-            chmod 0600 /etc/kcpassword.new
-            chown root:wheel /etc/kcpassword.new
-            mv -f /etc/kcpassword.new /etc/kcpassword
-          fi
-          if [ -n "$kcSrcMeta" ]; then
-            printf '%s\n' "$kcSrcMeta" > "$kcStamp"
-            chmod 0600 "$kcStamp"
-          fi
+          chmod 0600 /etc/kcpassword.new
+          chown root:wheel /etc/kcpassword.new
+          mv -f /etc/kcpassword.new /etc/kcpassword
         fi
 
         if /usr/bin/fdesetup isactive >/dev/null 2>&1; then

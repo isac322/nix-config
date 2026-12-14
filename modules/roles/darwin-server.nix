@@ -374,16 +374,10 @@ in
     fi
     disableAndBootoutAgent() {
       local agent="$1"
-      local wasDisabled=0
       case "$disabledAgents" in
-        *"\"$agent\" => disabled"*) wasDisabled=1 ;;
+        *"\"$agent\" => disabled"*) ;;
         *) /bin/launchctl disable "gui/$rustdeskUid/$agent" ;;
       esac
-      if [ "$wasDisabled" -eq 1 ]; then
-        case "$agent" in
-          com.apple.*) return 0 ;;
-        esac
-      fi
       if [ -z "$loadedAgents" ]; then
         /bin/launchctl bootout "gui/$rustdeskUid/$agent" >/dev/null 2>&1 || true
       else

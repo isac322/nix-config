@@ -231,22 +231,10 @@ in
     # Store files all carry the 1970 epoch mtime, so rsync's size-and-mtime
     # quick check would skip a changed file of equal size; compare content.
     home.activation.installAgyPlugin = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
-      stamp="$stamp_dir/agy-plugin.stamp"
-      plugin_target=${lib.escapeShellArg pluginTarget}
-      expected=${lib.escapeShellArg "${pluginTree}"}
-      if [ -d "$plugin_target" ] && [ ! -L "$plugin_target" ] && [ -r "$stamp" ] && [ "$(<"$stamp")" = "$expected" ]; then
-        :
-      else
-        run ${pkgs.coreutils}/bin/mkdir -p "$plugin_target"
-        run ${lib.getExe pkgs.rsync} --recursive --copy-links --delete --checksum --perms \
-          --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
-          ${pluginTree}/ "$plugin_target/"
-        if [ -z "''${DRY_RUN:-}" ]; then
-          ${pkgs.coreutils}/bin/mkdir -p "$stamp_dir"
-          printf '%s\n' "$expected" > "$stamp"
-        fi
-      fi
+      run ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg pluginTarget}
+      run ${lib.getExe pkgs.rsync} --recursive --copy-links --delete --checksum --perms \
+        --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+        ${pluginTree}/ ${lib.escapeShellArg pluginTarget}/
     '';
 
     programs.antigravity-cli = {

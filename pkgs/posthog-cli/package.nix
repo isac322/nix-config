@@ -29,6 +29,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   src = fetchurl {
     inherit (release) url hash;
   };
+  dontConfigure = true;
+  dontBuild = true;
+  dontFixup = true;
+  dontStrip = true;
 
   installPhase = ''
     runHook preInstall

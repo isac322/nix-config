@@ -136,21 +136,26 @@ let
       keychain-unlocked = final.callPackage ./keychain-unlocked/package.nix { };
 
       # Backport Vim 9.2.1170's GTK2 image fix only across its affected releases.
-      # vim-full's native overrideAttrs also rebinds Home Manager's .customize.
-      vim-full = prev.vim-full.overrideAttrs (old: {
-        patches =
-          (old.patches or [ ])
-          ++ final.lib.optionals (
-            final.lib.versionAtLeast old.version "9.2.1161" && final.lib.versionOlder old.version "9.2.1170"
-          ) [ ./vim/gtk2-image-compat.patch ];
-      });
+      vim-full =
+        if
+          final.lib.versionAtLeast prev.vim-full.version "9.2.1161"
+          && final.lib.versionOlder prev.vim-full.version "9.2.1170"
+        then
+          prev.vim-full.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./vim/gtk2-image-compat.patch ];
+          })
+        else
+          prev.vim-full;
 
       # mold 3.0.0's build.rs skips mold-wrapper.so on macOS (`mold -run` uses
       # ELF LD_PRELOAD and is unsupported there), while nixpkgs' postInstall
-      # unconditionally moves `$out/lib/mold-wrapper.so`. Strip that move on
-      # Darwin; Linux keeps the upstream derivation and binary cache hit.
+      # unconditionally moves `$out/lib/mold-wrapper.so`. Strip that move only
+      # when present on Darwin so fixed releases hit the binary cache directly.
       mold-unwrapped =
-        if final.stdenv.hostPlatform.isDarwin then
+        if
+          final.stdenv.hostPlatform.isDarwin
+          && final.lib.hasInfix "mold-wrapper.so" (prev.mold-unwrapped.postInstall or "")
+        then
           prev.mold-unwrapped.overrideAttrs (old: {
             postInstall =
               builtins.replaceStrings
@@ -239,32 +244,35 @@ let
       # All three platforms are replaced although only the Macs currently install
       # Bun. This overlay is also applied on NixOS, and a partial source set could
       # combine one release version with another platform's artifact.
-      bun = prev.bun.overrideAttrs (
-        finalAttrs: prevAttrs:
+      bun =
         let
           darwinArm64 = bunAsset "aarch64-darwin";
           linuxArm64 = bunAsset "aarch64-linux";
           linuxX64 = bunAsset "x86_64-linux";
         in
-        {
-          version = darwinArm64.version;
-          __intentionallyOverridingVersion = true;
+        if prev.bun.version == darwinArm64.version then
+          prev.bun
+        else
+          prev.bun.overrideAttrs (
+            finalAttrs: prevAttrs: {
+              version = darwinArm64.version;
+              __intentionallyOverridingVersion = true;
 
-          passthru = prevAttrs.passthru // {
-            sources = {
-              "aarch64-darwin" = final.fetchurl {
-                inherit (darwinArm64) url hash;
+              passthru = prevAttrs.passthru // {
+                sources = {
+                  "aarch64-darwin" = final.fetchurl {
+                    inherit (darwinArm64) url hash;
+                  };
+                  "aarch64-linux" = final.fetchurl {
+                    inherit (linuxArm64) url hash;
+                  };
+                  "x86_64-linux" = final.fetchurl {
+                    inherit (linuxX64) url hash;
+                  };
+                };
               };
-              "aarch64-linux" = final.fetchurl {
-                inherit (linuxArm64) url hash;
-              };
-              "x86_64-linux" = final.fetchurl {
-                inherit (linuxX64) url hash;
-              };
-            };
-          };
-        }
-      );
+            }
+          );
 
       # Follow cloudflare/cf's GitHub releases directly rather than waiting for
       # nixpkgs bumps to land in nixpkgs-unstable. nixpkgs's expression already
@@ -272,26 +280,29 @@ let
       # pnpm dependency archive, so overriding the version, source hash, and
       # pnpmDeps hash preserves its workerd fixups, Linux autoPatchelf, and
       # generated shell completions across all three platforms.
-      cf = prev.cf.overrideAttrs (
-        finalAttrs: prevAttrs:
+      cf =
         let
           manifest = builtins.fromJSON (builtins.readFile releaseManifests.cf);
         in
-        {
-          inherit (manifest) version;
-          __intentionallyOverridingVersion = true;
+        if prev.cf.version == manifest.version then
+          prev.cf
+        else
+          prev.cf.overrideAttrs (
+            finalAttrs: prevAttrs: {
+              inherit (manifest) version;
+              __intentionallyOverridingVersion = true;
 
-          src = prevAttrs.src.override {
-            tag = manifest.tag_name;
-            inherit (manifest) hash;
-          };
+              src = prevAttrs.src.override {
+                tag = manifest.tag_name;
+                inherit (manifest) hash;
+              };
 
-          pnpmDeps = prevAttrs.pnpmDeps.override {
-            inherit (finalAttrs) version src;
-            hash = manifest.pnpmDepsHash;
-          };
-        }
-      );
+              pnpmDeps = prevAttrs.pnpmDeps.override {
+                inherit (finalAttrs) version src;
+                hash = manifest.pnpmDepsHash;
+              };
+            }
+          );
 
       # nixpkgs builds all four of Tempo's commands, three of which are the
       # server side of a trace store nothing here runs. Building only the CLI

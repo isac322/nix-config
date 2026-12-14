@@ -92,7 +92,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   sourceRoot = ".";
+  dontConfigure = true;
   dontBuild = true;
+  dontFixup = true;
+  dontStrip = true;
 
   installPhase = ''
     runHook preInstall

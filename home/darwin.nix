@@ -255,24 +255,21 @@ let
     installed=${lib.escapeShellArg pkgs.herdr-keepd.version}
     stableExe=${lib.escapeShellArg herdrKeepdStableExe}
     supervisorExe=${lib.escapeShellArg herdrKeepdStableSupervisor}
-    stampDir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
-    verifiedStamp="$stampDir/herdr-keepd-verified"
 
-    lcPrint=$(/bin/launchctl print "$label" 2>/dev/null) || exit 0
-    lcPid=$(printf '%s\n' "$lcPrint" | /usr/bin/awk '/pid = / { print $3; exit }')
-    if [ -n "$lcPid" ] && [ -r "$verifiedStamp" ]; then
-      IFS='|' read -r sLcPid sPid sRest < "$verifiedStamp" || true
-      if [ "$sLcPid" = "$lcPid" ] && [ -n "$sPid" ] && /bin/kill -0 "$sPid" 2>/dev/null \
-        && [ "$sRest" = "$installed|$stableExe|$supervisorExe" ]; then
-        exit 0
-      fi
+    if ! /bin/launchctl print "$label" >/dev/null 2>&1; then
+      exit 0
     fi
 
     read_status() {
       st_json=$("$stableExe" status --json 2>/dev/null || true)
-      running=$(printf '%s\n' "$st_json" | "$jq" -r '.running // false' 2>/dev/null || true)
-      ver=$(printf '%s\n' "$st_json" | "$jq" -r '.ws.version // empty' 2>/dev/null || true)
-      pid=$(printf '%s\n' "$st_json" | "$jq" -r '.ws.pid // .pid // empty' 2>/dev/null || true)
+      running="false"
+      ver=""
+      pid=""
+      if [ -n "$st_json" ]; then
+        IFS=$'\t' read -r running ver pid < <(
+          printf '%s\n' "$st_json" | "$jq" -r '[(.running // false | tostring), (.ws.version // ""), (.ws.pid // .pid // "" | tostring)] | join("\t")' 2>/dev/null
+        ) || true
+      fi
       comm=""
       ppid=""
       pcomm=""
@@ -285,24 +282,14 @@ let
       fi
     }
 
-    write_verified() {
-      if [ -n "$lcPid" ] && [ -n "$pid" ]; then
-        /bin/mkdir -p "$stampDir"
-        printf '%s\n' "$lcPid|$pid|$installed|$stableExe|$supervisorExe" > "$verifiedStamp"
-      fi
-    }
-
     read_status
     if [ "$running" = "true" ] && [ "$ver" = "$installed" ] && [ "$comm" = "$stableExe" ] && [ "$pcomm" = "$supervisorExe" ]; then
-      write_verified
       exit 0
     fi
 
     echo "herdr-keepd-refresh: moving herdr-keepd to $installed ($stableExe via $supervisorExe)." >&2
     "$stableExe" stop --session default >/dev/null 2>&1 || true
     /bin/launchctl kickstart -k "$label" || exit 1
-    lcPrint=$(/bin/launchctl print "$label" 2>/dev/null || true)
-    lcPid=$(printf '%s\n' "$lcPrint" | /usr/bin/awk '/pid = / { print $3; exit }')
 
     waited=0
     while [ "$waited" -lt 20 ]; do
@@ -310,7 +297,6 @@ let
       waited=$((waited + 1))
       read_status
       if [ "$running" = "true" ] && [ "$ver" = "$installed" ] && [ "$comm" = "$stableExe" ] && [ "$pcomm" = "$supervisorExe" ]; then
-        write_verified
         echo "herdr-keepd-refresh: now serving $installed via $supervisorExe -> $stableExe." >&2
         exit 0
       fi
@@ -573,30 +559,8 @@ in
   # not, and is done here. Importing a key and switching, in either order,
   # ends up in the same place.
   home.activation.gpgKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
-    gpg_stamp="$stamp_dir/gpg-ssh-auth.stamp"
-    gpg_home=${lib.escapeShellArg config.programs.gpg.homedir}
-    gpg_verified=0
-    gpg_expected=""
-    if [ -d "$gpg_home/private-keys-v1.d" ]; then
-      key_files=("$gpg_home/private-keys-v1.d"/*.key)
-      if [ -e "''${key_files[0]}" ]; then
-        gpg_meta=$(/usr/bin/stat -f '%N:%m:%z' "$gpg_home/pubring.kbx" "$gpg_home/private-keys-v1.d" "''${key_files[@]}" 2>/dev/null | /usr/bin/tr '\n' '|')
-        gpg_expected="$gpg_meta${lib.getExe gpgSshAuthorize}"
-        if [ -r "$gpg_stamp" ] && [ "$(<"$gpg_stamp")" = "$gpg_expected" ]; then
-          gpg_verified=1
-        fi
-      fi
-    fi
-
-    if [ "$gpg_verified" -eq 1 ]; then
-      :
-    elif ${pkgs.gnupg}/bin/gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec'; then
+    if ${pkgs.gnupg}/bin/gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec'; then
       ${lib.getExe gpgSshAuthorize}
-      if [ -n "$gpg_expected" ] && [ -z "''${DRY_RUN:-}" ]; then
-        /bin/mkdir -p "$stamp_dir"
-        printf '%s\n' "$gpg_expected" > "$gpg_stamp"
-      fi
     else
       echo "" >&2
       echo "  No GPG secret key. Commit signing is on and SSH authenticates" >&2
@@ -645,32 +609,19 @@ in
         "writeBoundary"
       ]
       ''
-        stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
         sync_stable_bin() {
           local src="$1"
           local dst="$2"
-          local stamp="$stamp_dir/$3"
-          local src_size expected
-          src_size=$(/usr/bin/stat -f '%z' "$src" 2>/dev/null || true)
-          expected="$src:$src_size"
-          if [ -x "$dst" ] && [ -r "$stamp" ] && [ "$(<"$stamp")" = "$expected" ] \
-            && [ "$(/usr/bin/stat -f '%z' "$dst" 2>/dev/null || true)" = "$src_size" ]; then
-            return 0
-          fi
           if [ ! -x "$dst" ] || ! /usr/bin/cmp -s "$src" "$dst"; then
             run /bin/mkdir -p "$(/usr/bin/dirname "$dst")"
             run /bin/cp "$src" "$dst.new"
             run /bin/chmod 0755 "$dst.new"
             run /bin/mv -f "$dst.new" "$dst"
           fi
-          if [ -z "''${DRY_RUN:-}" ]; then
-            /bin/mkdir -p "$stamp_dir"
-            printf '%s\n' "$expected" > "$stamp"
-          fi
         }
-        sync_stable_bin ${pkgs.herdr-keepd}/bin/herdr-keepd ${lib.escapeShellArg herdrKeepdStableExe} herdr-keepd.stamp
+        sync_stable_bin ${pkgs.herdr-keepd}/bin/herdr-keepd ${lib.escapeShellArg herdrKeepdStableExe}
         ${lib.optionalString keepAlwaysOn ''
-          sync_stable_bin ${herdrKeepdServe} ${lib.escapeShellArg herdrKeepdStableServe} herdr-keepd-serve.stamp
+          sync_stable_bin ${herdrKeepdServe} ${lib.escapeShellArg herdrKeepdStableServe}
 
           # Install the immutable TCC supervisor once so its Mach-O bytes and
           # ad-hoc cdhash never change across herdr-keepd or nixpkgs updates.
@@ -698,59 +649,33 @@ in
   );
 
   home.activation.ompStableBinary = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
     src=${pkgs.omp-bin}/bin/omp
     dst=${lib.escapeShellArg ompStablePath}
-    stamp="$stamp_dir/omp-bin.stamp"
-    src_size=$(/usr/bin/stat -f '%z' "$src" 2>/dev/null || true)
-    expected="$src:$src_size"
-    if [ -x "$dst" ] && [ -r "$stamp" ] && [ "$(<"$stamp")" = "$expected" ] \
-      && [ "$(/usr/bin/stat -f '%z' "$dst" 2>/dev/null || true)" = "$src_size" ]; then
-      :
-    else
-      if [ ! -x "$dst" ] || ! /usr/bin/cmp -s "$src" "$dst"; then
-        run /bin/mkdir -p "$(/usr/bin/dirname "$dst")"
-        run /bin/cp "$src" "$dst.new"
-        run /bin/chmod 0755 "$dst.new"
-        run /bin/mv -f "$dst.new" "$dst"
-      fi
-      if [ -z "''${DRY_RUN:-}" ]; then
-        /bin/mkdir -p "$stamp_dir"
-        printf '%s\n' "$expected" > "$stamp"
-      fi
+    if [ ! -x "$dst" ] || ! /usr/bin/cmp -s "$src" "$dst"; then
+      run /bin/mkdir -p "$(/usr/bin/dirname "$dst")"
+      run /bin/cp "$src" "$dst.new"
+      run /bin/chmod 0755 "$dst.new"
+      run /bin/mv -f "$dst.new" "$dst"
     fi
   '';
 
   home.activation.herdrCoreBundle = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
     src_bundle="${pkgs.herdr-core}/share/herdr-core/bundle"
     src="$src_bundle/Contents/MacOS/herdr-core"
     dst=${lib.escapeShellArg herdrCoreActiveExe}
     entry=${lib.escapeShellArg herdrCoreEntry}
     current=${lib.escapeShellArg herdrCoreCurrentExe}
-    stamp="$stamp_dir/herdr-core-bundle.stamp"
-    src_size=$(/usr/bin/stat -f '%z' "$src" 2>/dev/null || true)
-    expected="$src:$src_size"
-    if [ -x "$current" ] && [ -x "$dst" ] && [ -r "$stamp" ] && [ "$(<"$stamp")" = "$expected" ] \
-      && [ "$(/usr/bin/stat -f '%z' "$dst" 2>/dev/null || true)" = "$src_size" ]; then
-      :
-    else
-      if [ ! -x "$current" ] || ! /usr/bin/cmp -s "$src" "$dst"; then
-        run /bin/mkdir -p "$(/usr/bin/dirname "$entry")"
-        if [ -z "''${DRY_RUN:-}" ]; then
-          tmp_dir=$(/usr/bin/mktemp -d "/tmp/herdr-core-bundle.XXXXXX")
-          /usr/bin/ditto "$src_bundle" "$tmp_dir/Herdr Core.app"
-          /bin/chmod -R u+w "$tmp_dir/Herdr Core.app"
-          "${pkgs.herdr-core}/bin/herdr-core" --hc-install-bundle \
-            "$tmp_dir/Herdr Core.app/Contents/MacOS/herdr-core" "$entry"
-          /bin/rm -rf "$tmp_dir"
-        else
-          echo "would install $src_bundle via herdr-core --hc-install-bundle"
-        fi
-      fi
+    if [ ! -x "$current" ] || ! /usr/bin/cmp -s "$src" "$dst"; then
+      run /bin/mkdir -p "$(/usr/bin/dirname "$entry")"
       if [ -z "''${DRY_RUN:-}" ]; then
-        /bin/mkdir -p "$stamp_dir"
-        printf '%s\n' "$expected" > "$stamp"
+        tmp_dir=$(/usr/bin/mktemp -d "/tmp/herdr-core-bundle.XXXXXX")
+        /usr/bin/ditto "$src_bundle" "$tmp_dir/Herdr Core.app"
+        /bin/chmod -R u+w "$tmp_dir/Herdr Core.app"
+        "${pkgs.herdr-core}/bin/herdr-core" --hc-install-bundle \
+          "$tmp_dir/Herdr Core.app/Contents/MacOS/herdr-core" "$entry"
+        /bin/rm -rf "$tmp_dir"
+      else
+        echo "would install $src_bundle via herdr-core --hc-install-bundle"
       fi
     fi
   '';

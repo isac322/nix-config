@@ -28,6 +28,10 @@ stdenvNoCC.mkDerivation {
 
   src = fetchurl { inherit (asset) url hash; };
   sourceRoot = ".";
+  dontConfigure = true;
+  dontBuild = true;
+  dontFixup = true;
+  dontStrip = true;
   nativeBuildInputs = [ installShellFiles ];
 
   # The archive holds only the binary; completions come from the binary itself.

@@ -66,7 +66,6 @@ let
       if (isEnabled() == want) return 0;   /* already there */
 
       setState(want);
-      printf("changed\n");
       return 0;
     }
     CEOF
@@ -317,10 +316,7 @@ in
   };
 
   system.activationScripts.postActivation.text = ''
-    launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- /bin/bash -e -s -- "''${userDefaultsChanged:-0}" <<'KEYBOARD_EOF'
-      userDefaultsChanged="$1"
-      keyboardChanged=0
-
+    launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- /bin/bash -e <<'KEYBOARD_EOF'
       # Check all managed symbolic hotkeys at once before writing.
       if ! (
         /usr/bin/defaults export com.apple.symbolichotkeys - 2>/dev/null \
@@ -372,7 +368,6 @@ in
           vkRightArrow
           (command + option + shift)
         ]}
-        keyboardChanged=1
       fi
 
       # Terminal's Services claim ⌘⇧A for searching the man-page index and ⌘⇧M
@@ -390,14 +385,10 @@ in
         ${disableService serviceIds.searchManPages}
         ${disableService serviceIds.openManPage}
         /System/Library/CoreServices/pbs -flush
-        keyboardChanged=1
       fi
 
       # Caps Lock stays Caps Lock; 한/영 is the right command key above.
-      romanOut=$(${romanSwitch}/bin/roman-switch off)
-      if [ "$romanOut" = "changed" ]; then
-        keyboardChanged=1
-      fi
+      ${romanSwitch}/bin/roman-switch off
 
       # nix-darwin writes the `system.defaults` plists but never asks macOS to
       # re-read them, so keyboard and trackpad changes would sit in the preference
@@ -405,9 +396,7 @@ in
       # itself performs, run as the user because the defaults are in the user
       # domain. Shortcut changes are read by the WindowServer and may still want
       # a log out.
-      if [ "$userDefaultsChanged" -eq 1 ] || [ "$keyboardChanged" -eq 1 ]; then
-        /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
-      fi
+      /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
     KEYBOARD_EOF
   '';
 }

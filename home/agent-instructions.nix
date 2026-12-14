@@ -207,7 +207,9 @@ let
     }:
     ''
       target=${lib.escapeShellArg target}
-      if [ ! -f "$target" ] || [ -L "$target" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg source} "$target"; then
+      if [ ! -f "$target" ] || [ -L "$target" ] \
+        || [ "$(${pkgs.coreutils}/bin/stat -c '%a' "$target" 2>/dev/null || true)" != "644" ] \
+        || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg source} "$target"; then
         if [ -L "$target" ] || [ -d "$target" ]; then
           $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -rf "$target"
         fi
@@ -228,9 +230,6 @@ let
     }:
     let
       names = builtins.attrNames ruleSources;
-      sourcesIndex = pkgs.writeText "${registryName}-sources" (
-        lib.concatStringsSep "" (lib.mapAttrsToList (name: source: "${name}\t${source}\n") ruleSources)
-      );
       syncRule = name: source: ''
         syncManagedRule ${lib.escapeShellArg name} ${lib.escapeShellArg "${source}"}
       '';
@@ -263,14 +262,6 @@ let
         declare -A desiredRule=(
           ${lib.concatStringsSep "\n" (map (name: "[${lib.escapeShellArg name}]=1") names)}
         )
-        declare -A prevRuleSource=()
-        if [ -r "$rulesSources" ]; then
-          while IFS=$'\t' read -r rName rPath; do
-            if [ -n "$rName" ]; then
-              prevRuleSource["$rName"]="$rPath"
-            fi
-          done < "$rulesSources"
-        fi
         if [ -n "$cleanupRulesRegistry" ]; then
           while IFS= read -r managedName; do
             case "$managedName" in
@@ -289,10 +280,9 @@ let
           local name="$1"
           local src="$2"
           local target="$rulesTarget/$name"
-          if [ -f "$target" ] && [ ! -L "$target" ] && [ "''${prevRuleSource[$name]:-}" = "$src" ]; then
-            return 0
-          fi
-          if [ -f "$target" ] && [ ! -L "$target" ] && ${pkgs.diffutils}/bin/cmp -s "$src" "$target"; then
+          if [ -f "$target" ] && [ ! -L "$target" ] \
+            && [ "$(${pkgs.coreutils}/bin/stat -c '%a' "$target" 2>/dev/null || true)" = "644" ] \
+            && ${pkgs.diffutils}/bin/cmp -s "$src" "$target"; then
             return 0
           fi
           if [ -L "$target" ] || [ -e "$target" ]; then
@@ -305,8 +295,8 @@ let
         if [ ! -f "$rulesRegistry" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg registrySource} "$rulesRegistry"; then
           $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg registrySource} "$rulesRegistry"
         fi
-        if [ ! -f "$rulesSources" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg sourcesIndex} "$rulesSources"; then
-          $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg sourcesIndex} "$rulesSources"
+        if [ -e "$rulesSources" ] || [ -L "$rulesSources" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f "$rulesSources"
         fi
         if [ "$rulesChanged" -eq 1 ]; then
           $DRY_RUN_CMD ${pkgs.coreutils}/bin/chmod -R u+rwX,go+rX,go-w "$rulesTarget"

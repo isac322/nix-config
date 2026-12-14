@@ -29,6 +29,10 @@ stdenvNoCC.mkDerivation {
   inherit (asset) version;
 
   src = fetchurl { inherit (asset) url hash; };
+  dontConfigure = true;
+  dontBuild = true;
+  dontFixup = true;
+  dontStrip = true;
 
   nativeBuildInputs = [ installShellFiles ];
 

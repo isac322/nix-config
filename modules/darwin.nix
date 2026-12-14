@@ -9,7 +9,6 @@
 let
   caches = import ../lib/caches.nix;
   sshAudit = import ../lib/ssh-audit.nix;
-  brewfileHash = builtins.hashString "sha256" config.homebrew.brewfile;
 
   cfgDefaults = config.system.defaults;
   defaultsEntriesFor =
@@ -103,6 +102,14 @@ let
             return (math.isnan(a) and math.isnan(b)) or a == b
         return a == b
 
+    def canonical_domain(domain):
+        # `-g`, `NSGlobalDomain`, and `.GlobalPreferences` all resolve to the
+        # user's global domain; cache under one key so later writes overwrite
+        # earlier ones identically to upstream nix-darwin.
+        if domain in ("-g", "NSGlobalDomain", ".GlobalPreferences"):
+            return "-g"
+        return domain
+
     def export_domain(domain):
         target = os.path.expanduser(domain)
         proc = subprocess.run(
@@ -128,19 +135,25 @@ let
         if not entries:
             return 0
 
-        domains = list(dict.fromkeys(entry["domain"] for entry in entries))
+        domains = []
+        seen_canonical = set()
+        for entry in entries:
+            canon = canonical_domain(entry["domain"])
+            if canon not in seen_canonical:
+                seen_canonical.add(canon)
+                domains.append(canon)
         with ThreadPoolExecutor(max_workers=8) as pool:
             current_by_domain = dict(pool.map(export_domain, domains))
 
-        any_changed = False
         dock_changed = False
 
         for entry in entries:
             domain = entry["domain"]
+            canon = canonical_domain(domain)
             key = entry["key"]
             xml = entry["xml"]
             desired = plistlib.loads(xml.encode("utf-8"))
-            current = current_by_domain.setdefault(domain, {})
+            current = current_by_domain.setdefault(canon, {})
 
             if key in current and plist_equal(current[key], desired):
                 continue
@@ -156,12 +169,9 @@ let
                 return proc.returncode
 
             current[key] = desired
-            any_changed = True
-            if domain == "com.apple.dock":
+            if canon in ("com.apple.dock", "com.apple.spaces"):
                 dock_changed = True
 
-        if any_changed:
-            print("USER_DEFAULTS_CHANGED=1")
         if dock_changed:
             print("DOCK_CHANGED=1")
         return 0
@@ -250,7 +260,6 @@ in
     customSettings = {
       extra-substituters = caches.substituters;
       extra-trusted-public-keys = caches.trustedPublicKeys;
-      tarball-ttl = 86400;
     };
   };
 
@@ -345,50 +354,16 @@ in
   # setup-homebrew (mkBefore) has had its chance to create bin/brew, before
   # the macFUSE bootstrap (750) and the bundle itself (1000) — so a first
   # activation that installs Homebrew is not failed by its own check.
-  system.activationScripts.homebrew.text = lib.mkMerge [
-    (lib.mkOrder 600 ''
-      if [ ! -x "${config.homebrew.prefix}/bin/brew" ]; then
-        echo "" >&2
-        echo "  homebrew.enable is set but ${config.homebrew.prefix}/bin/brew does" >&2
-        echo "  not exist after Homebrew setup ran. The nix-homebrew prefix" >&2
-        echo "  setup above should have created it; read its output for why." >&2
-        echo "" >&2
-        exit 1
-      fi
-    '')
-    (lib.mkOrder 650 ''
-      # nix-homebrew recreates .homebrew-is-managed-by-nix/.git on every switch
-      # without FETCH_HEAD, causing brew to auto-update every run. Restore
-      # FETCH_HEAD within 1 hour when Brewfile is unchanged so rapid repeat
-      # switches skip duplicate index fetches while preserving greedy upgrades.
-      homebrewUpdateStamp=/var/lib/nix-darwin/homebrew-auto-update-stamp
-      homebrewBrewfileStamp=/var/lib/nix-darwin/homebrew-brewfile-hash
-      homebrewGitDir=${lib.escapeShellArg "${config.homebrew.prefix}/Library/.homebrew-is-managed-by-nix/.git"}
-      homebrewFetchHead="$homebrewGitDir/FETCH_HEAD"
-      homebrewCurrentBrewfileHash=${lib.escapeShellArg brewfileHash}
-      homebrewStampRestored=0
-      if [ -d "$homebrewGitDir" ] && [ -f "$homebrewUpdateStamp" ] && [ -f "$homebrewBrewfileStamp" ] \
-        && [ "$(<"$homebrewBrewfileStamp")" = "$homebrewCurrentBrewfileHash" ]; then
-        homebrewStampMtime=$(/usr/bin/stat -f '%m' "$homebrewUpdateStamp" 2>/dev/null || echo 0)
-        homebrewStampAge=$(( $(/bin/date +%s) - homebrewStampMtime ))
-        if [ "$homebrewStampAge" -ge 0 ] && [ "$homebrewStampAge" -lt 3600 ]; then
-          /usr/bin/touch -r "$homebrewUpdateStamp" "$homebrewFetchHead"
-          /usr/sbin/chown ${lib.escapeShellArg config.system.primaryUser} "$homebrewFetchHead"
-          homebrewStampRestored=1
-        fi
-      fi
-    '')
-    (lib.mkOrder 1100 ''
-      if [ "''${homebrewStampRestored:-0}" -eq 0 ] \
-        && [ -d "$homebrewGitDir" ]; then
-        [ -d /var/lib/nix-darwin ] || /usr/bin/install -d -m 0700 /var/lib/nix-darwin
-        /usr/bin/touch "$homebrewUpdateStamp"
-        printf '%s\n' "$homebrewCurrentBrewfileHash" > "$homebrewBrewfileStamp"
-        /usr/bin/touch -r "$homebrewUpdateStamp" "$homebrewFetchHead"
-        /usr/sbin/chown ${lib.escapeShellArg config.system.primaryUser} "$homebrewFetchHead"
-      fi
-    '')
-  ];
+  system.activationScripts.homebrew.text = lib.mkOrder 600 ''
+    if [ ! -x "${config.homebrew.prefix}/bin/brew" ]; then
+      echo "" >&2
+      echo "  homebrew.enable is set but ${config.homebrew.prefix}/bin/brew does" >&2
+      echo "  not exist after Homebrew setup ran. The nix-homebrew prefix" >&2
+      echo "  setup above should have created it; read its output for why." >&2
+      echo "" >&2
+      exit 1
+    fi
+  '';
 
   assertions = [
     {
@@ -405,12 +380,8 @@ in
     lib.optionalString (userDefaultsEntries != [ ]) ''
       # Set defaults
       echo >&2 "user defaults..."
-      userDefaultsChanged=0
       dockChanged=0
       userDefaultsOut=$(launchctl asuser "$(id -u -- ${lib.escapeShellArg config.system.primaryUser})" sudo --user=${lib.escapeShellArg config.system.primaryUser} -- ${applyUserDefaults} ${userDefaultsSpec})
-      case "$userDefaultsOut" in
-        *"USER_DEFAULTS_CHANGED=1"*) userDefaultsChanged=1 ;;
-      esac
       case "$userDefaultsOut" in
         *"DOCK_CHANGED=1"*) dockChanged=1 ;;
       esac

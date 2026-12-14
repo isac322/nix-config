@@ -19,6 +19,10 @@ stdenvNoCC.mkDerivation {
     hash = npm.integrity;
   };
   sourceRoot = "package";
+  dontConfigure = true;
+  dontBuild = true;
+  dontFixup = true;
+  dontStrip = true;
 
   installPhase = ''
     runHook preInstall
