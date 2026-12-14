@@ -255,9 +255,17 @@ let
     installed=${lib.escapeShellArg pkgs.herdr-keepd.version}
     stableExe=${lib.escapeShellArg herdrKeepdStableExe}
     supervisorExe=${lib.escapeShellArg herdrKeepdStableSupervisor}
+    stampDir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
+    verifiedStamp="$stampDir/herdr-keepd-verified"
 
-    if ! /bin/launchctl print "$label" >/dev/null 2>&1; then
-      exit 0
+    lcPrint=$(/bin/launchctl print "$label" 2>/dev/null) || exit 0
+    lcPid=$(printf '%s\n' "$lcPrint" | /usr/bin/awk '/pid = / { print $3; exit }')
+    if [ -n "$lcPid" ] && [ -r "$verifiedStamp" ]; then
+      IFS='|' read -r sLcPid sPid sRest < "$verifiedStamp" || true
+      if [ "$sLcPid" = "$lcPid" ] && [ -n "$sPid" ] && /bin/kill -0 "$sPid" 2>/dev/null \
+        && [ "$sRest" = "$installed|$stableExe|$supervisorExe" ]; then
+        exit 0
+      fi
     fi
 
     read_status() {
@@ -277,14 +285,24 @@ let
       fi
     }
 
+    write_verified() {
+      if [ -n "$lcPid" ] && [ -n "$pid" ]; then
+        /bin/mkdir -p "$stampDir"
+        printf '%s\n' "$lcPid|$pid|$installed|$stableExe|$supervisorExe" > "$verifiedStamp"
+      fi
+    }
+
     read_status
     if [ "$running" = "true" ] && [ "$ver" = "$installed" ] && [ "$comm" = "$stableExe" ] && [ "$pcomm" = "$supervisorExe" ]; then
+      write_verified
       exit 0
     fi
 
     echo "herdr-keepd-refresh: moving herdr-keepd to $installed ($stableExe via $supervisorExe)." >&2
     "$stableExe" stop --session default >/dev/null 2>&1 || true
     /bin/launchctl kickstart -k "$label" || exit 1
+    lcPrint=$(/bin/launchctl print "$label" 2>/dev/null || true)
+    lcPid=$(printf '%s\n' "$lcPrint" | /usr/bin/awk '/pid = / { print $3; exit }')
 
     waited=0
     while [ "$waited" -lt 20 ]; do
@@ -292,6 +310,7 @@ let
       waited=$((waited + 1))
       read_status
       if [ "$running" = "true" ] && [ "$ver" = "$installed" ] && [ "$comm" = "$stableExe" ] && [ "$pcomm" = "$supervisorExe" ]; then
+        write_verified
         echo "herdr-keepd-refresh: now serving $installed via $supervisorExe -> $stableExe." >&2
         exit 0
       fi
@@ -554,8 +573,30 @@ in
   # not, and is done here. Importing a key and switching, in either order,
   # ends up in the same place.
   home.activation.gpgKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if ${pkgs.gnupg}/bin/gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec'; then
+    stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
+    gpg_stamp="$stamp_dir/gpg-ssh-auth.stamp"
+    gpg_home=${lib.escapeShellArg config.programs.gpg.homedir}
+    gpg_verified=0
+    gpg_expected=""
+    if [ -d "$gpg_home/private-keys-v1.d" ]; then
+      key_files=("$gpg_home/private-keys-v1.d"/*.key)
+      if [ -e "''${key_files[0]}" ]; then
+        gpg_meta=$(/usr/bin/stat -f '%N:%m:%z' "$gpg_home/pubring.kbx" "$gpg_home/private-keys-v1.d" "''${key_files[@]}" 2>/dev/null | /usr/bin/tr '\n' '|')
+        gpg_expected="$gpg_meta${lib.getExe gpgSshAuthorize}"
+        if [ -r "$gpg_stamp" ] && [ "$(<"$gpg_stamp")" = "$gpg_expected" ]; then
+          gpg_verified=1
+        fi
+      fi
+    fi
+
+    if [ "$gpg_verified" -eq 1 ]; then
+      :
+    elif ${pkgs.gnupg}/bin/gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec'; then
       ${lib.getExe gpgSshAuthorize}
+      if [ -n "$gpg_expected" ] && [ -z "''${DRY_RUN:-}" ]; then
+        /bin/mkdir -p "$stamp_dir"
+        printf '%s\n' "$gpg_expected" > "$gpg_stamp"
+      fi
     else
       echo "" >&2
       echo "  No GPG secret key. Commit signing is on and SSH authenticates" >&2

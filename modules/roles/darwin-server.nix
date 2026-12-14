@@ -32,7 +32,7 @@ let
   # work: the daemon is socket-activated, launchd holds 22 on its behalf, and
   # `state = not running` is its normal resting state.
   sshdEnsureListening = ''
-    if ! /usr/sbin/lsof -nP -iTCP:22 -sTCP:LISTEN >/dev/null 2>&1; then
+    if ! /usr/sbin/netstat -an -p tcp 2>/dev/null | /usr/bin/grep -Eq '[.:]22[[:space:]].*LISTEN'; then
       /bin/launchctl enable system/com.openssh.sshd
 
       # Already-loaded is the expected answer whenever `enable` was the missing
@@ -374,10 +374,16 @@ in
     fi
     disableAndBootoutAgent() {
       local agent="$1"
+      local wasDisabled=0
       case "$disabledAgents" in
-        *"\"$agent\" => disabled"*) ;;
+        *"\"$agent\" => disabled"*) wasDisabled=1 ;;
         *) /bin/launchctl disable "gui/$rustdeskUid/$agent" ;;
       esac
+      if [ "$wasDisabled" -eq 1 ]; then
+        case "$agent" in
+          com.apple.*) return 0 ;;
+        esac
+      fi
       if [ -z "$loadedAgents" ]; then
         /bin/launchctl bootout "gui/$rustdeskUid/$agent" >/dev/null 2>&1 || true
       else

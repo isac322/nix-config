@@ -11,6 +11,165 @@ let
   sshAudit = import ../lib/ssh-audit.nix;
   brewfileHash = builtins.hashString "sha256" config.homebrew.brewfile;
 
+  cfgDefaults = config.system.defaults;
+  defaultsEntriesFor =
+    domain: attrs:
+    lib.mapAttrsToList (key: value: {
+      inherit domain key;
+      xml = lib.generators.toPlist { escape = true; } value;
+    }) (lib.filterAttrs (_: v: v != null) attrs);
+
+  # Mirror nix-darwin modules/system/defaults-write.nix domain order and names
+  # so batched evaluation preserves exact overwrite precedence (including
+  # CustomUserPreferences after typed domains).
+  userDefaultsEntries = lib.concatLists [
+    (defaultsEntriesFor "-g" cfgDefaults.NSGlobalDomain)
+    (defaultsEntriesFor ".GlobalPreferences" cfgDefaults.".GlobalPreferences")
+    (defaultsEntriesFor "com.apple.LaunchServices" cfgDefaults.LaunchServices)
+    (defaultsEntriesFor "com.apple.menuextra.clock" cfgDefaults.menuExtraClock)
+    (defaultsEntriesFor "com.apple.desktopservices" cfgDefaults.desktopservices)
+    (defaultsEntriesFor "com.apple.dock" (
+      builtins.removeAttrs cfgDefaults.dock [ "expose-group-by-app" ]
+    ))
+    (defaultsEntriesFor "com.apple.finder" cfgDefaults.finder)
+    (defaultsEntriesFor "com.apple.HIToolbox" cfgDefaults.hitoolbox)
+    (defaultsEntriesFor "com.apple.iCal" cfgDefaults.iCal)
+    (defaultsEntriesFor "com.apple.AppleMultitouchMouse" cfgDefaults.magicmouse)
+    (defaultsEntriesFor "com.apple.driver.AppleMultitouchMouse.mouse" cfgDefaults.magicmouse)
+    (defaultsEntriesFor "com.apple.screencapture" cfgDefaults.screencapture)
+    (defaultsEntriesFor "com.apple.screensaver" cfgDefaults.screensaver)
+    (defaultsEntriesFor "com.apple.spaces" cfgDefaults.spaces)
+    (defaultsEntriesFor "com.apple.AppleMultitouchTrackpad" cfgDefaults.trackpad)
+    (defaultsEntriesFor "com.apple.driver.AppleBluetoothMultitouch.trackpad" cfgDefaults.trackpad)
+    (defaultsEntriesFor "com.apple.universalaccess" cfgDefaults.universalaccess)
+    (defaultsEntriesFor "com.apple.ActivityMonitor" cfgDefaults.ActivityMonitor)
+    (lib.concatLists (lib.mapAttrsToList defaultsEntriesFor cfgDefaults.CustomUserPreferences))
+    (defaultsEntriesFor "com.apple.WindowManager" cfgDefaults.WindowManager)
+    (defaultsEntriesFor "~${config.system.primaryUser}/Library/Preferences/ByHost/com.apple.controlcenter" cfgDefaults.controlcenter)
+  ];
+
+  userDefaultsSpec = pkgs.writeText "user-defaults-spec.json" (builtins.toJSON userDefaultsEntries);
+
+  # Guard against upstream nix-darwin adding new system.defaults scopes that
+  # userDefaultsEntries would otherwise miss.
+  knownDefaultsAttrs = [
+    ".GlobalPreferences"
+    "ActivityMonitor"
+    "CustomSystemPreferences"
+    "CustomUserPreferences"
+    "LaunchServices"
+    "NSGlobalDomain"
+    "SoftwareUpdate"
+    "WindowManager"
+    "alf"
+    "controlcenter"
+    "desktopservices"
+    "dock"
+    "finder"
+    "hitoolbox"
+    "iCal"
+    "loginwindow"
+    "magicmouse"
+    "menuExtraClock"
+    "screencapture"
+    "screensaver"
+    "smb"
+    "spaces"
+    "trackpad"
+    "universalaccess"
+  ];
+
+  applyUserDefaults = pkgs.writeScript "apply-user-defaults.py" ''
+    #!${pkgs.python3}/bin/python3
+    from concurrent.futures import ThreadPoolExecutor
+    import json
+    import math
+    import os
+    import plistlib
+    import subprocess
+    import sys
+
+    def plist_equal(a, b):
+        # bool is a subclass of int in Python; macOS plists distinguish them.
+        if type(a) is not type(b):
+            return False
+        if isinstance(a, dict):
+            return len(a) == len(b) and all(
+                k in b and plist_equal(v, b[k]) for k, v in a.items()
+            )
+        if isinstance(a, list):
+            return len(a) == len(b) and all(plist_equal(x, y) for x, y in zip(a, b))
+        if isinstance(a, float):
+            return (math.isnan(a) and math.isnan(b)) or a == b
+        return a == b
+
+    def export_domain(domain):
+        target = os.path.expanduser(domain)
+        proc = subprocess.run(
+            ["/usr/bin/defaults", "export", target, "-"],
+            capture_output=True,
+        )
+        if proc.returncode != 0 or not proc.stdout:
+            return domain, {}
+        try:
+            data = plistlib.loads(proc.stdout)
+        except Exception:
+            return domain, {}
+        return domain, (data if isinstance(data, dict) else {})
+
+    def main():
+        if len(sys.argv) != 2:
+            print("usage: apply-user-defaults.py <spec.json>", file=sys.stderr)
+            return 2
+
+        with open(sys.argv[1], "r", encoding="utf-8") as f:
+            entries = json.load(f)
+
+        if not entries:
+            return 0
+
+        domains = list(dict.fromkeys(entry["domain"] for entry in entries))
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            current_by_domain = dict(pool.map(export_domain, domains))
+
+        any_changed = False
+        dock_changed = False
+
+        for entry in entries:
+            domain = entry["domain"]
+            key = entry["key"]
+            xml = entry["xml"]
+            desired = plistlib.loads(xml.encode("utf-8"))
+            current = current_by_domain.setdefault(domain, {})
+
+            if key in current and plist_equal(current[key], desired):
+                continue
+
+            target = os.path.expanduser(domain)
+            proc = subprocess.run(
+                ["/usr/bin/defaults", "write", target, key, xml],
+                capture_output=True,
+                text=True,
+            )
+            if proc.returncode != 0:
+                sys.stderr.write(proc.stderr)
+                return proc.returncode
+
+            current[key] = desired
+            any_changed = True
+            if domain == "com.apple.dock":
+                dock_changed = True
+
+        if any_changed:
+            print("USER_DEFAULTS_CHANGED=1")
+        if dock_changed:
+            print("DOCK_CHANGED=1")
+        return 0
+
+    if __name__ == "__main__":
+        sys.exit(main())
+  '';
+
   # sshd_config takes one directive per line, values comma-joined. Integers pass
   # through as themselves. NixOS renders this for us; macOS does not, because
   # nothing here goes through a NixOS-style `settings` option — see below.
@@ -200,7 +359,7 @@ in
     (lib.mkOrder 650 ''
       # nix-homebrew recreates .homebrew-is-managed-by-nix/.git on every switch
       # without FETCH_HEAD, causing brew to auto-update every run. Restore
-      # FETCH_HEAD within 5 minutes when Brewfile is unchanged so rapid repeat
+      # FETCH_HEAD within 1 hour when Brewfile is unchanged so rapid repeat
       # switches skip duplicate index fetches while preserving greedy upgrades.
       homebrewUpdateStamp=/var/lib/nix-darwin/homebrew-auto-update-stamp
       homebrewBrewfileStamp=/var/lib/nix-darwin/homebrew-brewfile-hash
@@ -212,7 +371,7 @@ in
         && [ "$(<"$homebrewBrewfileStamp")" = "$homebrewCurrentBrewfileHash" ]; then
         homebrewStampMtime=$(/usr/bin/stat -f '%m' "$homebrewUpdateStamp" 2>/dev/null || echo 0)
         homebrewStampAge=$(( $(/bin/date +%s) - homebrewStampMtime ))
-        if [ "$homebrewStampAge" -ge 0 ] && [ "$homebrewStampAge" -lt 300 ]; then
+        if [ "$homebrewStampAge" -ge 0 ] && [ "$homebrewStampAge" -lt 3600 ]; then
           /usr/bin/touch -r "$homebrewUpdateStamp" "$homebrewFetchHead"
           /usr/sbin/chown ${lib.escapeShellArg config.system.primaryUser} "$homebrewFetchHead"
           homebrewStampRestored=1
@@ -222,7 +381,7 @@ in
     (lib.mkOrder 1100 ''
       if [ "''${homebrewStampRestored:-0}" -eq 0 ] \
         && [ -d "$homebrewGitDir" ]; then
-        /usr/bin/install -d -m 0755 /var/lib/nix-darwin
+        [ -d /var/lib/nix-darwin ] || /usr/bin/install -d -m 0700 /var/lib/nix-darwin
         /usr/bin/touch "$homebrewUpdateStamp"
         printf '%s\n' "$homebrewCurrentBrewfileHash" > "$homebrewBrewfileStamp"
         /usr/bin/touch -r "$homebrewUpdateStamp" "$homebrewFetchHead"
@@ -236,7 +395,31 @@ in
       assertion = lib.all (cask: cask.greedy == true) config.homebrew.casks;
       message = "every homebrew.casks entry must resolve greedy == true; do not set greedy = false on a cask";
     }
+    {
+      assertion = lib.subtractLists knownDefaultsAttrs (builtins.attrNames cfgDefaults) == [ ];
+      message = "unknown system.defaults attribute(s) detected; update modules/darwin.nix knownDefaultsAttrs and userDefaultsEntries";
+    }
   ];
+
+  system.activationScripts.userDefaults.text = lib.mkForce (
+    lib.optionalString (userDefaultsEntries != [ ]) ''
+      # Set defaults
+      echo >&2 "user defaults..."
+      userDefaultsChanged=0
+      dockChanged=0
+      userDefaultsOut=$(launchctl asuser "$(id -u -- ${lib.escapeShellArg config.system.primaryUser})" sudo --user=${lib.escapeShellArg config.system.primaryUser} -- ${applyUserDefaults} ${userDefaultsSpec})
+      case "$userDefaultsOut" in
+        *"USER_DEFAULTS_CHANGED=1"*) userDefaultsChanged=1 ;;
+      esac
+      case "$userDefaultsOut" in
+        *"DOCK_CHANGED=1"*) dockChanged=1 ;;
+      esac
+      if [ "$dockChanged" -eq 1 ]; then
+        echo >&2 "restarting Dock..."
+        killall -qu ${lib.escapeShellArg config.system.primaryUser} Dock || true
+      fi
+    ''
+  );
 
   # Why a switch asks for a password a second time, after the one that started
   # it. Homebrew refuses to run as root, so nix-darwin's activation — which is

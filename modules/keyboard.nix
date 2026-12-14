@@ -66,6 +66,7 @@ let
       if (isEnabled() == want) return 0;   /* already there */
 
       setState(want);
+      printf("changed\n");
       return 0;
     }
     CEOF
@@ -175,6 +176,78 @@ let
         </dict>
       </dict>"
   '';
+
+  expectedHotkeysJson = builtins.toJSON {
+    "${toString hotkeyIds.dockHiding}" = {
+      enabled = false;
+    };
+    "${toString hotkeyIds.previousInputSource}" = {
+      enabled = true;
+      value = {
+        type = "standard";
+        parameters = [
+          65535
+          vkF18
+          0
+        ];
+      };
+    };
+    "${toString hotkeyIds.spotlight}" = {
+      enabled = true;
+      value = {
+        type = "standard";
+        parameters = [
+          65535
+          vkSpace
+          option
+        ];
+      };
+    };
+    "${toString hotkeyIds.previousSpace}" = {
+      enabled = true;
+      value = {
+        type = "standard";
+        parameters = [
+          65535
+          vkLeftArrow
+          (command + option)
+        ];
+      };
+    };
+    "${toString hotkeyIds.previousSpaceSlow}" = {
+      enabled = true;
+      value = {
+        type = "standard";
+        parameters = [
+          65535
+          vkLeftArrow
+          (command + option + shift)
+        ];
+      };
+    };
+    "${toString hotkeyIds.nextSpace}" = {
+      enabled = true;
+      value = {
+        type = "standard";
+        parameters = [
+          65535
+          vkRightArrow
+          (command + option)
+        ];
+      };
+    };
+    "${toString hotkeyIds.nextSpaceSlow}" = {
+      enabled = true;
+      value = {
+        type = "standard";
+        parameters = [
+          65535
+          vkRightArrow
+          (command + option + shift)
+        ];
+      };
+    };
+  };
 in
 {
   system.keyboard.enableKeyMapping = true;
@@ -244,27 +317,63 @@ in
   };
 
   system.activationScripts.postActivation.text = ''
-    launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- /bin/bash -e <<'KEYBOARD_EOF'
-      # 한/영. Right command sends F18 (see userKeyMapping), and F18 selects the
-      # previous input source, which with one Latin and one Korean source is a
-      # straight toggle.
-      ${setHotkey hotkeyIds.previousInputSource [
-        65535
-        vkF18
-        0
-      ]}
+    launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- /bin/bash -e -s -- "''${userDefaultsChanged:-0}" <<'KEYBOARD_EOF'
+      userDefaultsChanged="$1"
+      keyboardChanged=0
 
-      ${setHotkey hotkeyIds.spotlight [
-        65535
-        vkSpace
-        option
-      ]}
+      # Check all managed symbolic hotkeys at once before writing.
+      if ! (
+        /usr/bin/defaults export com.apple.symbolichotkeys - 2>/dev/null \
+          | /usr/bin/plutil -convert json -o - - 2>/dev/null \
+          | ${lib.getExe pkgs.jq} -e --argjson expected ${lib.escapeShellArg expectedHotkeysJson} \
+            '(.AppleSymbolicHotKeys? // {}) as $cur | ($expected | to_entries | all(.key as $k | $cur[$k] == .value))' \
+            >/dev/null 2>&1
+      ); then
+        # 한/영. Right command sends F18 (see userKeyMapping), and F18 selects the
+        # previous input source, which with one Latin and one Korean source is a
+        # straight toggle.
+        ${setHotkey hotkeyIds.previousInputSource [
+          65535
+          vkF18
+          0
+        ]}
 
-      # ⌘⌥D is the terminal's split-down binding (home/roles/darwin-laptop.nix),
-      # and macOS claims it for toggling Dock hiding. Nothing is lost by giving
-      # it up: `system.defaults.dock.autohide` is set here, so activation would
-      # undo whatever the toggle did anyway.
-      ${disableHotkey hotkeyIds.dockHiding}
+        ${setHotkey hotkeyIds.spotlight [
+          65535
+          vkSpace
+          option
+        ]}
+
+        # ⌘⌥D is the terminal's split-down binding (home/roles/darwin-laptop.nix),
+        # and macOS claims it for toggling Dock hiding. Nothing is lost by giving
+        # it up: `system.defaults.dock.autohide` is set here, so activation would
+        # undo whatever the toggle did anyway.
+        ${disableHotkey hotkeyIds.dockHiding}
+
+        # Spaces move on command+option+arrow. The slow partners take the same
+        # chord plus shift, matching how macOS pairs them by default.
+        ${setHotkey hotkeyIds.previousSpace [
+          65535
+          vkLeftArrow
+          (command + option)
+        ]}
+        ${setHotkey hotkeyIds.previousSpaceSlow [
+          65535
+          vkLeftArrow
+          (command + option + shift)
+        ]}
+        ${setHotkey hotkeyIds.nextSpace [
+          65535
+          vkRightArrow
+          (command + option)
+        ]}
+        ${setHotkey hotkeyIds.nextSpaceSlow [
+          65535
+          vkRightArrow
+          (command + option + shift)
+        ]}
+        keyboardChanged=1
+      fi
 
       # Terminal's Services claim ⌘⇧A for searching the man-page index and ⌘⇧M
       # for opening a man page. Disable the services through the same pbs
@@ -281,33 +390,14 @@ in
         ${disableService serviceIds.searchManPages}
         ${disableService serviceIds.openManPage}
         /System/Library/CoreServices/pbs -flush
+        keyboardChanged=1
       fi
 
-      # Spaces move on command+option+arrow. The slow partners take the same
-      # chord plus shift, matching how macOS pairs them by default.
-      ${setHotkey hotkeyIds.previousSpace [
-        65535
-        vkLeftArrow
-        (command + option)
-      ]}
-      ${setHotkey hotkeyIds.previousSpaceSlow [
-        65535
-        vkLeftArrow
-        (command + option + shift)
-      ]}
-      ${setHotkey hotkeyIds.nextSpace [
-        65535
-        vkRightArrow
-        (command + option)
-      ]}
-      ${setHotkey hotkeyIds.nextSpaceSlow [
-        65535
-        vkRightArrow
-        (command + option + shift)
-      ]}
-
       # Caps Lock stays Caps Lock; 한/영 is the right command key above.
-      ${romanSwitch}/bin/roman-switch off
+      romanOut=$(${romanSwitch}/bin/roman-switch off)
+      if [ "$romanOut" = "changed" ]; then
+        keyboardChanged=1
+      fi
 
       # nix-darwin writes the `system.defaults` plists but never asks macOS to
       # re-read them, so keyboard and trackpad changes would sit in the preference
@@ -315,7 +405,9 @@ in
       # itself performs, run as the user because the defaults are in the user
       # domain. Shortcut changes are read by the WindowServer and may still want
       # a log out.
-      /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+      if [ "$userDefaultsChanged" -eq 1 ] || [ "$keyboardChanged" -eq 1 ]; then
+        /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+      fi
     KEYBOARD_EOF
   '';
 }

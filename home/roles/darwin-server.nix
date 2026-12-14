@@ -456,6 +456,9 @@ let
 
     jq=${lib.getExe pkgs.jq}
     active=${lib.escapeShellArg herdrCoreActiveExe}
+    installed=${lib.escapeShellArg pkgs.herdr-core.version}
+    stampDir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
+    verifiedStamp="$stampDir/herdr-core-verified"
     # `current` is a symlink to the active bundle. `/bin/ps -o comm=` reports
     # the path used to exec, so a server started through `current` is not the
     # `active` string. Compare the file, or every switch restarts a core whose
@@ -466,11 +469,34 @@ let
       b=$(/usr/bin/stat -f %d:%i "$2") || return 1
       [ -n "$a" ] && [ "$a" = "$b" ]
     }
+    proc_matches_active() {
+      local p="$1"
+      [ -n "$p" ] && /bin/kill -0 "$p" 2>/dev/null || return 1
+      local pcomm
+      pcomm=$(/bin/ps -p "$p" -o comm= 2>/dev/null | /usr/bin/sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
+      same_file "$pcomm" "$active"
+    }
+    activeId=$(/usr/bin/stat -f %d:%i "$active" 2>/dev/null || true)
+    if [ -S "$HOME/.local/state/herdr-core/default/default.sock" ] && [ -n "$activeId" ] && [ -r "$verifiedStamp" ]; then
+      IFS='|' read -r sVer sPid sHolderPid sActiveId < "$verifiedStamp" || true
+      if [ "$sVer" = "$installed" ] && [ "$sActiveId" = "$activeId" ] \
+        && proc_matches_active "$sPid" \
+        && { [ -z "$sHolderPid" ] || proc_matches_active "$sHolderPid"; }; then
+        exit 0
+      fi
+    fi
+
+    write_verified() {
+      if [ -n "$activeId" ] && [ -n "''${1:-}" ]; then
+        /bin/mkdir -p "$stampDir"
+        printf '%s\n' "$installed|$1|''${2:-}|$activeId" > "$verifiedStamp"
+      fi
+    }
+
     status_json=$(${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server start --json) || exit 1
-    running=$(printf '%s\n' "$status_json" | "$jq" -r '.version // empty')
-    pid=$(printf '%s\n' "$status_json" | "$jq" -r '.pid // empty')
-    live=$(printf '%s\n' "$status_json" | "$jq" -r '.live // 0')
-    holder_pid=$(printf '%s\n' "$status_json" | "$jq" -r '.holder.pid // empty')
+    IFS=$'\t' read -r running pid live holder_pid < <(
+      printf '%s\n' "$status_json" | "$jq" -r '[.version // "", (.pid // "" | tostring), (.live // 0 | tostring), (.holder.pid // "" | tostring)] | join("\t")'
+    )
     comm=""
     if [ -n "$pid" ]; then
       comm=$(/bin/ps -p "$pid" -o comm= 2>/dev/null | /usr/bin/sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
@@ -480,11 +506,14 @@ let
       holder_comm=$(/bin/ps -p "$holder_pid" -o comm= 2>/dev/null | /usr/bin/sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
     fi
 
-    if [ "$running" = ${lib.escapeShellArg pkgs.herdr-core.version} ] \
+    if [ "$running" = "$installed" ] \
       && same_file "$comm" "$active" \
       && { [ -z "$holder_pid" ] || same_file "$holder_comm" "$active"; }; then
+      write_verified "$pid" "$holder_pid"
       exit 0
     fi
+
+    /bin/rm -f "$verifiedStamp"
 
     if [ "$live" = "0" ] && [ -n "$holder_pid" ] && ! same_file "$holder_comm" "$active"; then
       echo "herdr-core-start: replacing idle pre-bundle holder (''${holder_comm:-unknown}) with ${herdrCoreActiveExe}." >&2
@@ -493,7 +522,7 @@ let
       exit 0
     fi
 
-    echo "herdr-core-start: serving ''${running:-unknown} (''${comm:-unknown}), installed ${pkgs.herdr-core.version} — restarting the core (terminals kept)." >&2
+    echo "herdr-core-start: serving ''${running:-unknown} (''${comm:-unknown}), installed $installed — restarting the core (terminals kept)." >&2
     ${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server restart --json >/dev/null
   '';
   orbstackDockerConfig = pkgs.writeText "orbstack-docker.json" (
