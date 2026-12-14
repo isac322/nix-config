@@ -183,29 +183,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.10.0/herdr-keep-client.tar.gz",
-          "digest": "sha256:a3de9a232264f452a1078063517c0a105134c3e162e0a0833b56a91ed964cfd0",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.11.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:f8aed6e7af668c37287247440bfdfac5eee68e4f3c9f23561edf22dff4bafe3f",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.10.0/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:53d99146e8bfd5e846ae882b796d7e5e857c5be67c5cda3ce64e00435002158b",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.11.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:3f9541a3a838f8c91015a67112c8bb606d9eae020843ea2d391ec1d894413b28",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.10.0/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:45a28206154909cc7f51972a32d7f034936385d5177b689d22b66feb6dd6fa74",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.11.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:31d873cab2db084cbe2a4d062fd8d79f634d735a3326c2dbd582fbfd58bfacae",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.10.0/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:ee79abfbda6b8ad19305b137aa8a961a69906a23f7892dde498c5a5332e6903c",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.11.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:0c6b921f86e954a5a142c596d8bbee9f5f748a033be4fbe24b55d453bf9bcad4",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.10.0"
+      "tag_name": "v0.11.0"
     },
     "herdrVeil": {
       "assets": [
@@ -284,24 +284,24 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.109/omo-darwin-arm64",
-          "digest": "sha256:ddc3885a56484c511eb18b9373342bb9123e05fe470f926d72f6583a80d1ec59",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.110/omo-darwin-arm64",
+          "digest": "sha256:dae812b731566c4059441d0dd3b547a086666bbf6f5e921f60b4d184f9f0791c",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.109/omo-linux-arm64",
-          "digest": "sha256:6cc9815b19af37d12b745ee922e46f2378752923ff0908960b731173a547ab32",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.110/omo-linux-arm64",
+          "digest": "sha256:fc9a69246cbb939804614d37445c02e5387bbb226fbab54e66c2e1eb10c3b6f1",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.109/omo-linux-x64",
-          "digest": "sha256:5c6a058b7dbc4b32cb1a60cb26b3a85129c08d693b3d85a9502b9a8b20730d91",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.110/omo-linux-x64",
+          "digest": "sha256:c104e7a64d6c287d6ecdbaf0e6da2d134ab281509d7dcb19eeafa2cf6e2574bb",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.109"
+      "tag_name": "v5.1.110"
     },
     "omp": {
       "assets": [
