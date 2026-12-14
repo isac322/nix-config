@@ -124,23 +124,27 @@ Parallel 키가 없으면 공개 MCP를 쓰며, 익명 사용량 제한은 서�
 검색을 요청해 결과와 출처가 돌아오는지 확인한다. `omp search`는 provider를
 직접 시험하는 명령이므로 세션 도구 활성화 확인을 대신하지 않는다.
 
-## OMP MCP registry (모든 호스트)
+## MCP registry (모든 호스트)
 
-`home/common.nix`가 `~/.omp/agent/mcp.json` 전체를 Home Manager symlink로 만든다.
-기본 registry에는 Linear의 공식 remote MCP server가 들어간다.
+공통 MCP 정의는 `lib/mcp.nix`에 두며, `home/common.nix`와 `modules/common.nix`가
+이를 받아 OMP(`~/.omp/agent/mcp.json`), Claude Code(`~/.claude.json`),
+Codex(`/etc/codex/config.toml`), agy(`~/.gemini/config/plugins/nix-managed/mcp_config.json`)에
+동일한 서버 목록을 선언한다.
 `local.camofox.enable`이 켜진 모든 호스트에는 session-aware `camofox` stdio
-bridge도 같은 registry에 추가된다.
+bridge도 함께 등록된다(agy는 `browser` 서브에이전트 전용).
 
-| 이름 | transport | endpoint / command | 인증 |
+| 이름 | transport | endpoint / command | 인증 / 기본 상태 |
 |---|---|---|---|
-| `linear` | streamable HTTP | `https://mcp.linear.app/mcp` | OAuth 2.1 |
-| `camofox` | stdio | `camofox-browser-mcp-session omp` | loopback API |
+| `linear` | streamable HTTP | `https://mcp.linear.app/mcp` | OAuth 2.1 (활성) |
+| `vanta` | streamable HTTP | `https://mcp.vanta.com/mcp` | OAuth 2.1 (비활성 기본값) |
+| `woodpecker` | streamable HTTP | `https://api.woodpecker.co/mcp/v1` | OAuth 2.1 (비활성 기본값) |
+| `camofox` | stdio | `camofox-browser-mcp-session <client>` | loopback API |
 
-CodeGraph(`@isac322/pi-codegraph`)는 OMP에서는 `~/.omp/plugins`로 로드하고, Claude Code(`~/.claude.json`)와 Codex(`~/.codex/config.toml`)에는 같은 패키지의 `dist/bin/codegraph-mcp.js`를 `codegraph` stdio MCP 서버로 등록한다. 세 클라이언트는 `~/.config/pi-codegraph/config.json`과 `~/.cache/pi-codegraph/daemon` 아래의 단일 CodeGraph 데몬·중앙 인덱스 저장소를 공유한다.
+CodeGraph(`@isac322/pi-codegraph`)는 OMP에서는 `~/.omp/plugins`로 로드하고, Claude Code(`~/.claude.json`), Codex(`/etc/codex/config.toml`), agy에는 같은 패키지의 `dist/bin/codegraph-mcp.js`를 `codegraph` stdio MCP 서버로 등록한다. 클라이언트들은 `~/.config/pi-codegraph/config.json`과 `~/.cache/pi-codegraph/daemon` 아래의 단일 CodeGraph 데몬·중앙 인덱스 저장소를 공유한다.
 
-Linear 항목에는 token을 넣지 않는다. OMP가 endpoint의 OAuth metadata를 발견하고,
-승인 뒤 credential을 endpoint URL 기준의 auth storage에 별도로 저장한다. 따라서
-Home Manager switch는 MCP server 정의만 갱신하고 로그인 상태를 지우거나 Nix
+Remote HTTP 항목에는 token을 넣지 않는다. 각 하네스가 endpoint의 OAuth metadata를 발견하고,
+승인 뒤 credential을 endpoint URL 기준의 자체 auth storage에 별도로 저장한다. 따라서
+switch는 MCP server 정의만 갱신하고 로그인 상태를 지우거나 Nix
 store에 비밀을 복사하지 않는다. 최초 인증과 검증 절차는
 [운영](operations.md#linear-mcp-모든-호스트)에 있다.
 

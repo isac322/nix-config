@@ -523,33 +523,42 @@ cat ~/Library/Logs/pinentry-keychain.log              # 비어 있으면 정상
 
 ## Linear MCP (모든 호스트)
 
-Home Manager 가 `~/.omp/agent/mcp.json`에 Linear의 공식 remote MCP endpoint
-`https://mcp.linear.app/mcp`를 항상 선언한다. transport는 streamable HTTP이고,
-인증은 Linear의 OAuth 2.1 흐름을 쓴다. API key나 access token을 Nix 설정, Nix
-store, `mcp.json`에 넣지 않는다.
+`lib/mcp.nix`가 OMP(`~/.omp/agent/mcp.json`), Claude Code(`~/.claude.json`),
+Codex(`/etc/codex/config.toml`), agy(`~/.gemini/config/plugins/nix-managed/mcp_config.json`)에
+Linear의 공식 remote MCP endpoint `https://mcp.linear.app/mcp`를 항상 선언한다.
+transport는 streamable HTTP이고, 인증은 각 하네스별 Linear OAuth 2.1 흐름을 쓴다.
+API key나 access token을 Nix 설정, Nix store, 선언된 MCP 설정에 넣지 않는다.
 
-처음 한 번 OMP 안에서 인증한다.
+처음 한 번 각 하네스 안에서 인증한다.
+
+OMP:
 
 ```text
 /mcp reauth linear
 /mcp test linear
 ```
 
-첫 명령은 Linear 로그인·승인 페이지를 열고, 성공한 OAuth credential은 OMP의 auth
-storage에 endpoint URL 기준으로 저장한다. 서버 맥에서 실행했다면 RustDesk Direct
-IP로 Aqua 세션의 브라우저를 열어 승인한다. 이후 OMP 재시작과 Home Manager switch를
-넘어 재사용하며, definition-only MCP 선언이라 OMP 17.3.4는 read-only Home Manager
-symlink에 auth stanza를 다시 쓰지 않는다.
+Codex:
 
-계정을 바꾸거나 권한을 완전히 초기화할 때만 다음을 실행한다.
+```sh
+codex mcp login linear
+codex mcp list
+```
+
+첫 로그인 명령은 Linear 로그인·승인 페이지를 열고, 성공한 OAuth credential은
+각 하네스의 auth storage에 저장한다. 서버 맥에서 실행했다면 RustDesk Direct
+IP로 Aqua 세션의 브라우저를 열어 승인한다. 이후 재시작과 switch를 넘어
+재사용하며, definition-only MCP 선언이라 선언된 설정 파일을 덮어쓰지 않는다.
+
+OMP에서 계정을 바꾸거나 권한을 완전히 초기화할 때만 다음을 실행한다.
 
 ```text
 /mcp unauth linear
 /mcp reauth linear
 ```
 
-`/mcp list`에서 `linear`가 보이고 `/mcp test linear`가 연결과 tool 목록을 반환하면
-끝이다.
+OMP는 `/mcp list`에서 `linear`가 보이고 `/mcp test linear`가 연결과 tool 목록을 반환하면,
+Codex는 `codex mcp list`에서 `linear`의 `Auth`가 로그인 상태로 바뀌면 끝이다.
 
 ## Orca 런타임 (서버 맥)
 

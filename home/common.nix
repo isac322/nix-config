@@ -222,44 +222,11 @@ let
     apiPort = 9377;
   } osConfig;
 
-  # The MCP services every agent on this machine should see. OMP and Claude
-  # Code accept the same server objects directly; the Codex activation below
-  # derives its CLI-managed stdio entries from the same definitions.
-  #
-  # These are definition-only remote entries. Each agent discovers OAuth
-  # metadata from the endpoint and stores the resulting credential in its own
-  # state, so no auth stanza is ever written back into a declared file. Vanta
-  # publishes one endpoint per data region; the US host is the whole
-  # declaration.
-  remoteMcpServers = {
-    linear = {
-      type = "http";
-      url = "https://mcp.linear.app/mcp";
-    };
-
-    # Vanta exports dozens of tools whose schemas take up substantial context.
-    # Keep it disabled by default and activate on-demand via `/mcp enable vanta`.
-    vanta = {
-      type = "http";
-      url = "https://mcp.vanta.com/mcp";
-      enabled = false;
-    };
-
-    # Woodpecker (cold email) hosts this endpoint with an OAuth login, so it
-    # needs no API key or paid add-on. Disabled by default; activate on demand
-    # via `/mcp enable woodpecker`.
-    woodpecker = {
-      type = "http";
-      url = "https://api.woodpecker.co/mcp/v1";
-      enabled = false;
-    };
-  };
-
-  # The adapter is only an HTTP client to the launchd-owned Camofox singleton.
-  # Shared stdio MCP definitions live in `lib/mcp.nix` so modules/common.nix
-  # (/etc/codex/config.toml) and Home Manager (OMP, Claude Code, agy) keep one
-  # definition per server.
+  # Shared stdio and remote HTTP MCP definitions live in `lib/mcp.nix` so
+  # modules/common.nix (/etc/codex/config.toml) and Home Manager (OMP, Claude
+  # Code, agy) keep one definition per server.
   mcpServers = import ../lib/mcp.nix { inherit lib pkgs; };
+  remoteMcpServers = mcpServers.remote;
   camofoxMcpServer =
     client:
     mcpServers.camofox {

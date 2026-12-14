@@ -1,9 +1,36 @@
-# Shared local stdio MCP server definitions referenced by both system-level
-# Codex configuration (modules/common.nix -> /etc/codex/config.toml) and
-# per-user agent registries (home/common.nix).
+# Shared local stdio and remote HTTP MCP server definitions referenced by both
+# system-level Codex configuration (modules/common.nix -> /etc/codex/config.toml)
+# and per-user agent registries (home/common.nix).
 { lib, pkgs }:
 
 {
+  # Definition-only remote HTTP endpoints. Each harness discovers OAuth metadata
+  # from the endpoint and stores credentials in its own state, so no auth stanza
+  # is ever written into a declared file. Vanta publishes one endpoint per data
+  # region; the US host is the whole declaration.
+  remote = {
+    linear = {
+      type = "http";
+      url = "https://mcp.linear.app/mcp";
+    };
+
+    # Vanta exports dozens of tools whose schemas take up substantial context.
+    # Keep it disabled by default and activate on-demand.
+    vanta = {
+      type = "http";
+      url = "https://mcp.vanta.com/mcp";
+      enabled = false;
+    };
+
+    # Woodpecker (cold email) hosts this endpoint with an OAuth login, so it
+    # needs no API key or paid add-on. Disabled by default; activate on demand.
+    woodpecker = {
+      type = "http";
+      url = "https://api.woodpecker.co/mcp/v1";
+      enabled = false;
+    };
+  };
+
   # OMP loads pi-codegraph from ~/.omp/plugins so its session extension can
   # bind omitted projectPath to ctx.cwd and inject workspace status. Claude
   # Code and Codex run the same package's stdio MCP entry point directly; all

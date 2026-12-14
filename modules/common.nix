@@ -22,7 +22,7 @@ let
   # Codex asks before every MCP tool call by default, and a non-interactive run
   # or a background subagent cannot answer, so the call fails. Every other
   # harness here runs these tools without a prompt; Codex does too.
-  toCodexStdioMcp =
+  toCodexMcp =
     server: builtins.removeAttrs server [ "type" ] // { default_tools_approval_mode = "approve"; };
 
   # Static machine-wide Codex configuration in /etc/codex/config.toml (Codex's
@@ -69,21 +69,23 @@ let
       };
     };
 
-    mcp_servers = {
-      codegraph = toCodexStdioMcp mcpServers.codegraph;
-      "herdr-veil" = toCodexStdioMcp mcpServers.herdrVeil // {
-        enabled = false;
-        tool_timeout_sec = 330;
+    mcp_servers =
+      lib.mapAttrs (_: toCodexMcp) mcpServers.remote
+      // {
+        codegraph = toCodexMcp mcpServers.codegraph;
+        "herdr-veil" = toCodexMcp mcpServers.herdrVeil // {
+          enabled = false;
+          tool_timeout_sec = 330;
+        };
+      }
+      // lib.optionalAttrs camofoxCfg.enable {
+        camofox = toCodexMcp (
+          mcpServers.camofox {
+            inherit (camofoxCfg) apiPort;
+            client = "codex";
+          }
+        );
       };
-    }
-    // lib.optionalAttrs camofoxCfg.enable {
-      camofox = toCodexStdioMcp (
-        mcpServers.camofox {
-          inherit (camofoxCfg) apiPort;
-          client = "codex";
-        }
-      );
-    };
   };
 in
 {
