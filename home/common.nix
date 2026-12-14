@@ -582,7 +582,7 @@ in
   home.activation.codexMigrateLegacyUserMcp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         config="$HOME/.codex/config.toml"
 
-        if [ -r "$config" ]; then
+        if [ -r "$config" ] && ${pkgs.gnugrep}/bin/grep -q '/nix/store/' "$config"; then
           ${pkgs.python3.withPackages (ps: [ ps.tomlkit ])}/bin/python3 -c '
     import os, sys, tempfile
     from collections.abc import MutableMapping
@@ -638,7 +638,9 @@ in
     + (
       if camofoxCfg.enable then
         ''
-          run ${pkgs.coreutils}/bin/install -D -m 0644 ${codexBrowserAgent} "$target"
+          if [ ! -f "$target" ] || [ -L "$target" ] || ! ${pkgs.diffutils}/bin/cmp -s ${codexBrowserAgent} "$target"; then
+            run ${pkgs.coreutils}/bin/install -D -m 0644 ${codexBrowserAgent} "$target"
+          fi
         ''
       else
         ''

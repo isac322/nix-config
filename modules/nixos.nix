@@ -38,6 +38,7 @@ in
     ];
     extra-substituters = caches.substituters;
     extra-trusted-public-keys = caches.trustedPublicKeys;
+    tarball-ttl = 86400;
     trusted-users = [
       "root"
       "bhyoo"

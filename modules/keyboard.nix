@@ -141,12 +141,12 @@ let
   # A system shortcut always wins over an application's, so one that is in the
   # way has to be switched off rather than worked around.
   disableHotkey = id: ''
-    asUser /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${toString id} "
+    /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${toString id} "
       <dict><key>enabled</key><false/></dict>"
   '';
 
   setHotkey = id: params: ''
-    asUser /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${toString id} "
+    /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add ${toString id} "
       <dict>
         <key>enabled</key><true/>
         <key>value</key>
@@ -164,7 +164,7 @@ let
   # stores both the legacy enabled_* flags and the presentation modes.
   # `-dict-add` preserves every unrelated service preference.
   disableService = service: ''
-    asUser /usr/bin/defaults write pbs NSServicesStatus -dict-add ${lib.escapeShellArg service} "
+    /usr/bin/defaults write pbs NSServicesStatus -dict-add ${lib.escapeShellArg service} "
       <dict>
         <key>enabled_context_menu</key><false/>
         <key>enabled_services_menu</key><false/>
@@ -244,70 +244,78 @@ in
   };
 
   system.activationScripts.postActivation.text = ''
-    asUser() {
-      launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- "$@"
-    }
+    launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- /bin/bash -e <<'KEYBOARD_EOF'
+      # 한/영. Right command sends F18 (see userKeyMapping), and F18 selects the
+      # previous input source, which with one Latin and one Korean source is a
+      # straight toggle.
+      ${setHotkey hotkeyIds.previousInputSource [
+        65535
+        vkF18
+        0
+      ]}
 
-    # 한/영. Right command sends F18 (see userKeyMapping), and F18 selects the
-    # previous input source, which with one Latin and one Korean source is a
-    # straight toggle.
-    ${setHotkey hotkeyIds.previousInputSource [
-      65535
-      vkF18
-      0
-    ]}
+      ${setHotkey hotkeyIds.spotlight [
+        65535
+        vkSpace
+        option
+      ]}
 
-    ${setHotkey hotkeyIds.spotlight [
-      65535
-      vkSpace
-      option
-    ]}
+      # ⌘⌥D is the terminal's split-down binding (home/roles/darwin-laptop.nix),
+      # and macOS claims it for toggling Dock hiding. Nothing is lost by giving
+      # it up: `system.defaults.dock.autohide` is set here, so activation would
+      # undo whatever the toggle did anyway.
+      ${disableHotkey hotkeyIds.dockHiding}
 
-    # ⌘⌥D is the terminal's split-down binding (home/roles/darwin-laptop.nix),
-    # and macOS claims it for toggling Dock hiding. Nothing is lost by giving
-    # it up: `system.defaults.dock.autohide` is set here, so activation would
-    # undo whatever the toggle did anyway.
-    ${disableHotkey hotkeyIds.dockHiding}
+      # Terminal's Services claim ⌘⇧A for searching the man-page index and ⌘⇧M
+      # for opening a man page. Disable the services through the same pbs
+      # preferences System Settings owns; no resident key broker is involved.
+      if ! (
+        /usr/bin/defaults export pbs - 2>/dev/null \
+          | /usr/bin/plutil -convert json -o - - 2>/dev/null \
+          | ${lib.getExe pkgs.jq} -e \
+            --arg s1 ${lib.escapeShellArg serviceIds.searchManPages} \
+            --arg s2 ${lib.escapeShellArg serviceIds.openManPage} \
+            'def disabled: (type == "object" and .enabled_context_menu == false and .enabled_services_menu == false and .presentation_modes?.ContextMenu == false and .presentation_modes?.ServicesMenu == false); (.NSServicesStatus?[$s1]? | disabled) and (.NSServicesStatus?[$s2]? | disabled)' \
+            >/dev/null 2>&1
+      ); then
+        ${disableService serviceIds.searchManPages}
+        ${disableService serviceIds.openManPage}
+        /System/Library/CoreServices/pbs -flush
+      fi
 
-    # Terminal's Services claim ⌘⇧A for searching the man-page index and ⌘⇧M
-    # for opening a man page. Disable the services through the same pbs
-    # preferences System Settings owns; no resident key broker is involved.
-    ${disableService serviceIds.searchManPages}
-    ${disableService serviceIds.openManPage}
-    asUser /System/Library/CoreServices/pbs -flush
+      # Spaces move on command+option+arrow. The slow partners take the same
+      # chord plus shift, matching how macOS pairs them by default.
+      ${setHotkey hotkeyIds.previousSpace [
+        65535
+        vkLeftArrow
+        (command + option)
+      ]}
+      ${setHotkey hotkeyIds.previousSpaceSlow [
+        65535
+        vkLeftArrow
+        (command + option + shift)
+      ]}
+      ${setHotkey hotkeyIds.nextSpace [
+        65535
+        vkRightArrow
+        (command + option)
+      ]}
+      ${setHotkey hotkeyIds.nextSpaceSlow [
+        65535
+        vkRightArrow
+        (command + option + shift)
+      ]}
 
-    # Spaces move on command+option+arrow. The slow partners take the same
-    # chord plus shift, matching how macOS pairs them by default.
-    ${setHotkey hotkeyIds.previousSpace [
-      65535
-      vkLeftArrow
-      (command + option)
-    ]}
-    ${setHotkey hotkeyIds.previousSpaceSlow [
-      65535
-      vkLeftArrow
-      (command + option + shift)
-    ]}
-    ${setHotkey hotkeyIds.nextSpace [
-      65535
-      vkRightArrow
-      (command + option)
-    ]}
-    ${setHotkey hotkeyIds.nextSpaceSlow [
-      65535
-      vkRightArrow
-      (command + option + shift)
-    ]}
+      # Caps Lock stays Caps Lock; 한/영 is the right command key above.
+      ${romanSwitch}/bin/roman-switch off
 
-    # Caps Lock stays Caps Lock; 한/영 is the right command key above.
-    asUser ${romanSwitch}/bin/roman-switch off
-
-    # nix-darwin writes the `system.defaults` plists but never asks macOS to
-    # re-read them, so keyboard and trackpad changes would sit in the preference
-    # files until the next login. This is the same refresh System Settings
-    # itself performs, run as the user because the defaults are in the user
-    # domain. Shortcut changes are read by the WindowServer and may still want
-    # a log out.
-    asUser /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+      # nix-darwin writes the `system.defaults` plists but never asks macOS to
+      # re-read them, so keyboard and trackpad changes would sit in the preference
+      # files until the next login. This is the same refresh System Settings
+      # itself performs, run as the user because the defaults are in the user
+      # domain. Shortcut changes are read by the WindowServer and may still want
+      # a log out.
+      /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+    KEYBOARD_EOF
   '';
 }

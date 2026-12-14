@@ -316,12 +316,6 @@ in
     "com.apple.screensaver".idleTime = 0;
     "com.apple.loginwindow".DisableScreenLockImmediate = true;
 
-    # An unattended server has no user interacting with widgets or Siri.
-    # Disabling widgets prevents chronod from keeping dozens of background
-    # widget extensions loaded in memory.
-    "com.apple.WindowManager".StandardHideWidgets = true;
-    "com.apple.WindowManager".StageManagerHideWidgets = true;
-
     # Siri and user habit profiling are unneeded.
     "com.apple.assistant.support"."Assistant Enabled" = false;
     "com.apple.assistant.backedup"."Use konser" = false;
@@ -373,9 +367,29 @@ in
     ${sshdEnsureListening}
 
     rustdeskUid=$(/usr/bin/id -u ${config.system.primaryUser})
-    rustdeskVendor="gui/$rustdeskUid/com.carriez.RustDesk_server"
-    /bin/launchctl disable "$rustdeskVendor"
-    /bin/launchctl bootout "$rustdeskVendor" >/dev/null 2>&1 || true
+    disabledAgents=$(/bin/launchctl print-disabled "gui/$rustdeskUid" 2>/dev/null || true)
+    loadedAgents=$(/bin/launchctl asuser "$rustdeskUid" /bin/launchctl list 2>/dev/null || true)
+    if [ -n "$loadedAgents" ]; then
+      loadedAgents="$loadedAgents"$'\n'
+    fi
+    disableAndBootoutAgent() {
+      local agent="$1"
+      case "$disabledAgents" in
+        *"\"$agent\" => disabled"*) ;;
+        *) /bin/launchctl disable "gui/$rustdeskUid/$agent" ;;
+      esac
+      if [ -z "$loadedAgents" ]; then
+        /bin/launchctl bootout "gui/$rustdeskUid/$agent" >/dev/null 2>&1 || true
+      else
+        case "$loadedAgents" in
+          *$'\t'"$agent"$'\n'*)
+            /bin/launchctl bootout "gui/$rustdeskUid/$agent" >/dev/null 2>&1 || true
+            ;;
+        esac
+      fi
+    }
+
+    disableAndBootoutAgent com.carriez.RustDesk_server
 
     # An unattended server Mac has no user sitting in front of Spotlight
     # search, and indexing developer workspaces, node_modules, and build
@@ -412,8 +426,7 @@ in
       com.apple.AirPlayUIAgent \
       com.apple.WallpaperAerialsExtension
     do
-      /bin/launchctl disable "gui/$rustdeskUid/$agent"
-      /bin/launchctl bootout "gui/$rustdeskUid/$agent" >/dev/null 2>&1 || true
+      disableAndBootoutAgent "$agent"
     done
 
     # Diagnostic telemetry and spindump

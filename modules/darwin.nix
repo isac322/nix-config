@@ -9,6 +9,7 @@
 let
   caches = import ../lib/caches.nix;
   sshAudit = import ../lib/ssh-audit.nix;
+  brewfileHash = builtins.hashString "sha256" config.homebrew.brewfile;
 
   # sshd_config takes one directive per line, values comma-joined. Integers pass
   # through as themselves. NixOS renders this for us; macOS does not, because
@@ -90,6 +91,7 @@ in
     customSettings = {
       extra-substituters = caches.substituters;
       extra-trusted-public-keys = caches.trustedPublicKeys;
+      tarball-ttl = 86400;
     };
   };
 
@@ -184,16 +186,50 @@ in
   # setup-homebrew (mkBefore) has had its chance to create bin/brew, before
   # the macFUSE bootstrap (750) and the bundle itself (1000) — so a first
   # activation that installs Homebrew is not failed by its own check.
-  system.activationScripts.homebrew.text = lib.mkOrder 600 ''
-    if [ ! -x "${config.homebrew.prefix}/bin/brew" ]; then
-      echo "" >&2
-      echo "  homebrew.enable is set but ${config.homebrew.prefix}/bin/brew does" >&2
-      echo "  not exist after Homebrew setup ran. The nix-homebrew prefix" >&2
-      echo "  setup above should have created it; read its output for why." >&2
-      echo "" >&2
-      exit 1
-    fi
-  '';
+  system.activationScripts.homebrew.text = lib.mkMerge [
+    (lib.mkOrder 600 ''
+      if [ ! -x "${config.homebrew.prefix}/bin/brew" ]; then
+        echo "" >&2
+        echo "  homebrew.enable is set but ${config.homebrew.prefix}/bin/brew does" >&2
+        echo "  not exist after Homebrew setup ran. The nix-homebrew prefix" >&2
+        echo "  setup above should have created it; read its output for why." >&2
+        echo "" >&2
+        exit 1
+      fi
+    '')
+    (lib.mkOrder 650 ''
+      # nix-homebrew recreates .homebrew-is-managed-by-nix/.git on every switch
+      # without FETCH_HEAD, causing brew to auto-update every run. Restore
+      # FETCH_HEAD within 5 minutes when Brewfile is unchanged so rapid repeat
+      # switches skip duplicate index fetches while preserving greedy upgrades.
+      homebrewUpdateStamp=/var/lib/nix-darwin/homebrew-auto-update-stamp
+      homebrewBrewfileStamp=/var/lib/nix-darwin/homebrew-brewfile-hash
+      homebrewGitDir=${lib.escapeShellArg "${config.homebrew.prefix}/Library/.homebrew-is-managed-by-nix/.git"}
+      homebrewFetchHead="$homebrewGitDir/FETCH_HEAD"
+      homebrewCurrentBrewfileHash=${lib.escapeShellArg brewfileHash}
+      homebrewStampRestored=0
+      if [ -d "$homebrewGitDir" ] && [ -f "$homebrewUpdateStamp" ] && [ -f "$homebrewBrewfileStamp" ] \
+        && [ "$(<"$homebrewBrewfileStamp")" = "$homebrewCurrentBrewfileHash" ]; then
+        homebrewStampMtime=$(/usr/bin/stat -f '%m' "$homebrewUpdateStamp" 2>/dev/null || echo 0)
+        homebrewStampAge=$(( $(/bin/date +%s) - homebrewStampMtime ))
+        if [ "$homebrewStampAge" -ge 0 ] && [ "$homebrewStampAge" -lt 300 ]; then
+          /usr/bin/touch -r "$homebrewUpdateStamp" "$homebrewFetchHead"
+          /usr/sbin/chown ${lib.escapeShellArg config.system.primaryUser} "$homebrewFetchHead"
+          homebrewStampRestored=1
+        fi
+      fi
+    '')
+    (lib.mkOrder 1100 ''
+      if [ "''${homebrewStampRestored:-0}" -eq 0 ] \
+        && [ -d "$homebrewGitDir" ]; then
+        /usr/bin/install -d -m 0755 /var/lib/nix-darwin
+        /usr/bin/touch "$homebrewUpdateStamp"
+        printf '%s\n' "$homebrewCurrentBrewfileHash" > "$homebrewBrewfileStamp"
+        /usr/bin/touch -r "$homebrewUpdateStamp" "$homebrewFetchHead"
+        /usr/sbin/chown ${lib.escapeShellArg config.system.primaryUser} "$homebrewFetchHead"
+      fi
+    '')
+  ];
 
   assertions = [
     {

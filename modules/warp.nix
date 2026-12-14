@@ -101,7 +101,10 @@ in
     { echo '</dict>'; echo '</plist>'; } >> "$warpMdm"
 
     if /usr/bin/plutil -lint "$warpMdm" > /dev/null; then
-      install -m "$warpMode" "$warpMdm" '${mdmPath}'
+      if [ ! -f '${mdmPath}' ] || ! /usr/bin/cmp -s "$warpMdm" '${mdmPath}' \
+        || [ "$(/usr/bin/stat -f '%Lp' '${mdmPath}' 2>/dev/null || true)" != "''${warpMode#0}" ]; then
+        install -m "$warpMode" "$warpMdm" '${mdmPath}'
+      fi
     else
       echo "  generated mdm.xml is not a valid plist, leaving the existing one alone" >&2
     fi

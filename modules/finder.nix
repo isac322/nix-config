@@ -1,5 +1,10 @@
 # Finder defaults for the Macs, imported from modules/darwin.nix.
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   inherit (config.system) primaryUser;
@@ -66,14 +71,6 @@ let
     "FK_StandardViewSettings" # the newer settings group
     "DesktopViewSettings" # desktop, in case icons are ever shown again
   ];
-
-  # "name" keeps icon views sorted by name. Combined with _FXSortFoldersFirst
-  # that puts folders first, then everything else alphabetically.
-  setArrangeBy = root: ''
-    "$PB" -c "Set :${root}:IconViewSettings:arrangeBy name" "$tmp" 2>/dev/null \
-      || "$PB" -c "Add :${root}:IconViewSettings:arrangeBy string name" "$tmp" 2>/dev/null \
-      || true
-  '';
 in
 {
   # Folders before files, everywhere. The desktop keeps its own flag.
@@ -102,34 +99,33 @@ in
   system.defaults.finder.AppleShowAllFiles = true;
 
   system.activationScripts.postActivation.text = ''
-    runFinderCfgAsUser() {
-      launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- "$@"
-    }
+    launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- /bin/bash -e -s -- ~${primaryUser}/Desktop ~${primaryUser}/Documents <<'FINDER_EOF'
+      ${sidebarFavorites}/bin/sidebar-favorites-remove "$@" || true
 
-    runFinderCfgAsUser ${sidebarFavorites}/bin/sidebar-favorites-remove \
-      ~${primaryUser}/Desktop ~${primaryUser}/Documents || true
-
-    (
       PB=/usr/libexec/PlistBuddy
-      tmp=$(mktemp)
+      tmp=$(/usr/bin/mktemp)
       trap 'rm -f "$tmp"' EXIT
-
-      # mktemp runs as root and leaves the file 0600 root-owned, but the export
-      # and import below run as the user, who then cannot write it. Handing the
-      # file over is what makes the round trip work at all; without it the
-      # export leaves an empty file, PlistBuddy reads nothing, and the import
-      # fails - which under `set -e` takes the whole activation down with it.
-      chown ${primaryUser} "$tmp"
 
       # Lint the export too: a truncated or empty file must not reach
       # PlistBuddy, and a failure here has to stay recoverable.
-      if runFinderCfgAsUser /usr/bin/defaults export com.apple.finder "$tmp" \
+      if /usr/bin/defaults export com.apple.finder "$tmp" \
          && /usr/bin/plutil -lint "$tmp" > /dev/null 2>&1; then
-        ${toString (map setArrangeBy viewSettingsRoots)}
-        runFinderCfgAsUser /usr/bin/defaults import com.apple.finder "$tmp"
+        needsImport=0
+        for root in ${lib.escapeShellArgs viewSettingsRoots}; do
+          cur=$("$PB" -c "Print :$root:IconViewSettings:arrangeBy" "$tmp" 2>/dev/null || true)
+          if [ "$cur" != "name" ]; then
+            "$PB" -c "Set :$root:IconViewSettings:arrangeBy name" "$tmp" 2>/dev/null \
+              || "$PB" -c "Add :$root:IconViewSettings:arrangeBy string name" "$tmp" 2>/dev/null \
+              || true
+            needsImport=1
+          fi
+        done
+        if [ "$needsImport" -eq 1 ]; then
+          /usr/bin/defaults import com.apple.finder "$tmp"
+        fi
       else
         echo "  could not export com.apple.finder, skipping" >&2
       fi
-    )
+    FINDER_EOF
   '';
 }

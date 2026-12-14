@@ -133,72 +133,76 @@ in
     EOF
     }
 
-    if [ "$(/usr/bin/uname -m)" = arm64 ]; then
-      if ! volumeGroupID=$(
-        /usr/sbin/diskutil info -plist / |
-          /usr/bin/plutil -extract APFSVolumeGroupID raw -o - -
-      ); then
-        echo "error: could not determine the current APFS volume group for the macFUSE boot-policy check" >&2
-        exit 1
-      fi
-
-      if [ -z "$volumeGroupID" ]; then
-        echo "error: the current APFS volume group is empty; refusing to skip the macFUSE boot-policy check" >&2
-        exit 1
-      fi
-
-      if ! bootPolicy=$(/usr/bin/bputil -v "$volumeGroupID" -d 2>&1); then
-        echo "error: could not read the Apple silicon boot policy with bputil" >&2
-        echo "$bootPolicy" >&2
-        exit 1
-      fi
-
-      if ! printf '%s\n' "$bootPolicy" |
-        /usr/bin/grep -Eq '\(smb2\):[[:space:]]+1[[:space:]]*$'; then
-        printMacfuseRecoveryInstructions
-        exit 1
-      fi
-    fi
-
-    brewPath=${lib.escapeShellArg "${config.homebrew.prefix}/bin"}
-    runBrewAsUser() {
-      PATH="$brewPath:$PATH" /usr/bin/sudo \
-        --preserve-env=PATH \
-        --user=${lib.escapeShellArg config.system.primaryUser} \
-        --set-home \
-        /usr/bin/env brew "$@"
-    }
-
-    if ! runBrewAsUser list --cask macfuse > /dev/null 2>&1; then
-      echo "installing the declaratively configured macFUSE cask before borgbackup-fuse..." >&2
-      runBrewAsUser install --cask macfuse
-    fi
-
     macfuseKextLoaded() {
       /usr/bin/kmutil showloaded --list-only 2>/dev/null |
         /usr/bin/grep 'io\.macfuse\.filesystems\.macfuse' > /dev/null
     }
 
-    if ! macfuseKextLoaded; then
-      macosMajor=$(/usr/bin/sw_vers -productVersion | /usr/bin/cut -d. -f1)
-      macfuseKext="/Library/Filesystems/macfuse.fs/Contents/Extensions/$macosMajor/macfuse.kext"
+    if [ -d ${lib.escapeShellArg "${config.homebrew.prefix}/Caskroom/macfuse"} ] && macfuseKextLoaded; then
+      :
+    else
+      if [ "$(/usr/bin/uname -m)" = arm64 ]; then
+        if ! volumeGroupID=$(
+          /usr/sbin/diskutil info -plist / |
+            /usr/bin/plutil -extract APFSVolumeGroupID raw -o - -
+        ); then
+          echo "error: could not determine the current APFS volume group for the macFUSE boot-policy check" >&2
+          exit 1
+        fi
 
-      if [ ! -d "$macfuseKext" ]; then
-        echo "error: macFUSE does not provide a kernel extension for macOS $macosMajor at:" >&2
-        echo "  $macfuseKext" >&2
-        echo "Upgrade the declared macFUSE cask, then rerun:" >&2
-        echo "  $macfuseSwitchCommand" >&2
-        exit 1
+        if [ -z "$volumeGroupID" ]; then
+          echo "error: the current APFS volume group is empty; refusing to skip the macFUSE boot-policy check" >&2
+          exit 1
+        fi
+
+        if ! bootPolicy=$(/usr/bin/bputil -v "$volumeGroupID" -d 2>&1); then
+          echo "error: could not read the Apple silicon boot policy with bputil" >&2
+          echo "$bootPolicy" >&2
+          exit 1
+        fi
+
+        if ! printf '%s\n' "$bootPolicy" |
+          /usr/bin/grep -Eq '\(smb2\):[[:space:]]+1[[:space:]]*$'; then
+          printMacfuseRecoveryInstructions
+          exit 1
+        fi
       fi
 
-      # This also makes macOS present the Allow button after a first install.
-      # It requests a load only; policy and user approval stay under macOS
-      # control.
-      /usr/bin/kmutil load -p "$macfuseKext" > /dev/null 2>&1 || true
+      brewPath=${lib.escapeShellArg "${config.homebrew.prefix}/bin"}
+      runBrewAsUser() {
+        PATH="$brewPath:$PATH" /usr/bin/sudo \
+          --preserve-env=PATH \
+          --user=${lib.escapeShellArg config.system.primaryUser} \
+          --set-home \
+          /usr/bin/env HOMEBREW_NO_AUTO_UPDATE=1 brew "$@"
+      }
+
+      if ! runBrewAsUser list --cask macfuse > /dev/null 2>&1; then
+        echo "installing the declaratively configured macFUSE cask before borgbackup-fuse..." >&2
+        runBrewAsUser install --cask macfuse
+      fi
 
       if ! macfuseKextLoaded; then
-        printMacfuseApprovalInstructions
-        exit 1
+        macosMajor=$(/usr/bin/sw_vers -productVersion | /usr/bin/cut -d. -f1)
+        macfuseKext="/Library/Filesystems/macfuse.fs/Contents/Extensions/$macosMajor/macfuse.kext"
+
+        if [ ! -d "$macfuseKext" ]; then
+          echo "error: macFUSE does not provide a kernel extension for macOS $macosMajor at:" >&2
+          echo "  $macfuseKext" >&2
+          echo "Upgrade the declared macFUSE cask, then rerun:" >&2
+          echo "  $macfuseSwitchCommand" >&2
+          exit 1
+        fi
+
+        # This also makes macOS present the Allow button after a first install.
+        # It requests a load only; policy and user approval stay under macOS
+        # control.
+        /usr/bin/kmutil load -p "$macfuseKext" > /dev/null 2>&1 || true
+
+        if ! macfuseKextLoaded; then
+          printMacfuseApprovalInstructions
+          exit 1
+        fi
       fi
     fi
   '';

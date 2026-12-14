@@ -19,6 +19,14 @@ let
   herdrVeilModInstall = pkgs.writeShellScript "herdr-veil-mod-install" ''
     set -eu
     target=${lib.escapeShellArg modTarget}
+    stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
+    stamp="$stamp_dir/herdr-veil-mod.stamp"
+    expected=${lib.escapeShellArg "${modSource}"}
+    if [ -d "$target" ] && [ ! -L "$target" ] \
+      && { [ ! -f ${lib.escapeShellArg "${modSource}/custom_skins.js"} ] || [ -e "$target/custom_skins.js" ]; } \
+      && [ -r "$stamp" ] && [ "$(<"$stamp")" = "$expected" ]; then
+      exit 0
+    fi
     if [ -L "$target" ] || { [ -e "$target" ] && [ ! -d "$target" ]; }; then
       ${pkgs.coreutils}/bin/rm -f "$target"
     fi
@@ -30,6 +38,8 @@ let
     if [ ! -e "$target/custom_skins.js" ] && [ -f ${lib.escapeShellArg "${modSource}/custom_skins.js"} ]; then
       ${pkgs.coreutils}/bin/install -m 0644 ${lib.escapeShellArg "${modSource}/custom_skins.js"} "$target/custom_skins.js"
     fi
+    ${pkgs.coreutils}/bin/mkdir -p "$stamp_dir"
+    printf '%s\n' "$expected" > "$stamp"
   '';
 
   watchPath =
@@ -46,8 +56,7 @@ let
   '';
 in
 {
-  options.local.herdrVeil.uiHost =
-    lib.mkEnableOption "herdr-veil Herdr.app dialog mod and local watch bridge service";
+  options.local.herdrVeil.uiHost = lib.mkEnableOption "herdr-veil Herdr.app dialog mod and local watch bridge service";
 
   config = {
     home.packages = [ pkgs.herdr-veil ];

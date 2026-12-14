@@ -592,9 +592,20 @@ in
     home.activation.camofoxUrlHandlerRegistration = lib.hm.dag.entryAfter [ "copyApps" ] ''
       appPath=${lib.escapeShellArg "${config.home.homeDirectory}/Applications/Home Manager Apps/Camofox.app"}
       lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+      stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
+      stamp="$stamp_dir/camofox-url-handler.stamp"
+      expected=${lib.escapeShellArg "${camofoxUrlHandler}"}
 
       if [ -d "$appPath" ]; then
-        $DRY_RUN_CMD "$lsregister" -f "$appPath"
+        if [ -r "$stamp" ] && [ "$(<"$stamp")" = "$expected" ]; then
+          :
+        else
+          $DRY_RUN_CMD "$lsregister" -f "$appPath"
+          if [ -z "''${DRY_RUN_CMD:-}" ]; then
+            /bin/mkdir -p "$stamp_dir"
+            printf '%s\n' "$expected" > "$stamp"
+          fi
+        fi
       elif [ -n "$DRY_RUN_CMD" ]; then
         echo "camofox-url-handler: would register $appPath." >&2
       else

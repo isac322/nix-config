@@ -92,46 +92,82 @@ let
     let
       names = builtins.attrNames sources;
       registrySource = pkgs.writeText registryName (lib.concatMapStrings (name: "${name}\n") names);
-      installSkill = name: source: ''
-        target="$skillsTarget/${name}"
-        if [ -L "$target" ] || [ -e "$target" ]; then
-          ${pkgs.coreutils}/bin/rm -rf "$target"
-        fi
-        ${pkgs.coreutils}/bin/mkdir -p "$target"
-        ${lib.getExe pkgs.rsync} --archive --copy-links --delete ${lib.escapeShellArg "${source}/"} "$target/"
-        ${pkgs.coreutils}/bin/chmod -R u+rwX,go+rX,go-w "$target"
+      sourcesIndex = pkgs.writeText "${registryName}-sources" (
+        lib.concatStringsSep "" (lib.mapAttrsToList (name: source: "${name}\t${source}\n") sources)
+      );
+      syncSkill = name: source: ''
+        syncManagedSkill ${lib.escapeShellArg name} ${lib.escapeShellArg "${source}"}
       '';
     in
     ''
-      skillsTarget=${lib.escapeShellArg targetDir}
-      skillsRegistry=${lib.escapeShellArg registryPath}
-      if [ -L "$skillsTarget" ] || { [ -e "$skillsTarget" ] && [ ! -d "$skillsTarget" ]; }; then
-        ${pkgs.coreutils}/bin/rm -f "$skillsTarget"
-      fi
-      ${pkgs.coreutils}/bin/mkdir -p "$skillsTarget"
-      legacySkillsRegistry="$skillsTarget/.nix-managed-skills"
-      cleanupSkillsRegistry=
-      if [ -r "$skillsRegistry" ]; then
-        cleanupSkillsRegistry="$skillsRegistry"
-      fi
-      ${lib.optionalString trustLegacyRegistry ''
-        if [ -z "$cleanupSkillsRegistry" ] && [ -f "$legacySkillsRegistry" ] && [ ! -L "$legacySkillsRegistry" ]; then
-          cleanupSkillsRegistry="$legacySkillsRegistry"
+      (
+        skillsTarget=${lib.escapeShellArg targetDir}
+        skillsRegistry=${lib.escapeShellArg registryPath}
+        skillsSources=${lib.escapeShellArg "${registryPath}.sources"}
+        if [ -L "$skillsTarget" ] || { [ -e "$skillsTarget" ] && [ ! -d "$skillsTarget" ]; }; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f "$skillsTarget"
         fi
-      ''}
-      if [ -n "$cleanupSkillsRegistry" ]; then
-        while IFS= read -r managedName; do
-          case "$managedName" in
-            ""|.*|*/*) continue ;;
-          esac
-          ${pkgs.coreutils}/bin/rm -rf "$skillsTarget/$managedName"
-        done < "$cleanupSkillsRegistry"
-      fi
-      if [ -L "$legacySkillsRegistry" ] || [ -f "$legacySkillsRegistry" ]; then
-        ${pkgs.coreutils}/bin/rm -f "$legacySkillsRegistry"
-      fi
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList installSkill sources)}
-      ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg registrySource} "$skillsRegistry"
+        if [ ! -d "$skillsTarget" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$skillsTarget"
+        fi
+        legacySkillsRegistry="$skillsTarget/.nix-managed-skills"
+        cleanupSkillsRegistry=
+        if [ -r "$skillsRegistry" ]; then
+          cleanupSkillsRegistry="$skillsRegistry"
+        fi
+        ${lib.optionalString trustLegacyRegistry ''
+          if [ -z "$cleanupSkillsRegistry" ] && [ -f "$legacySkillsRegistry" ] && [ ! -L "$legacySkillsRegistry" ]; then
+            cleanupSkillsRegistry="$legacySkillsRegistry"
+          fi
+        ''}
+        declare -A desiredSkill=(
+          ${lib.concatStringsSep "\n" (map (name: "[${lib.escapeShellArg name}]=1") names)}
+        )
+        declare -A prevSkillSource=()
+        if [ -r "$skillsSources" ]; then
+          while IFS=$'\t' read -r sName sPath; do
+            if [ -n "$sName" ]; then
+              prevSkillSource["$sName"]="$sPath"
+            fi
+          done < "$skillsSources"
+        fi
+        if [ -n "$cleanupSkillsRegistry" ]; then
+          while IFS= read -r managedName; do
+            case "$managedName" in
+              ""|.*|*/*) continue ;;
+            esac
+            if [ -z "''${desiredSkill[$managedName]:-}" ]; then
+              $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -rf "$skillsTarget/$managedName"
+            fi
+          done < "$cleanupSkillsRegistry"
+        fi
+        if [ -L "$legacySkillsRegistry" ] || [ -f "$legacySkillsRegistry" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f "$legacySkillsRegistry"
+        fi
+        syncManagedSkill() {
+          local name="$1"
+          local src="$2"
+          local target="$skillsTarget/$name"
+          if [ -d "$target" ] && [ ! -L "$target" ] && [ -f "$target/SKILL.md" ] && [ "''${prevSkillSource[$name]:-}" = "$src" ]; then
+            return 0
+          fi
+          if [ -L "$target" ] || { [ -e "$target" ] && [ ! -d "$target" ]; }; then
+            $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -rf "$target"
+          fi
+          if [ ! -d "$target" ]; then
+            $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$target"
+          fi
+          $DRY_RUN_CMD ${lib.getExe pkgs.rsync} --archive --copy-links --delete --checksum \
+            --chmod=u+rwX,go+rX,go-w "$src/" "$target/"
+        }
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList syncSkill sources)}
+        if [ ! -f "$skillsRegistry" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg registrySource} "$skillsRegistry"; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg registrySource} "$skillsRegistry"
+        fi
+        if [ ! -f "$skillsSources" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg sourcesIndex} "$skillsSources"; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg sourcesIndex} "$skillsSources"
+        fi
+      )
     '';
 in
 {
@@ -185,7 +221,9 @@ in
 
   home.activation.installNixManagedAgentSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     managedStateDir=${lib.escapeShellArg managedStateDir}
-    ${pkgs.coreutils}/bin/install -d -m 0700 "$managedStateDir"
+    if [ ! -d "$managedStateDir" ]; then
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -d -m 0700 "$managedStateDir"
+    fi
     ${installManagedSkills sharedSkillsDir "${managedStateDir}/shared-skills"
       "nix-managed-shared-skills"
       false

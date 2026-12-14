@@ -55,6 +55,11 @@ let
     ]
   );
 
+  herdrKeepStampDir = "${config.xdg.stateHome}/nix-managed-agent";
+  herdrKeepStampValue = "${pkgs.herdr-keep-client}:${pkgs.herdr-keepd}:${herdrKeepClaudeHooks}:${
+    if cfg.guiClient then "gui" else "daemon-only"
+  }";
+
   herdrKeepClientInstall = pkgs.writeShellScript "herdr-keep-client-install" ''
     set -eu
     export USER=${lib.escapeShellArg config.home.username}
@@ -62,8 +67,17 @@ let
     export PATH="/etc/profiles/per-user/${config.home.username}/bin:${pkgs.herdr-keepd}/bin:$PATH"
 
     app_home=${lib.escapeShellArg appHome}
+    ledger="$app_home/.herdr-keep-install.json"
+    hooks_file="$app_home/agent-hooks/claude-plugin/hooks/hooks.json"
+    stamp_dir=${lib.escapeShellArg herdrKeepStampDir}
+    stamp="$stamp_dir/herdr-keep-client.stamp"
+    expected=${lib.escapeShellArg herdrKeepStampValue}
+
+    if [ -f "$ledger" ] && [ -f "$hooks_file" ] && [ -r "$stamp" ] && [ "$(<"$stamp")" = "$expected" ]; then
+      exit 0
+    fi
+
     ${lib.optionalString (!cfg.guiClient) ''
-      ledger="$app_home/.herdr-keep-install.json"
       if [ -f "$ledger" ] && ${lib.getExe pkgs.jq} -e '((.mods // []) | length) > 0' "$ledger" >/dev/null 2>&1; then
         ${pkgs.python3}/bin/python3 \
           ${pkgs.herdr-keep-client}/share/herdr-keep/scripts/uninstall.py \
@@ -76,12 +90,13 @@ let
       ${installArgs}
     ${pkgs.coreutils}/bin/install -m 0644 \
       ${herdrKeepClaudeHooks} \
-      ${lib.escapeShellArg "${appHome}/agent-hooks/claude-plugin/hooks/hooks.json"}
+      "$hooks_file"
+    ${pkgs.coreutils}/bin/mkdir -p "$stamp_dir"
+    printf '%s\n' "$expected" > "$stamp"
   '';
 in
 {
-  options.local.herdrKeep.guiClient =
-    lib.mkEnableOption "herdr-keep GUI mods, layout, themes, keys, and programs in ~/.config/herdr-app";
+  options.local.herdrKeep.guiClient = lib.mkEnableOption "herdr-keep GUI mods, layout, themes, keys, and programs in ~/.config/herdr-app";
 
   options.local.herdrKeep.alwaysOnDaemon = lib.mkOption {
     type = lib.types.bool;
@@ -102,8 +117,7 @@ in
     home.activation.herdrKeepClient =
       lib.hm.dag.entryAfter
         (
-          [ "writeBoundary" ]
-          ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "herdrKeepdStableBinary" ]
+          [ "writeBoundary" ] ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "herdrKeepdStableBinary" ]
         )
         ''
           run ${herdrKeepClientInstall}

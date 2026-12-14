@@ -207,26 +207,112 @@ let
     }:
     ''
       target=${lib.escapeShellArg target}
-      if [ -L "$target" ] || [ -d "$target" ]; then
-        ${pkgs.coreutils}/bin/rm -rf "$target"
+      if [ ! -f "$target" ] || [ -L "$target" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg source} "$target"; then
+        if [ -L "$target" ] || [ -d "$target" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -rf "$target"
+        fi
+        if [ ! -d "$(${pkgs.coreutils}/bin/dirname "$target")" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$target")"
+        fi
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 ${lib.escapeShellArg source} "$target"
       fi
-      ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$target")"
-      ${pkgs.coreutils}/bin/install -m 0644 ${lib.escapeShellArg source} "$target"
     '';
-  installOmpRule = name: source: ''
-    target="$rulesTarget/${name}"
-    if [ -L "$target" ] || [ -e "$target" ]; then
-      ${pkgs.coreutils}/bin/rm -rf "$target"
-    fi
-    ${pkgs.coreutils}/bin/install -m 0644 ${lib.escapeShellArg source} "$target"
-  '';
-  installClaudeRule = name: source: ''
-    target="$claudeRulesTarget/${name}"
-    if [ -L "$target" ] || [ -e "$target" ]; then
-      ${pkgs.coreutils}/bin/rm -rf "$target"
-    fi
-    ${pkgs.coreutils}/bin/install -m 0644 ${lib.escapeShellArg source} "$target"
-  '';
+  syncManagedRulesDir =
+    {
+      targetDir,
+      registryPath,
+      registrySource,
+      registryName,
+      ruleSources,
+      defaultCleanupRegistry ? null,
+    }:
+    let
+      names = builtins.attrNames ruleSources;
+      sourcesIndex = pkgs.writeText "${registryName}-sources" (
+        lib.concatStringsSep "" (lib.mapAttrsToList (name: source: "${name}\t${source}\n") ruleSources)
+      );
+      syncRule = name: source: ''
+        syncManagedRule ${lib.escapeShellArg name} ${lib.escapeShellArg "${source}"}
+      '';
+    in
+    ''
+      (
+        rulesTarget=${lib.escapeShellArg targetDir}
+        rulesRegistry=${lib.escapeShellArg registryPath}
+        rulesSources=${lib.escapeShellArg "${registryPath}.sources"}
+        rulesChanged=0
+        if [ -L "$rulesTarget" ] || { [ -e "$rulesTarget" ] && [ ! -d "$rulesTarget" ]; }; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f "$rulesTarget"
+        fi
+        if [ ! -d "$rulesTarget" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$rulesTarget"
+          rulesChanged=1
+        fi
+        legacyRulesRegistry="$rulesTarget/.nix-managed-rules"
+        cleanupRulesRegistry=
+        if [ -r "$rulesRegistry" ]; then
+          cleanupRulesRegistry="$rulesRegistry"
+        elif [ -f "$legacyRulesRegistry" ] && [ ! -L "$legacyRulesRegistry" ]; then
+          cleanupRulesRegistry="$legacyRulesRegistry"
+        ${lib.optionalString (defaultCleanupRegistry != null) ''
+          else
+            # Before registry support, rsync --delete owned these known rule names.
+            cleanupRulesRegistry=${lib.escapeShellArg defaultCleanupRegistry}
+        ''}
+        fi
+        declare -A desiredRule=(
+          ${lib.concatStringsSep "\n" (map (name: "[${lib.escapeShellArg name}]=1") names)}
+        )
+        declare -A prevRuleSource=()
+        if [ -r "$rulesSources" ]; then
+          while IFS=$'\t' read -r rName rPath; do
+            if [ -n "$rName" ]; then
+              prevRuleSource["$rName"]="$rPath"
+            fi
+          done < "$rulesSources"
+        fi
+        if [ -n "$cleanupRulesRegistry" ]; then
+          while IFS= read -r managedName; do
+            case "$managedName" in
+              ""|.*|*/*) continue ;;
+            esac
+            if [ -z "''${desiredRule[$managedName]:-}" ]; then
+              $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -rf "$rulesTarget/$managedName"
+              rulesChanged=1
+            fi
+          done < "$cleanupRulesRegistry"
+        fi
+        if [ -L "$legacyRulesRegistry" ] || [ -f "$legacyRulesRegistry" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f "$legacyRulesRegistry"
+        fi
+        syncManagedRule() {
+          local name="$1"
+          local src="$2"
+          local target="$rulesTarget/$name"
+          if [ -f "$target" ] && [ ! -L "$target" ] && [ "''${prevRuleSource[$name]:-}" = "$src" ]; then
+            return 0
+          fi
+          if [ -f "$target" ] && [ ! -L "$target" ] && ${pkgs.diffutils}/bin/cmp -s "$src" "$target"; then
+            return 0
+          fi
+          if [ -L "$target" ] || [ -e "$target" ]; then
+            $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -rf "$target"
+          fi
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 "$src" "$target"
+          rulesChanged=1
+        }
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList syncRule ruleSources)}
+        if [ ! -f "$rulesRegistry" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg registrySource} "$rulesRegistry"; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg registrySource} "$rulesRegistry"
+        fi
+        if [ ! -f "$rulesSources" ] || ! ${pkgs.diffutils}/bin/cmp -s ${lib.escapeShellArg sourcesIndex} "$rulesSources"; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg sourcesIndex} "$rulesSources"
+        fi
+        if [ "$rulesChanged" -eq 1 ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/chmod -R u+rwX,go+rX,go-w "$rulesTarget"
+        fi
+      )
+    '';
 
   segmentSources = map (segment: toString segment.source) segmentList;
   invalidSegments = lib.filter (
@@ -250,7 +336,13 @@ let
     # Claude Code and Codex have no persona surface; OMP and agy do.
     || (
       segment.class == "personality"
-      && !lib.all (harness: lib.elem harness [ "omp" "agy" ]) segment.harnesses
+      && !lib.all (
+        harness:
+        lib.elem harness [
+          "omp"
+          "agy"
+        ]
+      ) segment.harnesses
     )
   ) segmentList;
 in
@@ -271,7 +363,8 @@ in
       message = "OMP skill routing is generated by home/agent-instructions.nix; remove the static skills section from omp-agent-config.yml.";
     }
     {
-      assertion = !(lib.hasInfix "\nhindsight:" ompConfigBase || lib.hasPrefix "hindsight:" ompConfigBase);
+      assertion =
+        !(lib.hasInfix "\nhindsight:" ompConfigBase || lib.hasPrefix "hindsight:" ompConfigBase);
       message = "OMP's Hindsight scope is generated from lib/hindsight.nix; remove the static hindsight section from omp-agent-config.yml.";
     }
     {
@@ -311,62 +404,23 @@ in
   home.activation.installNixManagedAgentInstructions = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${lib.concatMapStringsSep "\n" installFile deployedFiles}
     managedStateDir=${lib.escapeShellArg managedStateDir}
-    ${pkgs.coreutils}/bin/install -d -m 0700 "$managedStateDir"
-
-    rulesTarget=${lib.escapeShellArg "${ompAgentDir}/rules"}
-    rulesRegistry="$managedStateDir/omp-rules"
-    if [ -L "$rulesTarget" ] || { [ -e "$rulesTarget" ] && [ ! -d "$rulesTarget" ]; }; then
-      ${pkgs.coreutils}/bin/rm -f "$rulesTarget"
+    if [ ! -d "$managedStateDir" ]; then
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -d -m 0700 "$managedStateDir"
     fi
-    ${pkgs.coreutils}/bin/mkdir -p "$rulesTarget"
-    legacyRulesRegistry="$rulesTarget/.nix-managed-rules"
-    if [ -r "$rulesRegistry" ]; then
-      cleanupRulesRegistry="$rulesRegistry"
-    elif [ -f "$legacyRulesRegistry" ] && [ ! -L "$legacyRulesRegistry" ]; then
-      cleanupRulesRegistry="$legacyRulesRegistry"
-    else
-      # Before registry support, rsync --delete owned these known rule names.
-      cleanupRulesRegistry=${lib.escapeShellArg preRegistryOmpRulesRegistry}
-    fi
-    while IFS= read -r managedName; do
-      case "$managedName" in
-        ""|.*|*/*) continue ;;
-      esac
-      ${pkgs.coreutils}/bin/rm -rf "$rulesTarget/$managedName"
-    done < "$cleanupRulesRegistry"
-    if [ -L "$legacyRulesRegistry" ] || [ -f "$legacyRulesRegistry" ]; then
-      ${pkgs.coreutils}/bin/rm -f "$legacyRulesRegistry"
-    fi
-    ${lib.concatStringsSep "\n" (lib.mapAttrsToList installOmpRule ompRuleSources)}
-    ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg ompRulesRegistry} "$rulesRegistry"
-    ${pkgs.coreutils}/bin/chmod -R u+rwX,go+rX,go-w "$rulesTarget"
-
-    claudeRulesTarget=${lib.escapeShellArg "${homeDir}/.claude/rules"}
-    claudeRulesRegistry="$managedStateDir/claude-rules"
-    if [ -L "$claudeRulesTarget" ] || { [ -e "$claudeRulesTarget" ] && [ ! -d "$claudeRulesTarget" ]; }; then
-      ${pkgs.coreutils}/bin/rm -f "$claudeRulesTarget"
-    fi
-    ${pkgs.coreutils}/bin/mkdir -p "$claudeRulesTarget"
-    legacyClaudeRulesRegistry="$claudeRulesTarget/.nix-managed-rules"
-    cleanupClaudeRulesRegistry=
-    if [ -r "$claudeRulesRegistry" ]; then
-      cleanupClaudeRulesRegistry="$claudeRulesRegistry"
-    elif [ -f "$legacyClaudeRulesRegistry" ] && [ ! -L "$legacyClaudeRulesRegistry" ]; then
-      cleanupClaudeRulesRegistry="$legacyClaudeRulesRegistry"
-    fi
-    if [ -n "$cleanupClaudeRulesRegistry" ]; then
-      while IFS= read -r managedName; do
-        case "$managedName" in
-          ""|.*|*/*) continue ;;
-        esac
-        ${pkgs.coreutils}/bin/rm -rf "$claudeRulesTarget/$managedName"
-      done < "$cleanupClaudeRulesRegistry"
-    fi
-    if [ -L "$legacyClaudeRulesRegistry" ] || [ -f "$legacyClaudeRulesRegistry" ]; then
-      ${pkgs.coreutils}/bin/rm -f "$legacyClaudeRulesRegistry"
-    fi
-    ${lib.concatStringsSep "\n" (lib.mapAttrsToList installClaudeRule claudeRuleSources)}
-    ${pkgs.coreutils}/bin/install -m 0600 ${lib.escapeShellArg claudeRulesRegistry} "$claudeRulesRegistry"
-    ${pkgs.coreutils}/bin/chmod -R u+rwX,go+rX,go-w "$claudeRulesTarget"
+    ${syncManagedRulesDir {
+      targetDir = "${ompAgentDir}/rules";
+      registryPath = "${managedStateDir}/omp-rules";
+      registrySource = ompRulesRegistry;
+      registryName = "nix-managed-omp-rules";
+      ruleSources = ompRuleSources;
+      defaultCleanupRegistry = preRegistryOmpRulesRegistry;
+    }}
+    ${syncManagedRulesDir {
+      targetDir = "${homeDir}/.claude/rules";
+      registryPath = "${managedStateDir}/claude-rules";
+      registrySource = claudeRulesRegistry;
+      registryName = "nix-managed-claude-rules";
+      ruleSources = claudeRuleSources;
+    }}
   '';
 }

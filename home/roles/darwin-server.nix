@@ -764,10 +764,26 @@ let
     set -u
     label=gui/$(/usr/bin/id -u)/${config.launchd.agents.orca-serve.config.Label}
     jq=${lib.getExe pkgs.jq}
+    stamp_dir=${lib.escapeShellArg "${config.xdg.stateHome}/nix-managed-agent"}
+    stamp="$stamp_dir/orca-serve-verified"
 
     running_version() {
       ${timeout} 15 ${orca} status --json 2>/dev/null \
         | "$jq" -r 'select(.result.runtime.state == "ready") | .result.runtime.appVersion // empty' 2>/dev/null
+    }
+
+    extract_pid() {
+      /bin/launchctl print "$label" 2>/dev/null \
+        | /usr/bin/sed -n 's/^[[:space:]]*pid = //p' \
+        | /usr/bin/head -n 1
+    }
+
+    write_stamp() {
+      local pid_val="$1"
+      if [ -n "$pid_val" ]; then
+        /bin/mkdir -p "$stamp_dir"
+        printf '%s\n' "$pid_val:$installed" > "$stamp"
+      fi
     }
 
     installed=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
@@ -777,8 +793,14 @@ let
       exit 0
     fi
 
-    if ! /bin/launchctl print "$label" >/dev/null 2>&1; then
+    if ! launch_info=$(/bin/launchctl print "$label" 2>/dev/null); then
       # Not loaded: it will start from the installed bundle when it is.
+      exit 0
+    fi
+
+    agent_pid=$(printf '%s\n' "$launch_info" | /usr/bin/sed -n 's/^[[:space:]]*pid = //p' | /usr/bin/head -n 1)
+    if [[ "$agent_pid" =~ ^[1-9][0-9]*$ ]] && [ -r "$stamp" ] \
+      && [ "$(<"$stamp")" = "$agent_pid:$installed" ]; then
       exit 0
     fi
 
@@ -788,7 +810,10 @@ let
       echo "orca-serve-refresh: see ~/Library/Logs/orca-serve.log." >&2
       exit 1
     fi
-    [ "$running" = "$installed" ] && exit 0
+    if [ "$running" = "$installed" ]; then
+      write_stamp "$agent_pid"
+      exit 0
+    fi
 
     echo "orca-serve-refresh: serving $running, installed $installed — restarting the server (terminal daemon kept)." >&2
     /bin/launchctl kickstart -k "$label" || exit 1
@@ -802,6 +827,7 @@ let
       running=$(running_version)
       if [ "$running" = "$installed" ]; then
         echo "orca-serve-refresh: now serving $installed." >&2
+        write_stamp "$(extract_pid)"
         exit 0
       fi
     done

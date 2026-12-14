@@ -159,9 +159,14 @@ in
           /usr/bin/perl -e ${lib.escapeShellArg kcpasswordPerl} \
             < ${lib.escapeShellArg cfg.passwordFile} > /etc/kcpassword.new
         )
-        chmod 0600 /etc/kcpassword.new
-        chown root:wheel /etc/kcpassword.new
-        mv -f /etc/kcpassword.new /etc/kcpassword
+        if [ -f /etc/kcpassword ] && /usr/bin/cmp -s /etc/kcpassword.new /etc/kcpassword \
+          && [ "$(/usr/bin/stat -f '%Lp:%Su:%Sg' /etc/kcpassword 2>/dev/null || true)" = "600:root:wheel" ]; then
+          rm -f /etc/kcpassword.new
+        else
+          chmod 0600 /etc/kcpassword.new
+          chown root:wheel /etc/kcpassword.new
+          mv -f /etc/kcpassword.new /etc/kcpassword
+        fi
 
         if /usr/bin/fdesetup isactive >/dev/null 2>&1; then
           fvPlist=$(/usr/bin/perl -e ${lib.escapeShellArg fvPlistPerl} \
