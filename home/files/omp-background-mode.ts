@@ -10,6 +10,8 @@
 //   Anthropic quota wherever a measured equal exists.
 // - `astra`: GPT-6.3 Astra main agent with GPT-6.2 Sol task subagents, spending ChatGPT Codex
 //   quota instead of Anthropic quota.
+// - `neon`: Google Gemini 4 Neon main agent with GPT-6.2 Sol task subagents, keeping the
+//   base config's reviewer and other roles/agents unchanged.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -34,6 +36,7 @@ const SOL_DELEGATION =
 const GROK = "xai-oauth/grok-4.7-build-fast";
 const SONNET = "anthropic/claude-sonnet-5-5";
 const ASTRA = "openai-codex/gpt-6.3-astra";
+const NEON = "google-ai-ultra/gemini-4-neon";
 const PROC_STREAMS_PATH_RE = /^proc:\/\/[^/]+\/streams(?:\/.*)?$/;
 // Native `wait` idle-window footers (`elapsedReport` in OMP's `tools/wait.ts`) that only ask the
 // agent to wait again or end its turn. A footer naming an agent blocked on the caller is not a
@@ -157,12 +160,23 @@ const PROFILES: Record<string, Profile> = {
 		},
 		agents: ON_PROFILE.agents,
 	},
+	neon: {
+		label: "Neon",
+		mainModel: NEON,
+		mainThinking: "medium",
+		roles: {
+			...ON_PROFILE.roles,
+			default: `${NEON}:medium`,
+		},
+		agents: {},
+	},
 };
 
 const SUBCOMMANDS = [
 	{ name: "on", description: "Opus main agent, Sol implementer, roles re-curated around it" },
 	{ name: "sol", description: "GPT-6.2 Sol main agent, Sol implementer, roles re-curated around it" },
 	{ name: "astra", description: "GPT-6.3 Astra main agent, Sol implementer, roles re-curated around it" },
+	{ name: "neon", description: "Gemini 4 Neon main agent, Sol implementer, base reviewer" },
 	{ name: "off", description: "Restore the base config and the previous model" },
 	{ name: "status", description: "Show the active profile and key roles" },
 ];
@@ -785,6 +799,8 @@ function inferSessionBgState(entries: unknown[]): InferredBgState {
 				const d = data as Record<string, unknown>;
 				if (d.mode === "off") {
 					mode = undefined;
+					prevModel = undefined;
+					prevThinking = undefined;
 					profileHash = undefined;
 					savedRoles = undefined;
 					savedAgents = undefined;
@@ -799,53 +815,15 @@ function inferSessionBgState(entries: unknown[]): InferredBgState {
 			}
 			continue;
 		}
-
-		if (type === "model_change") {
-			if (entry.resolvedModelIsFallback === true || entry.role === "plan" || inPlanMode) {
-				continue;
-			}
-			const model = entry.model;
-			if (model === SOL) {
-				if (mode !== "sol") {
-					mode = "sol";
-					profileHash = undefined;
-					savedRoles = undefined;
-					savedAgents = undefined;
-				}
-			} else if (model === ASTRA) {
-				if (mode !== "astra") {
-					mode = "astra";
-					profileHash = undefined;
-					savedRoles = undefined;
-					savedAgents = undefined;
-				}
-			} else if (typeof model === "string" && model) {
-				if (mode && PROFILES[mode]?.mainModel === model) {
-					continue;
-				}
-				mode = undefined;
-				profileHash = undefined;
-				savedRoles = undefined;
-				savedAgents = undefined;
-				prevModel = model;
-			}
-			continue;
-		}
-
-		if (type === "thinking_level_change" && !inPlanMode && mode === undefined) {
-			if (typeof entry.thinkingLevel === "string" && entry.thinkingLevel) {
-				prevThinking = entry.thinkingLevel;
-			}
-		}
 	}
 
 	return { mode, prevModel, prevThinking, profileHash, savedRoles, savedAgents, inPlanMode };
 }
 
-function isNonOpusMainProfile(activeMode: string | undefined): boolean {
+function isGptMainProfile(activeMode: string | undefined): boolean {
 	if (!activeMode) return false;
 	const mainModel = PROFILES[activeMode]?.mainModel;
-	return typeof mainModel === "string" && !mainModel.includes("claude-opus-");
+	return typeof mainModel === "string" && mainModel.includes("/gpt-");
 }
 
 function isSubagentContext(ctx: unknown): boolean {
@@ -965,7 +943,10 @@ export default function (pi: ExtensionAPI) {
 		const profile = nextMode ? PROFILES[nextMode] : undefined;
 		if (profile) {
 			roles.override(scope, { ...roles.get(scope), ...(rolesOverride ?? profile.roles) });
-			agents.override(scope, { ...agents.get(scope), ...(agentsOverride ?? profile.agents) });
+			const nextAgents = agentsOverride ?? profile.agents;
+			if (Object.keys(nextAgents).length > 0) {
+				agents.override(scope, { ...agents.get(scope), ...nextAgents });
+			}
 			if (usesSolTask()) effort?.override(scope, true);
 			active = nextMode;
 		} else {
@@ -1063,7 +1044,7 @@ export default function (pi: ExtensionAPI) {
 		if (needsSync) {
 			applyProfileOverrides(inferred.mode, desiredRoles, desiredAgents);
 		}
-		if (isNonOpusMainProfile(active)) registerBriefAsk();
+		if (isGptMainProfile(active)) registerBriefAsk();
 		updateGoalContinuationOverride(scope, Boolean(describePendingAsyncWork(ctx)));
 		updateStatusLineBadge(ctx, inferred, forceDiskCheck);
 
@@ -1159,7 +1140,7 @@ export default function (pi: ExtensionAPI) {
 				}
 			}
 		}
-		if (!isNonOpusMainProfile(active)) return;
+		if (!isGptMainProfile(active)) return;
 		if (hasVisibleBrief) briefAge = 0;
 		else if (stopReason !== "error" && briefAge !== undefined) briefAge += 1;
 	});
@@ -1189,7 +1170,7 @@ export default function (pi: ExtensionAPI) {
 
 	// In every main-agent session: block status polling and goal completion while
 	//    background work is pending, regardless of model or background profile.
-	//    Non-Opus background profiles also require a decision brief before `ask`.
+	//    GPT background profiles also require a decision brief before `ask`.
 	// Normalize OpenAI strict-schema dummy fields on `bash` and `task` calls.
 	pi.on("tool_call", async (event, ctx) => {
 		const subagent = isSubagentContext(ctx);
@@ -1226,7 +1207,7 @@ export default function (pi: ExtensionAPI) {
 		if (!active) {
 			return;
 		}
-		if (!subagent && isNonOpusMainProfile(active) && event.toolName === "ask") {
+		if (!subagent && isGptMainProfile(active) && event.toolName === "ask") {
 			const askBrief = typeof rawInput.brief === "string" ? rawInput.brief.trim() : "";
 			if (askBrief.length >= BRIEF_MIN_CHARS) {
 				briefAge = 0;
@@ -1239,7 +1220,7 @@ export default function (pi: ExtensionAPI) {
 				};
 			}
 		}
-		const shouldNormalizeToolInput = subagent ? !isOpusContextModel(ctx) : isNonOpusMainProfile(active);
+		const shouldNormalizeToolInput = subagent ? !isOpusContextModel(ctx) : isGptMainProfile(active);
 		if (!shouldNormalizeToolInput) {
 			return;
 		}
@@ -1550,7 +1531,7 @@ export default function (pi: ExtensionAPI) {
 	} as Parameters<typeof pi.registerTool>[0]);
 
 	pi.registerCommand("bg", {
-		description: "Background profile: /bg [on|sol|astra|off|status]",
+		description: "Background profile: /bg [on|sol|astra|neon|off|status]",
 		getArgumentCompletions: (prefix: string) => {
 			if (prefix.includes(" ")) return null;
 			const typed = prefix.toLowerCase();
@@ -1604,7 +1585,7 @@ export default function (pi: ExtensionAPI) {
 				savedPrevThinking = undefined;
 				pi.appendEntry(BG_ENTRY_TYPE, { mode: "off" });
 			} else if (action !== "status") {
-				ctx.ui.notify("usage: /bg [on|sol|astra|off|status]", "warning");
+				ctx.ui.notify("usage: /bg [on|sol|astra|neon|off|status]", "warning");
 				return;
 			}
 

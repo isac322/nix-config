@@ -155,6 +155,7 @@ test("background Sol delegation guides only the parent and restores task setting
 
 	const sol = "openai-codex/gpt-6.2-sol";
 	const opus = "anthropic/claude-opus-5-5";
+	const neon = "google-ai-ultra/gemini-4-neon";
 	let state: { mode: string; roles?: Record<string, string> } = { mode: "off" };
 	async function prompt(model: string, name = "main", systemPrompt: string[] | string = ["base"]) {
 		const [provider, id] = model.split("/");
@@ -167,13 +168,21 @@ test("background Sol delegation guides only the parent and restores task setting
 		return result?.systemPrompt ?? systemPrompt;
 	}
 
-	for (const [mode, model] of [["on", opus], ["sol", sol], ["astra", "openai-codex/gpt-6.3-astra"]]) {
+	for (const [mode, model] of [
+		["on", opus],
+		["sol", sol],
+		["astra", "openai-codex/gpt-6.3-astra"],
+		["neon", neon],
+	]) {
 		state = { mode };
 		const parent = await prompt(model);
 		expect(settings.get("modelRoles")).toMatchObject({ task: `${sol}:medium` });
+		if (mode === "neon") {
+			expect(settings.get("modelRoles")).toMatchObject({ default: `${neon}:medium` });
+		}
 		expect(settings.get("task.enableEffort")).toBe(true);
 		expect(parent.join(" ")).toContain("`lo`");
-		expect(parent.join(" ").includes("# Autonomy and persistence")).toBe(mode !== "on");
+		expect(parent.join(" ").includes("# Autonomy and persistence")).toBe(mode === "sol" || mode === "astra");
 		expect(await prompt(model, "main", parent)).toEqual(parent);
 
 		expect(await prompt(sol, "task", "base")).toBe("base");
@@ -192,6 +201,190 @@ test("background Sol delegation guides only the parent and restores task setting
 	expect(await prompt(sol)).toEqual(["base"]);
 	expect(await prompt(sol, "task")).toEqual(["base"]);
 	expect(settings.has("task.enableEffort")).toBe(false);
+});
+
+function createBgHarness(initialModel = "anthropic/claude-opus-5-5", initialThinking = "high") {
+	const settings = new Map<string, unknown>();
+	const handlers = new Map<string, (...args: unknown[]) => Promise<unknown> | unknown>();
+	const registeredTools: string[] = [];
+	const commands = new Map<string, { handler: (args: string, ctx: unknown) => Promise<void> }>();
+	const entries: unknown[] = [];
+	const statuses: Array<[string, string]> = [];
+	let currentModel = initialModel;
+	let thinkingLevel = initialThinking;
+
+	const schema = () => zod;
+	const zod = {
+		string: schema,
+		object: schema,
+		optional: schema,
+		describe: schema,
+		array: schema,
+		number: schema,
+		boolean: schema,
+		min: schema,
+	};
+	const toModelObj = (selector: string) => {
+		const [provider, id] = selector.split("/");
+		return { provider, id };
+	};
+	mod.default({
+		pi: { settings },
+		zod,
+		on: (name: string, fn: (...args: unknown[]) => Promise<unknown> | unknown) => handlers.set(name, fn),
+		registerCommand: (name: string, def: { handler: (args: string, ctx: unknown) => Promise<void> }) => {
+			commands.set(name, def);
+		},
+		registerTool: (def: { name: string }) => {
+			registeredTools.push(def.name);
+		},
+		getThinkingLevel: () => thinkingLevel,
+		setThinkingLevel: (level: string) => {
+			thinkingLevel = level;
+		},
+		setModel: async (model: { provider: string; id: string }) => {
+			currentModel = `${model.provider}/${model.id}`;
+			return true;
+		},
+		appendEntry: (customType: string, data: unknown) => {
+			entries.push({ type: "custom", customType, data });
+		},
+	} as unknown as Parameters<typeof mod.default>[0]);
+
+	const makeCtx = (kind: "main" | "sub" = "main", model = currentModel) => ({
+		agent: { kind, name: kind === "main" ? "main" : "task" },
+		model: toModelObj(model),
+		models: {
+			current: () => toModelObj(currentModel),
+			resolve: (selector: string) => toModelObj(selector),
+		},
+		sessionManager: { getBranch: () => entries },
+		ui: {
+			notify: () => {},
+			setStatus: (key: string, val: string) => statuses.push([key, val]),
+		},
+	});
+
+	return {
+		settings,
+		handlers,
+		registeredTools,
+		entries,
+		statuses,
+		get currentModel() {
+			return currentModel;
+		},
+		setCurrentModel(selector: string) {
+			currentModel = selector;
+		},
+		get thinkingLevel() {
+			return thinkingLevel;
+		},
+		runBg: (args: string) => commands.get("bg")!.handler(args, makeCtx("main")),
+		callTool: (toolName: string, input: Record<string, unknown>, kind: "main" | "sub" = "main", model?: string) =>
+			handlers.get("tool_call")!({ toolName, input }, makeCtx(kind, model ?? currentModel)),
+		sync: () => handlers.get("session_start")!({}, makeCtx("main")),
+	};
+}
+
+test("/bg neon keeps base reviewer and skips GPT-only main guards while normalizing Sol subagents", async () => {
+	const h = createBgHarness();
+	try {
+		await h.runBg("on");
+		expect(h.settings.get("task.agentModelOverrides")).toEqual({
+			reviewer: "xai-oauth/grok-4.7-build-fast:low, anthropic/claude-sonnet-5-5:high",
+		});
+
+		await h.runBg("neon");
+		expect(h.currentModel).toBe("google-ai-ultra/gemini-4-neon");
+		expect(h.thinkingLevel).toBe("medium");
+		expect(h.settings.get("modelRoles")).toEqual({
+			default: "google-ai-ultra/gemini-4-neon:medium",
+			task: "openai-codex/gpt-6.2-sol:medium",
+		});
+		expect(h.settings.has("task.agentModelOverrides")).toBe(false);
+		expect(h.registeredTools.filter((n) => n === "ask")).toEqual([]);
+
+		// Main ask without brief and main bash with dummy ready are NOT altered under /bg neon.
+		expect(await h.callTool("ask", { questions: [{ id: "q", question: "Proceed?", options: [] }] })).toBeUndefined();
+		expect(
+			await h.callTool("bash", { command: "echo hi", name: "job", timeout: 0, ready: {} }),
+		).toBeUndefined();
+
+		// Subagent Sol bash/task calls are still normalized under /bg neon.
+		const subRes = (await h.callTool(
+			"bash",
+			{ command: "echo hi", name: "job", timeout: 0, ready: {} },
+			"sub",
+			"openai-codex/gpt-6.2-sol",
+		)) as { input?: Record<string, unknown> } | undefined;
+		expect(subRes?.input).toEqual({ command: "echo hi", timeout: 300 });
+	} finally {
+		await h.runBg("off");
+	}
+});
+
+test("GPT bg profiles keep custom ask brief guard and main strict-schema normalization", async () => {
+	const h = createBgHarness();
+	try {
+		await h.runBg("sol");
+		expect(h.registeredTools.filter((n) => n === "ask")).toEqual(["ask"]);
+		const askBlocked = (await h.callTool("ask", {
+			questions: [{ id: "q", question: "Proceed?", options: [] }],
+		})) as { block?: boolean } | undefined;
+		expect(askBlocked?.block).toBe(true);
+
+		const bashNorm = (await h.callTool("bash", {
+			command: "echo hi",
+			name: "job",
+			timeout: 0,
+			ready: {},
+		})) as { input?: Record<string, unknown> } | undefined;
+		expect(bashNorm?.input).toEqual({ command: "echo hi", timeout: 300 });
+	} finally {
+		await h.runBg("off");
+	}
+});
+
+test("model_change neither auto-enters nor auto-exits bg mode and /bg off restores prevModel", async () => {
+	const h = createBgHarness("anthropic/claude-opus-5-5", "high");
+	try {
+		// Switching via Alt+P (model_change) to Sol, Astra, or Neon does not activate /bg.
+		for (const selector of [
+			"openai-codex/gpt-6.2-sol",
+			"openai-codex/gpt-6.3-astra",
+			"google-ai-ultra/gemini-4-neon",
+		]) {
+			h.entries.push({ type: "model_change", model: selector, resolvedModelIsFallback: false });
+			h.setCurrentModel(selector);
+			await h.sync();
+			expect(h.settings.has("modelRoles")).toBe(false);
+		}
+
+		// Activate /bg on while on Neon: prevModel is Neon/high, /bg switches main to Opus.
+		await h.runBg("on");
+		expect(h.currentModel).toBe("anthropic/claude-opus-5-5");
+
+		// Manual Alt+P change to Neon during /bg on keeps /bg active (does not auto-exit) and marks badge (↻/bg).
+		h.entries.push({
+			type: "model_change",
+			model: "google-ai-ultra/gemini-4-neon",
+			role: "temporary",
+			resolvedModelIsFallback: false,
+		});
+		h.setCurrentModel("google-ai-ultra/gemini-4-neon");
+		await h.sync();
+		expect(h.settings.get("modelRoles")).toMatchObject({ task: "openai-codex/gpt-6.2-sol:medium" });
+		expect(h.statuses.at(-1)?.[1]).toContain("bg:Opus(↻/bg)");
+
+		// /bg off restores the pre-/bg model and thinking level recorded in the bg-mode entry.
+		await h.runBg("off");
+		expect(h.currentModel).toBe("google-ai-ultra/gemini-4-neon");
+		expect(h.thinkingLevel).toBe("high");
+		expect(h.settings.has("modelRoles")).toBe(false);
+	} finally {
+		await h.runBg("off");
+	}
 });
 
 describe("omp-background-mode statusline switch check", () => {
