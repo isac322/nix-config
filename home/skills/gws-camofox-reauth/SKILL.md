@@ -14,6 +14,7 @@ Run `gws auth status` and read `token_valid` and `token_error`.
 - `token_valid: false` with `invalid_rapt` or `reauth related error`, or any `gws` command exiting with code 2: the login expired. Continue with step 2.
 - `token_valid: true` but an API call returns `403 Request had insufficient authentication scopes`: the call needs a scope outside the set below. Stop and report the service and scope to the user; add a scope only when the user asks for it, then record it in this skill's scope set.
 - `accessNotConfigured` or `API ... has not been used in project`: the Google Cloud API is disabled in project `runbear`. Report it; enabling an API there needs the user's approval.
+- `token_valid: true` and the failing command shows none of the errors above: the login is not the cause. Do not log in again; investigate the command's own error.
 
 Never run `gws auth logout`, `gws auth setup`, or delete files under `~/.config/gws`; the login below replaces the credentials in place.
 
