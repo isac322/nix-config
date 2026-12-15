@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797236993,
-        "narHash": "sha256-1PBIzTE5zlQc3C8guf/9jM3LZZ/cKrT5r8JMwaTlGlY=",
+        "lastModified": 1797294491,
+        "narHash": "sha256-0KMNzx/HyhEsToQpBDtS7SbBN1gxkQkJtK8q2GiiCbw=",
         "ref": "refs/heads/main",
-        "rev": "f62fb69834780a3794a15656a1121ed51e915c05",
+        "rev": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -402,10 +402,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797128794,
-        "narHash": "sha256-amLPYDVKrfowdE02xQ+YUFSn2QRn4NUXAwZWQIaOyL4=",
+        "lastModified": 1797294600,
+        "narHash": "sha256-7KdsVYT/7OLM3q+UHeRBkc1SDps+5JZVy4s41kUjAI4=",
         "ref": "master",
-        "rev": "0f13334274c6c670d300fbe7d1fef7d806e43465",
+        "rev": "ae70586711ad0be3f5a17b542809c9bc190f207a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-darwin/nix-darwin.git"
@@ -575,10 +575,10 @@
     "remotion-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796641002,
-        "narHash": "sha256-qdUC17r9ZFOm8Z5MpcOITzIIqYqyJm1WmjvjaTDveUg=",
+        "lastModified": 1797257881,
+        "narHash": "sha256-qRFwwL7MY3FWElSE3HT77UBLsKYNo2mJlXt2owCGitM=",
         "ref": "refs/heads/main",
-        "rev": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+        "rev": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/remotion-dev/skills.git"
@@ -614,10 +614,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1797176844,
-        "narHash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg=",
+        "lastModified": 1797267994,
+        "narHash": "sha256-pE17kWMafXLEPPWqnKJI7JBbLxuxdnA8SSkUrhmpEcs=",
         "ref": "master",
-        "rev": "620b6d10bec8609fc1978eeab96076a56cbf8221",
+        "rev": "4740c1e9f7ac4f135d7944780e1e891f5605a9cd",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
