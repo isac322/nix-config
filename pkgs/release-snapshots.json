@@ -232,24 +232,24 @@
     "joern": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.709/joern-cli-macos-arm64.zip",
-          "digest": "sha256:35d44a8995124000db65d7c54e18a7719adcc6007f0a993afbc1f35505514c5c",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.710/joern-cli-macos-arm64.zip",
+          "digest": "sha256:6d59cbb96f8018bd3e32b80703c152b05e10fa6cb53fd722b6b9a745eac31013",
           "name": "joern-cli-macos-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.709/joern-cli-linux-arm64.zip",
-          "digest": "sha256:899226ef902a5eb365e7f5104b867bc21240abb6b4a43b43bae1426590011982",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.710/joern-cli-linux-arm64.zip",
+          "digest": "sha256:61188915a48323feeb644855e099911052a949dfa1340fe868355003819718a3",
           "name": "joern-cli-linux-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.709/joern-cli-linux-x86_64.zip",
-          "digest": "sha256:6c82c86b9b1e2f66f2d1a46fdd546f1f06b53f8700d5aa4a7c6048d33600e63b",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.710/joern-cli-linux-x86_64.zip",
+          "digest": "sha256:69370db185d98c3fd962d091ea6bcb29ff059d93886f0bafa3869a1955f9f05d",
           "name": "joern-cli-linux-x86_64.zip"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v4.0.709"
+      "tag_name": "v4.0.710"
     },
     "langfuse": {
       "dependencies": {},
@@ -284,24 +284,24 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.119/omo-darwin-arm64",
-          "digest": "sha256:b257f5c51881477876a806134482af6f8dbab10f1d3c6274b9dc8dc84e896ea0",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.120/omo-darwin-arm64",
+          "digest": "sha256:8209fd8f95ab2e4bb74fc380c7cbc903a09f4ed1e155d321cfa34488c3e70cf8",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.119/omo-linux-arm64",
-          "digest": "sha256:a6a13bd8d2e534f60a01d71a98b8eef314f8fb1b89645f53cd3b964e9a25aa74",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.120/omo-linux-arm64",
+          "digest": "sha256:b2e7cde6d1b59455e90334fb2f38f00658865f5405b596051aaaf2c4495ee452",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.119/omo-linux-x64",
-          "digest": "sha256:0f0fee1d3a8f38e2f5ded4f2e8526abf5dc0ffb067ce70ee77687aedfa1addc9",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.120/omo-linux-x64",
+          "digest": "sha256:b546b22b9de2bb480b00effc2eba295e140cf4ea538bbf5fdd537cbdc5f75d05",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.119"
+      "tag_name": "v5.1.120"
     },
     "omp": {
       "assets": [
