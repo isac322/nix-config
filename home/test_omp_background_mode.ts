@@ -180,8 +180,9 @@ test("background Sol delegation guides only the parent and restores task setting
 		if (mode === "neon") {
 			expect(settings.get("modelRoles")).toMatchObject({ default: `${neon}:medium` });
 		}
-		expect(settings.get("task.enableEffort")).toBe(true);
-		expect(parent.join(" ")).toContain("`lo`");
+		expect(settings.has("task.enableEffort")).toBe(false);
+		expect(parent.join(" ")).toContain("which files it owns");
+		expect(parent.join(" ")).not.toContain("`lo`");
 		expect(parent.join(" ").includes("# Autonomy and persistence")).toBe(mode === "sol" || mode === "astra");
 		expect(await prompt(model, "main", parent)).toEqual(parent);
 
