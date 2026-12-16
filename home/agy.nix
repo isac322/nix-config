@@ -116,22 +116,6 @@ let
             }
           ];
         };
-      # Block artifact writes while keeping scratch/ usable, so agy does not
-      # emit OSC 7501 `blocked/permission: Approve plan` on turn end.
-      block-artifacts = {
-        PreToolUse = [
-          {
-            matcher = "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content";
-            hooks = [
-              {
-                type = "command";
-                command = lib.getExe agyBlockArtifacts;
-                timeout = 5;
-              }
-            ];
-          }
-        ];
-      };
     }
   );
 
@@ -206,13 +190,6 @@ let
     text = lib.removePrefix "#!/usr/bin/env bash\nset -euo pipefail\n" (
       builtins.readFile ./agy/title.sh
     );
-  };
-  agyBlockArtifacts = pkgs.writeShellApplication {
-    name = "agy-block-artifacts";
-    runtimeInputs = [ pkgs.python3 ];
-    text = ''
-      exec python3 ${./agy/block-artifacts.py}
-    '';
   };
 in
 {

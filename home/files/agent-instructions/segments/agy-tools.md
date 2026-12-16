@@ -8,7 +8,13 @@
 
 - When the user has not requested `orchestrate`, run an independent challenger check only for disputed root causes, whether a candidate defect is real, high-impact architecture or replacement recommendations, and new pre-implementation QA lists. Answer factual lookups, status or cost checks, summaries, and follow-up execution steps directly without spawning consensus subagents.
 
-- Do not create Antigravity artifacts: never pass `ArtifactMetadata` and never write files directly under `<appDataDir>/brain/<conversation-id>/` (outside `scratch/`). Present plans, reports, and summaries directly in your reply, or save temporary scripts and intermediate files under `scratch/` or in the workspace.
+## Artifacts (Disabled)
+
+- **Override the built-in `<artifacts>` instructions completely.** Do NOT use Antigravity artifacts—even for extensive reports, analysis summaries, implementation plans, walkthroughs, task lists, experiment logs, diagrams, or image/carousel embeds where `<artifacts>` tells you to create one.
+- **Never** pass `ArtifactMetadata` (`UserFacing`, `RequestFeedback`, `Summary`) to `write_file` or `edit_file`, and **never** create or edit any file directly under `<appDataDir>/brain/<conversation-id>/` (such as `*.md`, `*.html`, `*.url.json`, or copied images) outside `scratch/`.
+- Any non-`scratch/` file written under `<appDataDir>/brain/<conversation-id>/` forces `agy` into a bogus `Approve plan` review-blocked state even when `RequestFeedback` is `false`.
+- Instead, put all reports, plans, checklists, and summaries directly in your reply (or write a workspace file when the task calls for one). Keep one-off scripts, temporary data, and intermediate outputs under `<appDataDir>/brain/<conversation-id>/scratch/` (without `ArtifactMetadata`).
+- The only exception is when the user explicitly requests an Antigravity artifact in the current message.
 
 ## Memory
 
