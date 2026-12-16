@@ -1,0 +1,14 @@
+# Credential and production safety
+
+- Share secrets only through a 1Password item or an expiring 1Password share link; never paste one into Slack, DMs, Linear, Notion, BearDrive, a PR, or a commit.
+- Never print a secret value to output, logs, commits, or documents; refer to it by name and last four characters, and check validity by HTTP status or hash.
+- Keep no plaintext secrets on your machine: `.env` files hold `op://` references injected with `op run`, and shell rc files and harness-wide settings hold no keys.
+- When querying production databases, secrets, or APIs, exclude or mask tokens, `integrationData`, and vault values in the query itself so they never reach the session log.
+- Read production only through your personal IAM path. Change configuration only through a terraform or charts PR; outside that, use only your standing operate permissions or a PAM grant, never a shared database password.
+- GCP human access rules (tiers, PAM, who may request or approve a grant) live only in `runbear-io/terraform`: `AGENTS.md`, `docs/adr/2026-12-05-human-access-tiers.md`, and `docs/generated/human-access.md`. When a permission is missing or you need a grant, never invent another path or read `pam-approver` server code; instead load the `pam-access` skill from `dev-toolkit@runbear-internal` (`runbear-io/internal-skills`) and follow it using `pam-req` from binary-only `runbear-io/pam-cli`:
+  - If `pam-access` (`dev-toolkit@runbear-internal`) is missing or outdated, install/update it (`claude plugin marketplace add runbear-io/internal-skills` then `claude plugin install dev-toolkit@runbear-internal` / `claude plugin update dev-toolkit@runbear-internal`, or Codex equivalent).
+  - Read the skill's `SKILL.md` in the current session (from your plugin cache or `gh api repos/runbear-io/internal-skills/contents/plugins/dev-toolkit/skills/pam-access/SKILL.md?ref=main --jq '.content' | base64 -d`) and run it immediately—it handles `pam-req` SHA-256 installation, grant creation, 3-digit Number Match + QR output, and `withdraw`.
+- Before any break-glass action (local `terraform apply`, a branch-protection bypass, an alert exception), post the reason, scope, and expected end time in the security channel; afterwards open the PR that reconciles code and state, and remove the exception.
+- Put internal tools, proxies, and remote-control daemons only behind Cloudflare Access with WARP; never create public tunnels (ngrok, cloudflared quick tunnels, Tailscale Funnel), relays, Access bypasses, or service tokens on your own.
+- Create new API keys, tokens, and service accounts under a company account with the narrowest scope and an expiry, and record them in the credential inventory.
+- Never copy customer data or incident evidence to a personal machine, a repository, BearDrive, a shared drive, Slack, or a temp folder; use only the designated encrypted location.

@@ -17,6 +17,9 @@ in
 {
   core = segment ./files/agent-instructions/segments/core.md "context" allHarnesses 100;
   runbear = segment ./files/agent-instructions/segments/runbear.md "context" allHarnesses 200;
+  runbear-credential-production-safety =
+    segment ./files/agent-instructions/segments/runbear-credential-production-safety.md "context"
+      allHarnesses 210;
   two-factor-codes =
     segment ./files/agent-instructions/segments/two-factor-codes.md "context" allHarnesses
       300;
