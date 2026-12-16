@@ -137,6 +137,7 @@ let
       hindsight:
         apiUrl: ${builtins.toJSON hindsight.apiUrl}
         scoping: ${hindsight.scoping}
+        mentalModelMaxTokens: ${toString hindsight.mentalModelMaxTokens}
     ''
   );
 

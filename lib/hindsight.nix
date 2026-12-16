@@ -10,6 +10,8 @@
   apiUrl = "https://hindsight-api.bhyoo.com";
   bank = "omp";
   scoping = "per-project";
+  # Cap auto-seeded mental models to fit the 16k-char client render budget.
+  mentalModelMaxTokens = 800;
 
   # Prints this machine's API token: the login Keychain on macOS, a user-owned
   # SOPS file elsewhere. Clients read it at launch so it never reaches a config
