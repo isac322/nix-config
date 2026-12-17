@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1797453532,
-        "narHash": "sha256-OtZrTNX9gWXCrtuFoO5KKlYTHwNs/PRuuzu1QCZPc/Q=",
+        "lastModified": 1797481138,
+        "narHash": "sha256-16gkpANpOj/Xb9vj+NsMCu9MawCLN1c0QMv32Dp4Sds=",
         "ref": "refs/heads/main",
-        "rev": "7a6af06add7afa73fe7a2dbe3c0267f756e3706a",
+        "rev": "1332617665075ef4af1f15f17fb97436f5dbc829",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797465290,
-        "narHash": "sha256-LLP1oyYMWChXlGxGsH5DesnUsw1fELYpFjg9unhtGSA=",
+        "lastModified": 1797477038,
+        "narHash": "sha256-bV2Smt7zAZ5cEtApGtLuvHTWa4V6tbMEwzjMOhb2fFY=",
         "ref": "refs/heads/main",
-        "rev": "e3f7ad851177ad61d699dfcb036a9337c5ba16f6",
+        "rev": "476a2f7f355f3787f9239d553344305d546c070d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -475,10 +475,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797417905,
-        "narHash": "sha256-Rx5cckh6Eub2e0hDbXIFSzCKvI3SZkzFXZpXB2Lzxio=",
+        "lastModified": 1797480587,
+        "narHash": "sha256-oJS9wgbwopFNIeUPD0j0g/+32r4wIsyfgfb4TVJ682s=",
         "ref": "refs/heads/main",
-        "rev": "a268bc8eddb83c1ccbb4c50e06d765847bcfd6de",
+        "rev": "9cd078b55b3ccb3175aac1c05ed0d8735474f5fa",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"

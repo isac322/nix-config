@@ -284,24 +284,24 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.135/omo-darwin-arm64",
-          "digest": "sha256:35b54b93fa22c794378d582112c7e93d240a7f6805a589464266aa3d21973a99",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.139/omo-darwin-arm64",
+          "digest": "sha256:0fa499e589a94fd481beec2150aeb9541b6833221bd38569002ea2581145f914",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.135/omo-linux-arm64",
-          "digest": "sha256:adbc6f4d08b427cf439ece03df1157aa7bcf5ec49b8817db00da91678eebd738",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.139/omo-linux-arm64",
+          "digest": "sha256:1cc4022f36c0fec4f4a421e1354c6dd12320072688741bc7f9f5677a0b7fac57",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.135/omo-linux-x64",
-          "digest": "sha256:66941eb8a9b2ef42a11cb43282c9e8f63a4d1a287d413159f27efd21feaf21d9",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.139/omo-linux-x64",
+          "digest": "sha256:25557c82f4803584b3a8469296118563ceede7cb6564e0e23276092856ccbba1",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.135"
+      "tag_name": "v5.1.139"
     },
     "omp": {
       "assets": [
