@@ -33,10 +33,10 @@ const SOL = "openai-codex/gpt-6.2-sol";
 const SOL_TASK = `${SOL}:medium`;
 const SOL_DELEGATION =
 	"When delegating implementation to `task`, leave only implementation details open and tell each worker which files it owns (a lone worker owns the whole change).";
-const GROK = "xai-oauth/grok-4.7-build-fast";
 const SONNET = "anthropic/claude-sonnet-5-5";
 const ASTRA = "openai-codex/gpt-6.3-astra";
 const NEON = "google-ai-ultra/gemini-4-neon";
+const NEON_API = "google/gemini-4-neon";
 const PROC_STREAMS_PATH_RE = /^proc:\/\/[^/]+\/streams(?:\/.*)?$/;
 // Native `wait` idle-window footers (`elapsedReport` in OMP's `tools/wait.ts`) that only ask the
 // agent to wait again or end its turn. A footer naming an agent blocked on the caller is not a
@@ -130,11 +130,11 @@ const ON_PROFILE: Profile = {
 		default: `${OPUS}:medium`,
 		task: SOL_TASK,
 	},
-	// Codex-authored work gets a review from Grok 4.7 first, falling back to Sonnet 5.5 in
-	// another model family when Grok quota is depleted; security-reviewer and lightweight
-	// roles/agents inherit the base config.
+	// Codex-authored work gets a review from Gemini 4 Neon first (subscription, then API
+	// fallback), falling back to Sonnet 5.5 in another model family when Gemini quota is
+	// depleted; security-reviewer and lightweight roles/agents inherit the base config.
 	agents: {
-		reviewer: `${GROK}:low, ${SONNET}:high`,
+		reviewer: `${NEON}:medium, ${NEON_API}:medium, ${SONNET}:high`,
 	},
 };
 

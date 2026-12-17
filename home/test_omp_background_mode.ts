@@ -322,7 +322,7 @@ test("/bg neon keeps base reviewer and skips GPT-only main guards while normaliz
 	try {
 		await h.runBg("on");
 		expect(h.settings.get("task.agentModelOverrides")).toEqual({
-			reviewer: "xai-oauth/grok-4.7-build-fast:low, anthropic/claude-sonnet-5-5:high",
+			reviewer: "google-ai-ultra/gemini-4-neon:medium, google/gemini-4-neon:medium, anthropic/claude-sonnet-5-5:high",
 		});
 
 		await h.runBg("neon");
