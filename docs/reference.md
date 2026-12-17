@@ -379,10 +379,10 @@ plugin 밖을 가리키는 symlink를 거부하므로 activation이 tree를 복�
 
 `browser` subagent는 네 하네스 모두에 있다. 절차는 OMP `agents/browser.md` 하나에서
 `lib/browser-agent.nix`가 하네스별 도구 이름과 부모 연락 방식만 바꿔 생성한다.
-OMP 전용 custom subagent(`verifier.md`, `researcher.md`)는
+OMP 전용 custom subagent(`verifier.md`)는
 `home/files/agent-instructions/agents/*.md`에서 읽어 `~/.omp/agent/agents/`에 함께
 배포되며(`~/.local/state/nix-managed-agent/omp-agents` registry로 관리),
-`@verifier`·`@researcher` 역할(`xai-oauth/grok-4.7-build-fast:medium`, 대체
+`@verifier` 역할(`xai-oauth/grok-4.7-build-fast:medium`, 대체
 `anthropic/claude-sonnet-5-5:medium`)로 실행한다. `runbear-credential-production-safety`는
 `critical` class로 모든 하네스와 OMP subagent에 상시 적용되고, 순수 접속·라우팅
 절차인 `runbear`와 `two-factor-codes`는 `onDemand` class로 배포된다.

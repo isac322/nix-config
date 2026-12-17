@@ -6,12 +6,4 @@
 
 - Read `agent://<id>` or `proc://<id>` only to retrieve completed output or inspect a specific failure.
 
-- Route subagent work by capability and write scope:
-  - `browser`: interactive Camofox web automation, UI checks, and blocked web retries.
-  - `task`: repository file edits, test authoring, git/GitHub/external state mutations (`sonic` for strictly mechanical multi-file edits).
-  - `reviewer` / `security-reviewer`: diff/PR code review and security audits.
-  - `verifier`: multi-step shell/CLI verification, test/build execution, bug reproductions, live/CI/log/cluster diagnostics, and empirical audits without editing repository files (run trivial 1–2 turn checks directly in `main`).
-  - `researcher`: deep multi-source investigation across full files, LSP, git history, telemetry/logs, Linear/GitHub, and web documentation without editing repository files.
-  - `scout`: fast, shell-free file/symbol discovery and pattern scans.
-
 - When the user has not requested `orchestrate`, run an independent challenger check only for disputed root causes, whether a candidate defect is real, high-impact architecture or replacement recommendations, and new pre-implementation QA lists. Answer factual lookups, status or cost checks, summaries, and follow-up execution steps directly without spawning consensus subagents.

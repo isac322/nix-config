@@ -85,7 +85,6 @@ modelRoles:
   smol: anthropic/claude-haiku-5-5:medium
   vision: openai-codex/gpt-6.1-terra:low, anthropic/claude-sonnet-5-5:medium
   verifier: xai-oauth/grok-4.7-build-fast:medium, anthropic/claude-sonnet-5-5:medium
-  researcher: xai-oauth/grok-4.7-build-fast:medium, anthropic/claude-sonnet-5-5:medium
   tiny: anthropic/claude-haiku-5-5:low, openai-codex/gpt-6.1-terra:low
   commit: anthropic/claude-haiku-5-5:low
   judge: liquid/d1.3
