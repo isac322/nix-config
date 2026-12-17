@@ -291,11 +291,20 @@ function removeTrailingNewline(text: string): string {
 	return text.endsWith("\n") ? text.slice(0, -1) : text;
 }
 
-/** Resolve the Nix-managed OMP rules registry path, respecting XDG_STATE_HOME when absolute. */
-export function defaultOmpRulesPath(): string {
+function defaultManagedRegistryPath(name: string): string {
 	const envState = process.env.XDG_STATE_HOME;
 	const stateHome = envState && isAbsolute(envState) ? envState : join(homedir(), ".local/state");
-	return join(stateHome, "nix-managed-agent/omp-rules");
+	return join(stateHome, "nix-managed-agent", name);
+}
+
+/** Resolve the Nix-managed OMP rules registry path, respecting XDG_STATE_HOME when absolute. */
+export function defaultOmpRulesPath(): string {
+	return defaultManagedRegistryPath("omp-rules");
+}
+
+/** Resolve the Nix-managed OMP agents registry path, respecting XDG_STATE_HOME when absolute. */
+export function defaultOmpAgentsPath(): string {
+	return defaultManagedRegistryPath("omp-agents");
 }
 
 function tokenizeManifest(source: string): ManifestToken[] | undefined {
@@ -617,7 +626,6 @@ function computeDeployedOmpHash(ompDir = OMP_AGENT_DIR): string {
 		"AGENTS.md",
 		"PERSONALITY.md",
 		"RULES.md",
-		"agents/browser.md",
 		"config.yml",
 		"extensions/background-mode.ts",
 	];
@@ -627,19 +635,50 @@ function computeDeployedOmpHash(ompDir = OMP_AGENT_DIR): string {
 			hash.update(`${rel}\0${content.trim()}\0`);
 		}
 	}
-	try {
-		const rulesDir = join(ompDir, "rules");
-		const ruleFiles = readdirSync(rulesDir)
-			.filter((name) => name.endsWith(".md"))
-			.sort();
-		for (const name of ruleFiles) {
-			const content = readTextSafe(join(rulesDir, name));
-			if (content !== undefined) {
-				hash.update(`rules/${name}\0${content.trim()}\0`);
+	for (const subDir of ["rules", "agents"]) {
+		try {
+			const dirPath = join(ompDir, subDir);
+			const files = readdirSync(dirPath)
+				.filter((name) => name.endsWith(".md"))
+				.sort();
+			for (const name of files) {
+				const content = readTextSafe(join(dirPath, name));
+				if (content !== undefined) {
+					hash.update(`${subDir}/${name}\0${content.trim()}\0`);
+				}
 			}
-		}
-	} catch {}
+		} catch {}
+	}
 	return hash.digest("hex").slice(0, 4);
+}
+
+function managedFilesOutOfSync(
+	registryPath: string,
+	targetDir: string,
+	expectedFiles: string[],
+): boolean {
+	const registryText = readTextSafe(registryPath);
+	if (registryText !== undefined) {
+		const deployedManaged = registryText
+			.split(LINE_SPLIT_RE)
+			.filter((line) => line.length > 0 && !line.startsWith(".") && !line.includes("/"))
+			.sort(asciiCompare);
+		return (
+			deployedManaged.length !== expectedFiles.length ||
+			deployedManaged.some((name, idx) => name !== expectedFiles[idx])
+		);
+	}
+	try {
+		const installed = readdirSync(targetDir)
+			.filter((name) => name.endsWith(".md"))
+			.sort(asciiCompare);
+		return (
+			installed.length !== expectedFiles.length ||
+			installed.some((name, idx) => name !== expectedFiles[idx])
+		);
+	} catch {
+		return expectedFiles.length > 0;
+	}
 }
 
 /**
@@ -650,6 +689,7 @@ export function checkRepoUnswitched(
 	ompDir = OMP_AGENT_DIR,
 	nixHomeDir = NIX_DARWIN_HOME_DIR,
 	ompRulesPath = defaultOmpRulesPath(),
+	ompAgentsPath = defaultOmpAgentsPath(),
 ): boolean {
 	if (!existsSync(nixHomeDir)) return false;
 
@@ -659,9 +699,23 @@ export function checkRepoUnswitched(
 		return true;
 	}
 
-	const repoBrowser = readTextSafe(join(nixHomeDir, "files/agent-instructions/agents/browser.md"));
-	const depBrowser = readTextSafe(join(ompDir, "agents/browser.md"));
-	if (repoBrowser === undefined || depBrowser === undefined || repoBrowser.trim() !== depBrowser.trim()) {
+	const repoAgentsDir = join(nixHomeDir, "files/agent-instructions/agents");
+	let expectedAgentFiles: string[];
+	try {
+		expectedAgentFiles = readdirSync(repoAgentsDir)
+			.filter((name) => name.endsWith(".md"))
+			.sort(asciiCompare);
+	} catch {
+		return true;
+	}
+	for (const name of expectedAgentFiles) {
+		const repoAgent = readTextSafe(join(repoAgentsDir, name));
+		const depAgent = readTextSafe(join(ompDir, "agents", name));
+		if (repoAgent === undefined || depAgent === undefined || repoAgent.trim() !== depAgent.trim()) {
+			return true;
+		}
+	}
+	if (managedFilesOutOfSync(ompAgentsPath, join(ompDir, "agents"), expectedAgentFiles)) {
 		return true;
 	}
 
@@ -717,32 +771,8 @@ export function checkRepoUnswitched(
 	}
 
 	const expectedRuleFiles = ompRuleSegments.map((seg) => `${seg.name}.md`).sort(asciiCompare);
-	const registryText = readTextSafe(ompRulesPath);
-	if (registryText !== undefined) {
-		const deployedManagedRules = registryText
-			.split(LINE_SPLIT_RE)
-			.filter((line) => line.length > 0 && !line.startsWith(".") && !line.includes("/"))
-			.sort(asciiCompare);
-		if (
-			deployedManagedRules.length !== expectedRuleFiles.length ||
-			deployedManagedRules.some((name, idx) => name !== expectedRuleFiles[idx])
-		) {
-			return true;
-		}
-	} else {
-		try {
-			const installedRules = readdirSync(join(ompDir, "rules"))
-				.filter((name) => name.endsWith(".md"))
-				.sort(asciiCompare);
-			if (
-				installedRules.length !== expectedRuleFiles.length ||
-				installedRules.some((name, idx) => name !== expectedRuleFiles[idx])
-			) {
-				return true;
-			}
-		} catch {
-			if (expectedRuleFiles.length > 0) return true;
-		}
+	if (managedFilesOutOfSync(ompRulesPath, join(ompDir, "rules"), expectedRuleFiles)) {
+		return true;
 	}
 
 	return false;

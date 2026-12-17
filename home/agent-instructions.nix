@@ -100,6 +100,27 @@ let
     ]
   );
 
+  ompAgentEntries = builtins.readDir ./files/agent-instructions/agents;
+  ompAgentNames = builtins.sort builtins.lessThan (
+    lib.filter (
+      name:
+      (ompAgentEntries.${name} == "regular" || ompAgentEntries.${name} == "symlink")
+      && lib.hasSuffix ".md" name
+    ) (builtins.attrNames ompAgentEntries)
+  );
+  ompAgentSources = builtins.listToAttrs (
+    map (name: {
+      inherit name;
+      value = pkgs.writeText "omp-agent-${name}" (
+        builtins.readFile (./files/agent-instructions/agents + "/${name}")
+      );
+    }) ompAgentNames
+  );
+  ompAgentsRegistry = pkgs.writeText "nix-managed-omp-agents" (
+    lib.concatMapStrings (name: "${name}\n") ompAgentNames
+  );
+  preRegistryOmpAgentsRegistry = pkgs.writeText "nix-managed-pre-registry-omp-agents" "browser.md\n";
+
   claudeRuleSegments = selectSegments "claude" [
     "persistent"
     "critical"
@@ -189,12 +210,6 @@ let
     {
       target = "${ompAgentDir}/RULES.md";
       source = compose "omp-RULES.md" (selectSegments "omp" [ "persistent" ]);
-    }
-    {
-      target = "${ompAgentDir}/agents/browser.md";
-      source = pkgs.writeText "omp-agent-browser.md" (
-        builtins.readFile ./files/agent-instructions/agents/browser.md
-      );
     }
     {
       target = "${ompAgentDir}/config.yml";
@@ -405,6 +420,14 @@ in
       registryName = "nix-managed-omp-rules";
       ruleSources = ompRuleSources;
       defaultCleanupRegistry = preRegistryOmpRulesRegistry;
+    }}
+    ${syncManagedRulesDir {
+      targetDir = "${ompAgentDir}/agents";
+      registryPath = "${managedStateDir}/omp-agents";
+      registrySource = ompAgentsRegistry;
+      registryName = "nix-managed-omp-agents";
+      ruleSources = ompAgentSources;
+      defaultCleanupRegistry = preRegistryOmpAgentsRegistry;
     }}
     ${syncManagedRulesDir {
       targetDir = "${homeDir}/.claude/rules";

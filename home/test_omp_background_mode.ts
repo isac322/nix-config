@@ -1,5 +1,14 @@
 import { describe, expect, mock, test } from "bun:test";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	cpSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -14,13 +23,14 @@ mock.module("@oh-my-pi/pi-coding-agent/config/registry", () => ({
 mock.module("@oh-my-pi/pi-tui", () => ({ jsx: () => ({}) }));
 
 const mod = await import("./files/omp-background-mode.ts");
-const { checkRepoUnswitched, defaultOmpRulesPath, parseManifestSegments } = mod;
+const { checkRepoUnswitched, defaultOmpAgentsPath, defaultOmpRulesPath, parseManifestSegments } = mod;
 
 type ManifestSegment = NonNullable<ReturnType<typeof parseManifestSegments>>[number];
 
 const REAL_NIX_HOME = join(import.meta.dir);
 const LIVE_OMP_DIR = join(homedir(), ".omp/agent");
 const LIVE_OMP_RULES = defaultOmpRulesPath();
+const LIVE_OMP_AGENTS = defaultOmpAgentsPath();
 
 function asciiCompare(a: string, b: string): number {
 	return a < b ? -1 : a > b ? 1 : 0;
@@ -35,12 +45,24 @@ function writeFileEnsureDir(filePath: string, content: string): void {
 	writeFileSync(filePath, content, "utf8");
 }
 
-function deployOmpFromHome(nixHomeDir: string, ompDir: string, ompRulesPath: string): void {
+function deployOmpFromHome(
+	nixHomeDir: string,
+	ompDir: string,
+	ompRulesPath: string,
+	ompAgentsPath: string,
+): void {
 	const extText = readFileSync(join(nixHomeDir, "files/omp-background-mode.ts"), "utf8");
 	writeFileEnsureDir(join(ompDir, "extensions/background-mode.ts"), extText);
 
-	const browserText = readFileSync(join(nixHomeDir, "files/agent-instructions/agents/browser.md"), "utf8");
-	writeFileEnsureDir(join(ompDir, "agents/browser.md"), browserText);
+	const repoAgentsDir = join(nixHomeDir, "files/agent-instructions/agents");
+	const agentNames = readdirSync(repoAgentsDir)
+		.filter((name) => name.endsWith(".md"))
+		.sort(asciiCompare);
+	mkdirSync(join(ompDir, "agents"), { recursive: true });
+	for (const name of agentNames) {
+		writeFileEnsureDir(join(ompDir, "agents", name), readFileSync(join(repoAgentsDir, name), "utf8"));
+	}
+	writeFileEnsureDir(ompAgentsPath, agentNames.map((n) => `${n}\n`).join(""));
 
 	const manifestText = readFileSync(join(nixHomeDir, "agent-instruction-segments.nix"), "utf8");
 	const segments = parseManifestSegments(manifestText);
@@ -123,7 +145,13 @@ in
 }
 
 function withCaseDir(
-	fn: (dirs: { root: string; nixHomeDir: string; ompDir: string; ompRulesPath: string }) => void,
+	fn: (dirs: {
+		root: string;
+		nixHomeDir: string;
+		ompDir: string;
+		ompRulesPath: string;
+		ompAgentsPath: string;
+	}) => void,
 ): void {
 	const scratchBase = process.env.OMP_BG_TEST_SCRATCH || tmpdir();
 	mkdirSync(scratchBase, { recursive: true });
@@ -134,6 +162,7 @@ function withCaseDir(
 			nixHomeDir: join(root, "nix-home"),
 			ompDir: join(root, "omp-agent"),
 			ompRulesPath: join(root, "state/omp-rules"),
+			ompAgentsPath: join(root, "state/omp-agents"),
 		});
 	} finally {
 		rmSync(root, { recursive: true, force: true });
@@ -394,21 +423,23 @@ describe("omp-background-mode statusline switch check", () => {
 		expect(typeof parseManifestSegments).toBe("function");
 		expect(typeof checkRepoUnswitched).toBe("function");
 		expect(typeof defaultOmpRulesPath).toBe("function");
+		expect(typeof defaultOmpAgentsPath).toBe("function");
 	});
 
 	test("QA-1: real /etc/nix-darwin/home with agy-tools matches freshly deployed OMP dir", () => {
-		withCaseDir(({ ompDir, ompRulesPath }) => {
-			deployOmpFromHome(REAL_NIX_HOME, ompDir, ompRulesPath);
-			expect(checkRepoUnswitched(ompDir, REAL_NIX_HOME, ompRulesPath)).toBe(false);
+		withCaseDir(({ ompDir, ompRulesPath, ompAgentsPath }) => {
+			deployOmpFromHome(REAL_NIX_HOME, ompDir, ompRulesPath, ompAgentsPath);
+			expect(checkRepoUnswitched(ompDir, REAL_NIX_HOME, ompRulesPath, ompAgentsPath)).toBe(false);
 		});
 	});
 
 	test("QA-1b: live ~/.omp/agent matches real manifest once background-mode.ts itself matches", () => {
 		if (!existsSync(join(LIVE_OMP_DIR, "AGENTS.md"))) return;
-		withCaseDir(({ ompDir, ompRulesPath }) => {
-			for (const rel of ["AGENTS.md", "PERSONALITY.md", "RULES.md", "agents/browser.md", "config.yml"]) {
+		withCaseDir(({ ompDir, ompRulesPath, ompAgentsPath }) => {
+			for (const rel of ["AGENTS.md", "PERSONALITY.md", "RULES.md", "config.yml"]) {
 				writeFileEnsureDir(join(ompDir, rel), readFileSync(join(LIVE_OMP_DIR, rel), "utf8"));
 			}
+			cpSync(join(LIVE_OMP_DIR, "agents"), join(ompDir, "agents"), { recursive: true });
 			cpSync(join(LIVE_OMP_DIR, "rules"), join(ompDir, "rules"), { recursive: true });
 			writeFileEnsureDir(
 				join(ompDir, "extensions/background-mode.ts"),
@@ -417,15 +448,18 @@ describe("omp-background-mode statusline switch check", () => {
 			if (existsSync(LIVE_OMP_RULES)) {
 				writeFileEnsureDir(ompRulesPath, readFileSync(LIVE_OMP_RULES, "utf8"));
 			}
-			expect(checkRepoUnswitched(ompDir, REAL_NIX_HOME, ompRulesPath)).toBe(false);
+			if (existsSync(LIVE_OMP_AGENTS)) {
+				writeFileEnsureDir(ompAgentsPath, readFileSync(LIVE_OMP_AGENTS, "utf8"));
+			}
+			expect(checkRepoUnswitched(ompDir, REAL_NIX_HOME, ompRulesPath, ompAgentsPath)).toBe(false);
 		});
 	});
 
 	test("QA-2a: adding non-OMP context/persistent/critical/personality segments does not trigger switch", () => {
-		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath }) => {
+		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 			createMinimalNixHome(nixHomeDir);
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 
 			writeFileEnsureDir(join(nixHomeDir, "files/agent-instructions/segments/extra-ctx.md"), "# Extra\n");
 			writeFileEnsureDir(join(nixHomeDir, "files/agent-instructions/segments/extra-pers.md"), "# ExtraPers\n");
@@ -451,14 +485,14 @@ in
 }
 `;
 			writeFileEnsureDir(join(nixHomeDir, "agent-instruction-segments.nix"), updated);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 		});
 	});
 
 	test("QA-2b: non-OMP onDemand segment mutates config.yml ignoredSkills and triggers switch until synced", () => {
-		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath }) => {
+		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 			createMinimalNixHome(nixHomeDir);
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
 
 			writeFileEnsureDir(join(nixHomeDir, "files/agent-instructions/segments/codex-ond.md"), "# Codex\n");
 			const withCodexOnDemand = readFileSync(join(nixHomeDir, "agent-instruction-segments.nix"), "utf8").replace(
@@ -466,11 +500,11 @@ in
 				'  codex-ond = segment ./files/agent-instructions/segments/codex-ond.md "onDemand" [ "codex" ] 200 // { description = "Codex only onDemand."; };\n}\n',
 			);
 			writeFileEnsureDir(join(nixHomeDir, "agent-instruction-segments.nix"), withCodexOnDemand);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Deploy again so config.yml ignoredSkills includes codex-ond; verify false.
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 
 			// Remove the trailing onDemand segment while leaving stale config.yml; hindsight anchor must catch it.
 			const withoutCodexOnDemand = withCodexOnDemand.replace(
@@ -478,7 +512,7 @@ in
 				"",
 			);
 			writeFileEnsureDir(join(nixHomeDir, "agent-instruction-segments.nix"), withoutCodexOnDemand);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 		});
 	});
 
@@ -491,18 +525,18 @@ in
 			"files/agent-instructions/segments/sty.md",
 		];
 		for (const rel of filesToMutate) {
-			withCaseDir(({ nixHomeDir, ompDir, ompRulesPath }) => {
+			withCaseDir(({ nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 				createMinimalNixHome(nixHomeDir);
-				deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
+				deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
 				const prev = readFileSync(join(nixHomeDir, rel), "utf8");
 				writeFileEnsureDir(join(nixHomeDir, rel), `${prev}\nextra\n`);
-				expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+				expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 			});
 		}
 	});
 
 	test("QA-4a: adding/removing/reordering OMP segments and editing class or description triggers switch", () => {
-		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath }) => {
+		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 			createMinimalNixHome(nixHomeDir);
 			writeFileEnsureDir(join(nixHomeDir, "files/agent-instructions/segments/ctx2.md"), "# Ctx2\n");
 			const baseManifest = `let
@@ -521,29 +555,29 @@ in
 }
 `;
 			writeFileEnsureDir(join(nixHomeDir, "agent-instruction-segments.nix"), baseManifest);
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 
 			// Reorder ctx2 before ctx.
 			writeFileEnsureDir(
 				join(nixHomeDir, "agent-instruction-segments.nix"),
 				baseManifest.replace("200;", "100;").replace("100;", "200;"),
 			);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Switch ond -> critical.
 			writeFileEnsureDir(
 				join(nixHomeDir, "agent-instruction-segments.nix"),
 				baseManifest.replace('"onDemand"', '"critical"'),
 			);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Edit description.
 			writeFileEnsureDir(
 				join(nixHomeDir, "agent-instruction-segments.nix"),
 				baseManifest.replace("On-demand rule.", "Changed description."),
 			);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Remove ond rule while deployed rule still exists in omp-rules.
 			writeFileEnsureDir(
@@ -553,12 +587,12 @@ in
 					"",
 				),
 			);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 		});
 	});
 
 	test("QA-4b: omp-rules ASCII .md sort boundary, empty class newline, and zero OMP rules", () => {
-		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath }) => {
+		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 			createMinimalNixHome(nixHomeDir, {
 				skipSegments: true,
 				extraFiles: {
@@ -576,16 +610,16 @@ in
 }
 `,
 			});
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
 			expect(readFileSync(ompRulesPath, "utf8")).toBe("foo-approval.md\nfoo.md\n");
 			expect(readFileSync(join(ompDir, "AGENTS.md"), "utf8")).toBe("\n");
 			expect(readFileSync(join(ompDir, "PERSONALITY.md"), "utf8")).toBe("\n");
 			expect(readFileSync(join(ompDir, "RULES.md"), "utf8")).toBe("\n");
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 
 			// Empty AGENTS.md ("") instead of "\n" must trigger switch.
 			writeFileEnsureDir(join(ompDir, "AGENTS.md"), "");
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Zero OMP rules with empty omp-rules passes.
 			createMinimalNixHome(nixHomeDir, {
@@ -599,14 +633,14 @@ in
 }
 `,
 			});
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
 			expect(readFileSync(ompRulesPath, "utf8")).toBe("");
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 		});
 	});
 
 	test("QA-5a: parser handles valid Nix forms, comments, escapes, and literal strings", () => {
-		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath }) => {
+		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 			const manifest = `# Leading comment
 let
   interactive = [ "omp" "agy" ];
@@ -633,8 +667,8 @@ in
 				'Handles segment ./files/fake.md # not comment "quote" and $VAR',
 			);
 			expect(parsed?.find((s) => s.name === "2fa")?.description).toBe("Literal \t\r $foo");
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 		});
 	});
 
@@ -683,40 +717,58 @@ in
 			expect(parseManifestSegments(bad)).toBeUndefined();
 		}
 
-		withCaseDir(({ root, nixHomeDir, ompDir, ompRulesPath }) => {
+		withCaseDir(({ root, nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 			createMinimalNixHome(nixHomeDir);
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
 
 			// Invalid manifest triggers fail-closed true.
 			writeFileEnsureDir(join(nixHomeDir, "agent-instruction-segments.nix"), invalidManifests[0]);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Deleted manifest in existing nixHomeDir triggers true.
 			rmSync(join(nixHomeDir, "agent-instruction-segments.nix"));
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Non-existent nixHomeDir returns false.
-			expect(checkRepoUnswitched(ompDir, join(root, "does-not-exist"), ompRulesPath)).toBe(false);
+			expect(checkRepoUnswitched(ompDir, join(root, "does-not-exist"), ompRulesPath, ompAgentsPath)).toBe(false);
 		});
 	});
 
-	test("QA-6a: non-segment mismatches, missing deployed files, unmanaged rules, and missing registry fallback", () => {
-		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath }) => {
+	test("QA-6a: non-segment mismatches, missing deployed files, unmanaged rules/agents, and missing registry fallback", () => {
+		withCaseDir(({ nixHomeDir, ompDir, ompRulesPath, ompAgentsPath }) => {
 			createMinimalNixHome(nixHomeDir);
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
 
 			// Unmanaged user rule in ompDir/rules/ is ignored when omp-rules matches.
 			writeFileEnsureDir(join(ompDir, "rules/user-custom.md"), "---\ndescription: mine\n---\n\nhi\n");
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 
 			// Removing omp-rules falls back to rules/ directory comparison, catching user-custom.md mismatch.
 			rmSync(ompRulesPath);
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 			rmSync(join(ompDir, "rules/user-custom.md"));
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
+
+			// Unmanaged user agent in ompDir/agents/ is ignored when omp-agents matches, caught if omp-agents missing.
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
+			writeFileEnsureDir(join(ompDir, "agents/user-agent.md"), "---\nname: user-agent\n---\n\nhi\n");
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
+			rmSync(ompAgentsPath);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
+			rmSync(join(ompDir, "agents/user-agent.md"));
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
+
+			// Adding a new agent in repo triggers switch until deployed, and removing it triggers switch.
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
+			writeFileEnsureDir(join(nixHomeDir, "files/agent-instructions/agents/verifier.md"), "# Verifier\n");
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
+			rmSync(join(nixHomeDir, "files/agent-instructions/agents/verifier.md"));
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 
 			// Re-deploy and test individual artifact mismatches.
-			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath);
+			deployOmpFromHome(nixHomeDir, ompDir, ompRulesPath, ompAgentsPath);
 			for (const rel of [
 				"extensions/background-mode.ts",
 				"agents/browser.md",
@@ -727,25 +779,29 @@ in
 				const target = join(ompDir, rel);
 				const saved = readFileSync(target, "utf8");
 				rmSync(target);
-				expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+				expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 				writeFileEnsureDir(target, `# drift\n${saved}`);
-				expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(true);
+				expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(true);
 				writeFileEnsureDir(target, saved);
 			}
-			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath)).toBe(false);
+			expect(checkRepoUnswitched(ompDir, nixHomeDir, ompRulesPath, ompAgentsPath)).toBe(false);
 		});
 	});
 
-	test("QA-6b: defaultOmpRulesPath rejects empty or relative XDG_STATE_HOME", () => {
+	test("QA-6b: defaultOmpRulesPath and defaultOmpAgentsPath reject empty or relative XDG_STATE_HOME", () => {
 		const prev = process.env.XDG_STATE_HOME;
 		try {
-			const fallback = join(homedir(), ".local/state/nix-managed-agent/omp-rules");
+			const fallbackRules = join(homedir(), ".local/state/nix-managed-agent/omp-rules");
+			const fallbackAgents = join(homedir(), ".local/state/nix-managed-agent/omp-agents");
 			process.env.XDG_STATE_HOME = "";
-			expect(defaultOmpRulesPath()).toBe(fallback);
+			expect(defaultOmpRulesPath()).toBe(fallbackRules);
+			expect(defaultOmpAgentsPath()).toBe(fallbackAgents);
 			process.env.XDG_STATE_HOME = "relative/state";
-			expect(defaultOmpRulesPath()).toBe(fallback);
+			expect(defaultOmpRulesPath()).toBe(fallbackRules);
+			expect(defaultOmpAgentsPath()).toBe(fallbackAgents);
 			process.env.XDG_STATE_HOME = "/tmp/custom-xdg-state";
 			expect(defaultOmpRulesPath()).toBe("/tmp/custom-xdg-state/nix-managed-agent/omp-rules");
+			expect(defaultOmpAgentsPath()).toBe("/tmp/custom-xdg-state/nix-managed-agent/omp-agents");
 		} finally {
 			if (prev === undefined) delete process.env.XDG_STATE_HOME;
 			else process.env.XDG_STATE_HOME = prev;

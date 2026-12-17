@@ -66,6 +66,10 @@ task:
   completionProbe: false
   agentAdvisor:
     task: "off"
+  agentMcp:
+    scout: none
+    reviewer: none
+    security-reviewer: none
   agentModelOverrides:
     reviewer: openai-codex/gpt-6.3-astra:medium, xai-oauth/grok-4.7-build-fast:low
     scout: xai-oauth/grok-4.7-build-fast:medium, anthropic/claude-sonnet-5-5:high
@@ -79,7 +83,9 @@ modelRoles:
   advisor: openai-codex/gpt-6.2-sol:high
   browser: anthropic/claude-sonnet-5-5:medium, openai-codex/gpt-6.1-terra:low
   smol: anthropic/claude-haiku-5-5:medium
-  vision: openai-codex/gpt-6.1-terra:low
+  vision: openai-codex/gpt-6.1-terra:low, anthropic/claude-sonnet-5-5:medium
+  verifier: xai-oauth/grok-4.7-build-fast:medium, anthropic/claude-sonnet-5-5:medium
+  researcher: xai-oauth/grok-4.7-build-fast:medium, anthropic/claude-sonnet-5-5:medium
   tiny: anthropic/claude-haiku-5-5:low, openai-codex/gpt-6.1-terra:low
   commit: anthropic/claude-haiku-5-5:low
   judge: liquid/d1.3

@@ -15,7 +15,7 @@ let
 
   # OMP asks `Main` mid-run and waits. Harnesses whose subagents cannot wait on
   # their parent stop instead and are resumed on the same tab with the answer.
-  hubAsk = "ask `Main` through `hub` with `await: true` and `timeoutMs: 120000`";
+  hubAsk = "send the request to `Main` via `write` to `agent://Main` (use `write` only for `agent://Main`), then call `wait` up to 120s for the reply";
   hubWait = " A reply that does not answer your request is steering: act on it and keep waiting for the answer. If no answer arrives, yield `blocked` with the request and the retained `tabId`; a later message revives you on the same tab.";
 in
 {
@@ -63,6 +63,9 @@ in
       !lib.any (needle: lib.hasInfix needle translated) [
         "`hub`"
         "`bash`"
+        "`write`"
+        "`wait`"
+        "agent://"
       ]
     ) "agents/browser.md gained an OMP tool name the translation does not cover";
     translated;

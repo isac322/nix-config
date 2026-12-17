@@ -16,13 +16,6 @@ let
 in
 {
   core = segment ./files/agent-instructions/segments/core.md "context" allHarnesses 100;
-  runbear = segment ./files/agent-instructions/segments/runbear.md "context" allHarnesses 200;
-  runbear-credential-production-safety =
-    segment ./files/agent-instructions/segments/runbear-credential-production-safety.md "context"
-      allHarnesses 210;
-  two-factor-codes =
-    segment ./files/agent-instructions/segments/two-factor-codes.md "context" allHarnesses
-      300;
   claude-tools = segment ./files/agent-instructions/segments/claude-tools.md "context" [
     "claude"
   ] 900;
@@ -77,6 +70,14 @@ in
     // {
       description = "Apply when preparing to merge a GitHub pull request.";
     };
+  runbear = (segment ./files/agent-instructions/segments/runbear.md "onDemand" allHarnesses 700) // {
+    description = "Apply when inspecting Runbear infrastructure, telemetry, Cloudflare Access, Thanos/promtool, Tempo, Langfuse, Cloud SQL Postgres, 1Password, Notion, Supabase, Cloudflare, GCP/GKE, Sentry, or Stripe.";
+  };
+  two-factor-codes =
+    (segment ./files/agent-instructions/segments/two-factor-codes.md "onDemand" allHarnesses 800)
+    // {
+      description = "Apply when a login asks for a two-factor or authenticator-app TOTP code via the local totp CLI.";
+    };
 
   task-intent-boundary =
     (segment ./files/agent-instructions/segments/task-intent-boundary.md "critical" [
@@ -100,6 +101,14 @@ in
     )
     // {
       description = "Require the isacbear Slack user token and user approval for Slack mutations outside approved test conversations.";
+    };
+  runbear-credential-production-safety =
+    (segment ./files/agent-instructions/segments/runbear-credential-production-safety.md "critical"
+      allHarnesses
+      210
+    )
+    // {
+      description = "Enforce Runbear secret handling, Keychain /usr/bin/security, JWT hygiene, PAM escalation, and read-only production guards for kubectl, Stripe, and Supabase.";
     };
   slack-message-completeness =
     (segment ./files/agent-instructions/segments/slack-message-completeness.md "critical" allHarnesses

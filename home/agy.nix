@@ -223,6 +223,9 @@ in
             "mcp__"
             "`hub`"
             "`bash`"
+            "`write`"
+            "`wait`"
+            "agent://"
           ];
         message = "home/agy.nix no longer translates every OMP tool name in agents/browser.md.";
       }

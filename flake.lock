@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1797481138,
-        "narHash": "sha256-16gkpANpOj/Xb9vj+NsMCu9MawCLN1c0QMv32Dp4Sds=",
+        "lastModified": 1797483052,
+        "narHash": "sha256-XfFdgjnMTf3HTL1+FBV3trIMt+irY6sYOrIneFugCKQ=",
         "ref": "refs/heads/main",
-        "rev": "1332617665075ef4af1f15f17fb97436f5dbc829",
+        "rev": "41b825595e43864ff815e918d1b6d108ea8af6f2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797466257,
-        "narHash": "sha256-cd/GUxQE+ODsSgVeCuo190BjxawKL6IcI2RjtasENCw=",
+        "lastModified": 1797484138,
+        "narHash": "sha256-haTAgqYAvsFsKxnlyjUzSDGZiHhM/m+kA44BgQLnKvs=",
         "ref": "refs/heads/main",
-        "rev": "b6fdccb5472fc051618892c53d1b91872a4ef796",
+        "rev": "4c38182705abbceb60ade2a401c1d912635e3dbc",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "b6fdccb5472fc051618892c53d1b91872a4ef796",
+        "rev": "4c38182705abbceb60ade2a401c1d912635e3dbc",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -614,10 +614,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1797427257,
-        "narHash": "sha256-aJDw22pKz/G37ccUC6a38gSKImWBa9qIQmrRWjXcmmI=",
+        "lastModified": 1797495327,
+        "narHash": "sha256-iaVY4RPGul5aSYu0UtdPH+7OBt6kWplOWlSSPeeyqc0=",
         "ref": "master",
-        "rev": "5c68049ceaec8a437a9b51c325e2f6fd40dedd94",
+        "rev": "d7247da512f137bc56f529511a0fea50ec0b37b3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"

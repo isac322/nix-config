@@ -267,7 +267,7 @@ cat /var/run/wireguard-addresses   # 데몬이 발행한 주소. Orca·RustDesk 
 `onDemand`, `critical`, `personality` 중 하나로 분류한다.
 `home/agent-instructions.nix`는 같은 body를 하네스 기능에 맞게 배포한다.
 
-- OMP: `AGENTS.md`, `RULES.md`, ordinary/`alwaysApply` rules, `PERSONALITY.md`
+- OMP: `AGENTS.md`, `RULES.md`, ordinary/`alwaysApply` rules, `PERSONALITY.md`, `agents/`
 - Claude Code: `CLAUDE.md`, `~/.claude/rules`, `~/.claude/skills`
 - Codex: `AGENTS.md`, `~/.agents/skills`
 - agy: `~/.gemini/config/plugins/nix-managed/` (rules, MCP, Hindsight hook,
@@ -279,11 +279,11 @@ skill로 fallback한다. 새 segment를 추가하거나 class를 바꿀 때는
 `home/agent-instruction-segments.nix`와 body 하나만 수정한다. 배포 파일은 직접
 수정하지 않는다.
 
-OMP·Claude rule과 shared·Claude skill의 managed-name registry는 동기화나
+OMP·Claude rule, OMP custom agent, shared·Claude skill의 managed-name registry는 동기화나
 discovery 대상 tree 안에 두지 않고
-`~/.local/state/nix-managed-agent/{omp-rules,claude-rules,shared-skills,claude-skills}`에
+`~/.local/state/nix-managed-agent/{omp-rules,omp-agents,claude-rules,shared-skills,claude-skills}`에
 분리한다. switch할 때 해당 target의 이전 Nix-owned 이름만 제거하고 다시 설치하므로,
-tree에 사용자가 추가한 rule이나 skill은 삭제하지 않는다.
+tree에 사용자가 추가한 rule, agent, skill은 삭제하지 않는다.
 현재 배포 노드의 네 target에는 legacy in-tree registry가 없으므로, 관련 branch는
 실행 중인 migration 절차가 아니라 과거 또는 수동 상태를 방어하는 compatibility
 no-op이다. 만약 그런 상태를 만나면 공유 tree `~/.agents/skills`의

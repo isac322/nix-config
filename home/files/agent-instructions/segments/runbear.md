@@ -4,12 +4,11 @@ When inspecting runtime metrics, agent traces, errors, billing, cloud resources,
 
 ## Internal endpoints: Cloudflare Access
 - Internal HTTP endpoints under `runbear.io`, including Tempo (`https://tempo.runbear.io`), Thanos (`https://thanos-query.runbear.io`), Grafana, and Argo CD, sit behind Cloudflare Access. For people and interactive agents, the policy admits a request only from a WARP-connected device signed in as a Runbear Google account, with that user's Access JWT in the `cf-access-token` header.
-- This per-user flow works only on a host with WARP connected (the Macs). On a host without WARP, such as the NixOS server, report that it is unavailable and escalate how that host should reach the endpoint; do not provision, copy, or substitute another credential without explicit user approval.
+- This per-user flow works only on a host with WARP connected (the Macs).
 - Read the cached JWT with `t=$(cloudflared access token -app=<https-url>)`. It never blocks; it fails when `~/.cloudflared` holds no valid token for that host. Per-host tokens last 24 hours, the organization session about 30 days.
 - When it fails, run `cloudflared access login --quiet --auto-close <https-url>` with the harness's native background-task or resumable-session facility and keep its task or session ID. While the organization session is valid it exits within seconds without a browser; then read the JWT again. If it instead prints a login URL and keeps waiting, the organization session expired: write that URL to a mode-`0600` temporary file and approve it as `isac@runbear.io` in Camofox (in OMP and agy, through the `browser` subagent; in Claude Code and Codex, through the Camofox MCP tools), then read the JWT after the login command exits.
-- Keep the JWT out of process arguments, output, and logs; `~/.cloudflared` is its only store. Pass it through a shell-builtin `printf` into a file descriptor: `--http.config.file` for `promtool`, `curl -K <(printf 'header = "cf-access-token: %s"\n' "$t") <https-url>` for Tempo and any other HTTP API. Do not pass it to `tempo-cli --header` or use `cloudflared access curl`; both put the JWT in a process argument.
+- Pass the JWT via a shell-builtin `printf` into a file descriptor: `--http.config.file` for `promtool`, `curl -K <(printf 'header = "cf-access-token: %s"\n' "$t") <https-url>` for Tempo and any other HTTP API.
 - A redirect to `runbear.cloudflareaccess.com`, an HTML "Cloudflare Access" sign-in page, or a CLI error such as `invalid character '<'` means a missing or expired JWT. A refused login, or a Cloud SQL proxy timeout, means checking `warp-cli status`: Cloud SQL also routes through WARP.
-- Read macOS Keychain items only through the absolute path `/usr/bin/security`. Its Apple signature stays stable across Nix rebuilds, so macOS does not ask for approval again (nix-config ADR 0033).
 
 ## PostgreSQL access
 
@@ -42,10 +41,10 @@ If a proxy is not accepting connections, restart only the affected environment:
 | Agent traces (Langfuse) | `langfuse` | `langfuse api observations list ...` | Retrieve keys from macOS Keychain (see below) |
 | Agent traces (Tempo) | `curl` (Tempo HTTP API) | `curl -sK <(printf 'header = "cf-access-token: %s"\n' "$t") -H 'X-Scope-OrgID: <tenant>' 'https://tempo.runbear.io/api/search?limit=20'` (also `/api/v2/search/tags`, `/api/traces/<trace-id>`) | `$t` is the Access JWT for `https://tempo.runbear.io`. `<tenant>` is `product-prod` for Prod or `product-staging` for Staging; a wrong tenant returns empty results, not an error |
 | Errors & stack traces | `sentry` | `sentry issues list ...` | Authenticate with `skill://sentry-cli-login` when required |
-| Billing & customers | `stripe` | `stripe ...` / `stripe --live ...` | Default is Test. Use `--live` only when investigating Prod |
+| Billing & customers | `stripe` | `stripe ...` / `stripe --live ...` | Default is Test |
 | Secrets & credentials | `op` | `op item get ...` / `op read ...` | Automatic on server Mac via `op` wrapper; manual Keychain sign-in elsewhere |
 | Notion pages, data sources & files | `ntn` | `ntn pages ...` / `ntn datasources ...` / `ntn files ...` / `ntn api v1/...` | Use for all Notion work instead of browser automation or web fetching. Check `ntn whoami`; authenticate with `ntn login` when required. Discover endpoints with `ntn api ls` and read request shapes with `ntn api <path> -X <METHOD> --spec` or `--docs` instead of guessing or fetching web docs |
-| Supabase projects | `supabase` | `supabase projects list --output-format json` / `supabase logs ...` / `supabase db ...` | Authenticate with `supabase login --no-browser` when required; look up a shared Runbear login in 1Password before asking the user. Hosted changes only proceed with `--yes` or `SUPABASE_YES`; never pass either without the user's explicit approval |
+| Supabase projects | `supabase` | `supabase projects list --output-format json` / `supabase logs ...` / `supabase db ...` | Authenticate with `supabase login --no-browser` when required; look up a shared Runbear login in 1Password before asking the user |
 | Cloudflare resources (zones, DNS, Workers, Access, R2, ...) | `cf` | `cf cli search "<task>"`, then `<discovered command> --help`; `cf docs search "<question>"` for documentation | Use `cf` before the Cloudflare dashboard; use the browser only for an operation `cf` cannot perform. Check `cf auth whoami`; authenticate with `cf auth login` when required. Keep search queries anonymous: no names, domains, emails, or IDs |
 
 ### Langfuse credentials
@@ -67,10 +66,6 @@ Pass via `--public-key` / `--secret-key` flags or export as `LANGFUSE_PUBLIC_KEY
 - Never print or commit the master password, session tokens, or plaintext secrets retrieved from 1Password.
 - Shared Runbear service logins live in 1Password rather than in personal accounts; for example, Pylon uses `bear@runbear.io`. Look the item up with `op item list` / `op item get` before asking the user.
 
-### Stripe environment
-- Default CLI invocations run against the testing environment.
-- Never pass `--live` unless explicitly instructed to inspect or operate on production billing data.
-
 ## Cloud infrastructure (GCP & GKE)
 
 ### Google Cloud CLI (`gcloud`)
@@ -86,4 +81,3 @@ Pass via `--public-key` / `--secret-key` flags or export as `LANGFUSE_PUBLIC_KEY
   - `runbear-operation` (or `ops`, `gke-ops`)
   - `runbear-staging`
   - `runbear-prod`
-- **Production Safety Guard**: In the `runbear-prod` context, perform **read-only operations only** (`get`, `describe`, `logs`). Never execute mutating commands (`apply`, `delete`, `patch`, `scale`, `edit`, etc.) without the user's explicit prior approval.

@@ -119,7 +119,7 @@ Current canonical meanings include:
 - baseline practices that OMP's built-in system prompt already states (truthful verification reporting, destructive-action questions, real-surface UI checks): `baseline-practices` (`persistent`, every harness except OMP);
 - implementation discipline that must reach every agent, including subagents (root causes, pre-implementation QA, scoped commits): `implementation-discipline` (`persistent`);
 - temporary resource ledger and cleanup boundary: `temporary-resource-cleanup` (`critical`);
-- Runbear infrastructure, telemetry, and environment routing: `runbear` (`context`);
+- Runbear infrastructure, telemetry, and environment routing: `runbear` (`onDemand`); Runbear secret, production, and CLI safety guards: `runbear-credential-production-safety` (`critical`); local TOTP 2FA workflow: `two-factor-codes` (`onDemand`);
 - Runbear Slack automation identity and permission boundary: `runbear-slack-automation` (`critical`);
 - OMP response style: `response-style` (`personality`, OMP only);
 - public API migration checks: `public-api` (`onDemand`);
