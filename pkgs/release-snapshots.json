@@ -284,24 +284,24 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.130/omo-darwin-arm64",
-          "digest": "sha256:d55c796374903ee39d86d23325a0973193fd9535092aa215d39bbe8d3940a18e",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.135/omo-darwin-arm64",
+          "digest": "sha256:35b54b93fa22c794378d582112c7e93d240a7f6805a589464266aa3d21973a99",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.130/omo-linux-arm64",
-          "digest": "sha256:17fefbf46d7e45b6e669ba7cad84f98696ddb8390b01ea98344bfa743fbd3761",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.135/omo-linux-arm64",
+          "digest": "sha256:adbc6f4d08b427cf439ece03df1157aa7bcf5ec49b8817db00da91678eebd738",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.130/omo-linux-x64",
-          "digest": "sha256:5fc2248245262b014494478da438668d4614a50ea33700e0fe8d97b57bce09e5",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.135/omo-linux-x64",
+          "digest": "sha256:66941eb8a9b2ef42a11cb43282c9e8f63a4d1a287d413159f27efd21feaf21d9",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.130"
+      "tag_name": "v5.1.135"
     },
     "omp": {
       "assets": [
@@ -422,24 +422,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-j6231YJMDJNhkplwmI64KNZ3rHAzW3pMPN3sgW1M5wSFThha+u7EBcooOyMFdWVZqZtuD5PkrByiuB8moR/KcA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.2.0.tgz"
+        "integrity": "sha512-3W5+xBtHxfo2Kampuv9TPW28LGHTXcrZ6u35JP7Oh8s8pFAdlgVlfGdX1EAtOU1urSsaehli1FxaUIGdg9fJfg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.4.0.tgz"
       },
-      "version": "69.2.0"
+      "version": "69.4.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-9EgbypGXv/Sfv1+449ZNyqNJ29nAgAVtAb8vZxf9/ralb/V4VXq+fJP8If/FSvNg3pVLEyHtnRdwqaF30VMbqA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.2.0.tgz"
+        "integrity": "sha512-kcLLRLamtxYbbgh/np6UgusTfvDhhzphb0Krfe9/qCG4wF0mQ13ifhGILyGvx+lltJiSWtXFWTqveOe60SW25w==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.4.0.tgz"
       },
-      "version": "69.2.0"
+      "version": "69.4.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-mOsXgOFMk4Tczwc/NlENEMcavzR6SIm5i02RLnsLa7r9vFbGcNJWjZdJgifDIoWp/PxViNnjtpvezsTEz/X+Rg==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.2.0.tgz"
+        "integrity": "sha512-qloj/bjAnPUQri81VljS+8nej72yJT3SHII7ehfwYoDXgcpTU/adoaSwWZMfcYHoJnc+79x+aSAvZIsbZHH1LQ==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.4.0.tgz"
       },
-      "version": "69.2.0"
+      "version": "69.4.0"
     }
   },
   "schema": 1
