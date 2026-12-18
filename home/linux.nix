@@ -21,10 +21,12 @@ let
   herdrCoreStart = pkgs.writeShellScript "herdr-core-start" ''
     set -u
 
-    export PATH=${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/bin:/bin
+    # Wake the core with `server status`, never `server start`: an explicit
+    # start adopts this caller's environment for every terminal, while a wake
+    # makes the core capture the user's login-shell environment itself.
     unset SSH_CONNECTION SSH_CLIENT SSH_TTY
 
-    status_json=$(${timeout} -k 5 30 ${herdrCoreBin} server start --json) || exit 1
+    status_json=$(${timeout} -k 5 30 ${herdrCoreBin} server status --json) || exit 1
     running=$(printf '%s\n' "$status_json" | ${jq} -r '.version // empty')
     pid=$(printf '%s\n' "$status_json" | ${jq} -r '.pid // empty')
     exe=""

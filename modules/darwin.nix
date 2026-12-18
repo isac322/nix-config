@@ -494,6 +494,10 @@ in
     LC_ALL = "ko_KR.UTF-8";
   };
 
+  # Homebrew-only commands (`brew`, `orb`, `orbctl`, `orca`) on every shell's
+  # PATH, after the Nix profiles so a Homebrew binary never shadows a Nix one.
+  environment.systemPath = lib.mkOrder 1100 [ "/opt/homebrew/bin" ];
+
   # Apple's 100-macos.conf accepts client locale variables, but accepting them
   # alone leaves the result dependent on the connecting machine. Set the Mac's
   # own UTF-8 locale for every sshd child; SetEnv deliberately wins over

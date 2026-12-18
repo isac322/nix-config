@@ -447,11 +447,12 @@ let
   herdrCoreStart = pkgs.writeShellScript "herdr-core-start" ''
     set -u
 
-    # Start or refresh herdr-core inside the logged-in Aqua session with the
-    # server's full PATH rather than letting the first incoming non-login SSH
-    # `hc connect` spawn it inside sshd's minimal environment.
-    export PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
-    export SSH_AUTH_SOCK=${lib.escapeShellArg "${config.programs.gpg.homedir}/S.gpg-agent.ssh"}
+    # Wake or refresh herdr-core from the logged-in Aqua session rather than
+    # letting the first incoming SSH `hc connect` start it outside that session.
+    # Wake it with `server status`, never `server start`: an explicit start
+    # adopts this caller's environment (sudo/activation variables) for every
+    # terminal, while a wake makes the core capture the user's login-shell
+    # environment itself. The core picks SSH versus launchd from SSH_*.
     unset SSH_CONNECTION SSH_CLIENT SSH_TTY
 
     jq=${lib.getExe pkgs.jq}
@@ -468,9 +469,9 @@ let
       [ -n "$a" ] && [ "$a" = "$b" ]
     }
 
-    status_json=$(${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server start --json) || exit 1
-    IFS=$'\t' read -r running pid live holder_pid < <(
-      printf '%s\n' "$status_json" | "$jq" -r '[.version // "", (.pid // "" | tostring), (.live // 0 | tostring), (.holder.pid // "" | tostring)] | join("\t")'
+    status_json=$(${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server status --json) || exit 1
+    IFS=$'\t' read -r running pid holder_pid < <(
+      printf '%s\n' "$status_json" | "$jq" -r '[.version // "", (.pid // "" | tostring), (.holder.pid // "" | tostring)] | join("\t")'
     )
     comm=""
     if [ -n "$pid" ]; then
@@ -484,13 +485,6 @@ let
     if [ "$running" = "$installed" ] \
       && same_file "$comm" "$active" \
       && { [ -z "$holder_pid" ] || same_file "$holder_comm" "$active"; }; then
-      exit 0
-    fi
-
-    if [ "$live" = "0" ] && [ -n "$holder_pid" ] && ! same_file "$holder_comm" "$active"; then
-      echo "herdr-core-start: replacing idle pre-bundle holder (''${holder_comm:-unknown}) with ${herdrCoreActiveExe}." >&2
-      ${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server stop --json >/dev/null || true
-      ${timeout} -k 5 30 ${lib.escapeShellArg herdrCoreCurrentExe} server start --json >/dev/null
       exit 0
     fi
 
