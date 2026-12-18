@@ -3,6 +3,11 @@
 # set), so sessions outside Herdr neither spawn `herdr-veil mcp` nor see its
 # skill or tool.
 #
+# Callers that never ran `.zshenv` (`hc run claude` inherits herdr-core's saved
+# environment, launchd services) lack the proxy credentials, so fall back to
+# `~/.config/agents/env.sh` only when ANTHROPIC_BASE_URL is absent from the
+# process environment; an explicitly set (even empty) value wins.
+#
 # The script runs under /bin/sh and execs the real binary directly so on macOS
 # no non-platform executable sits in front of `claude` and TCC still charges
 # `claude`'s own grant.
@@ -19,6 +24,11 @@ writeTextFile {
   executable = true;
   text = ''
     #!/bin/sh
+    if [ -z "''${ANTHROPIC_BASE_URL+set}" ] \
+      && [ -n "''${HOME:-}" ] && [ -r "$HOME/.config/agents/env.sh" ]; then
+      . "$HOME/.config/agents/env.sh"
+    fi
+
     if [ -z "''${HC_TERMINAL_ID:-}" ]; then
       exec "${target}" "$@"
     fi
