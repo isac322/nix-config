@@ -1,5 +1,5 @@
 {
-  "beardriveChecksums": "146750f1ee1e40308b0cb2e32c12634ae6e04c54beea529b9dcc29c72a41dfaf  beardrive_0.20.1_darwin_amd64.tar.gz\n482bf65b9a038d8f7dcb4c7c459243ec635b0bcdeb26c5ac8b6cc4ac8d7e9d12  beardrive_0.20.1_darwin_arm64.tar.gz\ndeb0dfb883bf077244587c834f0a86ca12b590c4e58417bee609aebe394820ec  beardrive_0.20.1_linux_amd64.tar.gz\nea3cb486d8e92e066475853c86c6d378b61329242abe5d53ddc31d32cef5adc0  beardrive_0.20.1_linux_arm64.tar.gz\n",
+  "beardriveChecksums": "77a9409c2318032379588305f5c4df4fcc40a2e586546e7a6977ba50f10213cc  beardrive_0.21.0_darwin_amd64.tar.gz\nd2c8d330f7d7ed4ba719fd8e6a55b114b30c45d7a216b05c2502dbae9570e14e  beardrive_0.21.0_darwin_arm64.tar.gz\nb1b4970f1b7b762ddee3fe36ae031eeed80ec4934464b03431564bfaec79f04f  beardrive_0.21.0_linux_amd64.tar.gz\nb07e25e958172387d2b74bcbd4f3bf37cbee3066b8b66e3144e92ef31fcedbdd  beardrive_0.21.0_linux_arm64.tar.gz\n",
   "npmSourceOverrides": {
     "piCodegraph": {}
   },
@@ -284,46 +284,46 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.142/omo-darwin-arm64",
-          "digest": "sha256:d51200d83cae8c2288fc083d07c6aa63aa24506de31facd3ebb13acf738cd089",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.148/omo-darwin-arm64",
+          "digest": "sha256:39a4f0443d5b03696e1e057649c0dee9f4f6ee14d044de2545d6c96b094789c5",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.142/omo-linux-arm64",
-          "digest": "sha256:b4c06af88e57ce90f1da949a5941cff6b46b0dc6bc64a9cb8964b5a0691e2d5c",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.148/omo-linux-arm64",
+          "digest": "sha256:1247220d6a253ee133d570f69b208e398ae01d9e60526aef7ea2ed4a14ff000a",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.142/omo-linux-x64",
-          "digest": "sha256:7b28cf5b388c1c2642e17ea969894e9c82b7ebba3fe25c785557224d866dbab5",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.148/omo-linux-x64",
+          "digest": "sha256:892854082ea288d3924fac447e567d8206d51448401de1436358aa30e13d08cf",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.142"
+      "tag_name": "v5.1.148"
     },
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-darwin-arm64",
-          "digest": "sha256:76f34ddc48efe4e11a209a64fab5ee81e74e7307fe3391da0694637fa9d7d507",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.1/omp-darwin-arm64",
+          "digest": "sha256:7aa89b610053a585e8b5771dd8c7df030a17fb1c121d2650b0fd76628f03f011",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-linux-musl-arm64",
-          "digest": "sha256:ec09a2d306e754ef25b5848216e5fdd9d5ab49baf7672b7426285baa3de96a1c",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.1/omp-linux-musl-arm64",
+          "digest": "sha256:0d0ca86ea9b00a0465d79ede3a6e930158b547ffd8b584154263d265f413adcd",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-linux-musl-x64",
-          "digest": "sha256:796862f329c2b8af3214fc1b56d3e6d082fa016a626fa864e337220c2a262ada",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.1/omp-linux-musl-x64",
+          "digest": "sha256:b09fc056b095feafc80ec7fdd1ed69c32d1def10825be4325683b6ce7e0b054a",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.7.1"
+      "tag_name": "v19.8.1"
     },
     "posthog": [
       {
@@ -422,24 +422,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-3W5+xBtHxfo2Kampuv9TPW28LGHTXcrZ6u35JP7Oh8s8pFAdlgVlfGdX1EAtOU1urSsaehli1FxaUIGdg9fJfg==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.4.0.tgz"
+        "integrity": "sha512-vMyrY3oaeFOCaX4/cD8x1wAk3tZlJhaO8/m5raEfOCN4nYaMws/Qy9h5c2iDtrxIM1mhKiPCUie+liHIAoIOow==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.5.0.tgz"
       },
-      "version": "69.4.0"
+      "version": "69.5.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-kcLLRLamtxYbbgh/np6UgusTfvDhhzphb0Krfe9/qCG4wF0mQ13ifhGILyGvx+lltJiSWtXFWTqveOe60SW25w==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.4.0.tgz"
+        "integrity": "sha512-HfKIhHzgIgw2o4w5eHC8qq36fyJg4VJCwfsBikaeenDSdEZuX3qJNWzDl+wamEHvYqeZg6BOy3TKTsbLvVw5dA==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.5.0.tgz"
       },
-      "version": "69.4.0"
+      "version": "69.5.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-qloj/bjAnPUQri81VljS+8nej72yJT3SHII7ehfwYoDXgcpTU/adoaSwWZMfcYHoJnc+79x+aSAvZIsbZHH1LQ==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.4.0.tgz"
+        "integrity": "sha512-O2UpbCzcEO2ehbUe+3lCzysd3C8IH7xytRVCFnZ3tkekZufQJbvnE5m0VuAZ4UKoIaTWQ1nPWPC3H7HiMObsqA==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.5.0.tgz"
       },
-      "version": "69.4.0"
+      "version": "69.5.0"
     }
   },
   "schema": 1

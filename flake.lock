@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1797483052,
-        "narHash": "sha256-XfFdgjnMTf3HTL1+FBV3trIMt+irY6sYOrIneFugCKQ=",
+        "lastModified": 1797540222,
+        "narHash": "sha256-NhFLvc1aKhQ3OzvJW0MKN8/EjzCP92ZBeaW496d3BQo=",
         "ref": "refs/heads/main",
-        "rev": "41b825595e43864ff815e918d1b6d108ea8af6f2",
+        "rev": "f12d4da2d7fb982bbdb2732723257ff1b37f6029",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797460837,
-        "narHash": "sha256-ybO2Sj/n93v3S4eIIhEkPnSZAx00gUP9/7yk7UqTYcE=",
+        "lastModified": 1797560150,
+        "narHash": "sha256-NFTqjpr0E7ujgNrjI2cqhcU2JgM5c0zSfAv4pRrFK44=",
         "ref": "refs/heads/master",
-        "rev": "0a7e36a674b8c9eca175cfac48331ae3c1078768",
+        "rev": "87897769d249586853732804463d7932d8b5fcde",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797521904,
-        "narHash": "sha256-PcXOb2zBDJxLJ4kaf2j17i8onbwrrATsVWan+h7Ro9w=",
+        "lastModified": 1797557705,
+        "narHash": "sha256-e2R5BZATtWHg7QENGqJI+qy+K1e/5ET0kOIKnAdA5C4=",
         "ref": "refs/heads/main",
-        "rev": "c4e8ace6101d33025a047676096752e8d470cc74",
+        "rev": "e27f603ee6259fd7a7bc1429b9006a1bb3f16bca",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -475,10 +475,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797480587,
-        "narHash": "sha256-oJS9wgbwopFNIeUPD0j0g/+32r4wIsyfgfb4TVJ682s=",
+        "lastModified": 1797564662,
+        "narHash": "sha256-9/Y/FlNiczRYAOxzyIcP5vq/70YDsqHHlS58wmIaEAY=",
         "ref": "refs/heads/main",
-        "rev": "9cd078b55b3ccb3175aac1c05ed0d8735474f5fa",
+        "rev": "453ab5ccc52ee1f2625697c85b4d6b839d27c66d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
