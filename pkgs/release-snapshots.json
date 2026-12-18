@@ -232,24 +232,24 @@
     "joern": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.713/joern-cli-macos-arm64.zip",
-          "digest": "sha256:7dae4502cca5f518bc878183ed7a2dd1073ea422d2e81994d2d36f03530708a6",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.714/joern-cli-macos-arm64.zip",
+          "digest": "sha256:b6927c42e0c897cb1e0240d9dbc7311ab7f46d55fef694374cd5db01dd90fe80",
           "name": "joern-cli-macos-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.713/joern-cli-linux-arm64.zip",
-          "digest": "sha256:ce8ac59ae43bf90b48d23254c9017d5eeb48a4d9352ca6cfe017cc42f552994f",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.714/joern-cli-linux-arm64.zip",
+          "digest": "sha256:fbf33a2b4bb2ff36c750b691d8ca216064e9b4b1ef51e473edc210f964baaf43",
           "name": "joern-cli-linux-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.713/joern-cli-linux-x86_64.zip",
-          "digest": "sha256:e87c3621db214518d22dea23604408bb088998be176f7dd70caa7e22cefb0928",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.714/joern-cli-linux-x86_64.zip",
+          "digest": "sha256:a387de63ce3246f5ef928db50fc075d398813c1d36438b1d8c677d3a1c695995",
           "name": "joern-cli-linux-x86_64.zip"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v4.0.713"
+      "tag_name": "v4.0.714"
     },
     "langfuse": {
       "dependencies": {},
