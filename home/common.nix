@@ -453,6 +453,7 @@ in
     ./github-nix-access-token.nix
     ./herdr-keep.nix
     ./herdr-veil.nix
+    ./runbear-pam.nix
   ];
 
   # agy's main agent sees the same services as Claude Code. Camofox belongs to
