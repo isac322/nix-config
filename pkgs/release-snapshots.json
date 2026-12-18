@@ -1,5 +1,5 @@
 {
-  "beardriveChecksums": "77a9409c2318032379588305f5c4df4fcc40a2e586546e7a6977ba50f10213cc  beardrive_0.21.0_darwin_amd64.tar.gz\nd2c8d330f7d7ed4ba719fd8e6a55b114b30c45d7a216b05c2502dbae9570e14e  beardrive_0.21.0_darwin_arm64.tar.gz\nb1b4970f1b7b762ddee3fe36ae031eeed80ec4934464b03431564bfaec79f04f  beardrive_0.21.0_linux_amd64.tar.gz\nb07e25e958172387d2b74bcbd4f3bf37cbee3066b8b66e3144e92ef31fcedbdd  beardrive_0.21.0_linux_arm64.tar.gz\n",
+  "beardriveChecksums": "49d1f21592cb18a5b509a683949f10ea0a13e8695b0ccbc69978bfcfa14c2de4  beardrive_0.23.0_darwin_amd64.tar.gz\n542393c50d3b007560f37c6ca16b13701a16c4dfa37b210f078f2e1a3bbc4403  beardrive_0.23.0_darwin_arm64.tar.gz\n9517990e157e741dc012f854ba0097d0b7fe1f4579e0b8de233ed6417615e3b8  beardrive_0.23.0_linux_amd64.tar.gz\nf62e7ea5cead002986e6d96c5fe8cb6fbca877d9f69c59c11515e6ac163b3223  beardrive_0.23.0_linux_arm64.tar.gz\n",
   "npmSourceOverrides": {
     "piCodegraph": {}
   },
@@ -89,11 +89,11 @@
     },
     "cf": {
       "draft": false,
-      "hash": "sha256-jfNIYcQX8wjl95pFSoJY5glhzVMoSB6myfqDED9EnoM=",
-      "pnpmDepsHash": "sha256-a7XVbXtHBFxu/qfU6XIHuEVOO2j37iISoBi7RhdjN/8=",
+      "hash": "sha256-WvUeuXhM+aQCnUXajCuKSUecZjvjpNrw5XR6pmxLU1M=",
+      "pnpmDepsHash": "sha256-89Wn2NfU3qSH2t/m54T9TAnApEpYKNsbGRrqdVX2/Rg=",
       "prerelease": false,
-      "tag_name": "cf@1.1.0",
-      "version": "1.1.0"
+      "tag_name": "cf@1.2.0",
+      "version": "1.2.0"
     },
     "deskpad": {
       "assets": [
@@ -284,24 +284,24 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.151/omo-darwin-arm64",
-          "digest": "sha256:8a554ea6771ef736ddd802976c02e550f4ded5eef4fc56804de512fabc5f23b1",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.154/omo-darwin-arm64",
+          "digest": "sha256:6f53e55123d4c49db17b8aad6c834eb5e0de7506421af47f9a838edacdef529f",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.151/omo-linux-arm64",
-          "digest": "sha256:f8c88e465aaae5e6a45d381a65b0fb5b7c08647906f06cc5429458984179266e",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.154/omo-linux-arm64",
+          "digest": "sha256:ec2a8fb3e5957238f79c03700e41321e4e609fe1dd4814abb2bd61186c2688e3",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.151/omo-linux-x64",
-          "digest": "sha256:d38eb9bd7dd9cfc1a633be401e09514a64d801dadfd2cc03f8d0097a929120dc",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.154/omo-linux-x64",
+          "digest": "sha256:11736076d869e35d5e8dd08933436f16c7c884eb9d00a3f1ec6e973d544a5188",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.151"
+      "tag_name": "v5.1.154"
     },
     "omp": {
       "assets": [
