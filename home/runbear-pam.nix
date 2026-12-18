@@ -214,11 +214,9 @@ let
         if not re.match(rb"^---\r?\n.*?^name:\s*pam-access\b", content, re.MULTILINE | re.DOTALL):
             return
 
-        cache_path = os.path.join(home_dir, ".cache", "runbear", "pam-access-SKILL.md")
         targets = [
             os.path.join(home_dir, ".agents", "skills", "pam-access", "SKILL.md"),
             os.path.join(home_dir, ".claude", "skills", "pam-access", "SKILL.md"),
-            cache_path,
         ]
 
         for dst in targets:
@@ -230,11 +228,6 @@ let
                 except OSError:
                     matches = False
             if matches:
-                if dst == cache_path and not dry_run:
-                    try:
-                        os.utime(dst, None)
-                    except OSError:
-                        pass
                 continue
             if dry_run:
                 print(f"[dry-run] sync pam-access SKILL.md -> {dst}")
