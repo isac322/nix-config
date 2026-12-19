@@ -190,12 +190,13 @@ let
     ) sshAudit.sshdSettings
   );
 
-  # `nix-collect-garbage --delete-older-than` only ages out Nix profiles (`system-*`,
-  # `per-user/root/*`). Indirect roots registered in `/nix/var/nix/gcroots/auto` by
-  # `nix build` or `darwin-rebuild build` (`result`, `result-*`, `/tmp/*`, `/private/tmp/*`)
-  # remain live forever while their target symlink exists on disk, and running as
-  # root skips `/Users/<primaryUser>/.local/state/nix/profiles`. Prune both before
-  # running `nix-collect-garbage`.
+  # `nix-collect-garbage --delete-old` only prunes Nix profiles (`system-*`,
+  # `per-user/root/*`), keeping each profile's active generation. Indirect roots
+  # registered in `/nix/var/nix/gcroots/auto` by `nix build` or `darwin-rebuild build`
+  # (`result`, `result-*`, `/tmp/*`, `/private/tmp/*`) remain live forever while their
+  # target symlink exists on disk, and running as root skips
+  # `/Users/<primaryUser>/.local/state/nix/profiles`. Prune both before running
+  # `nix-collect-garbage`.
   nixGc = pkgs.writeShellScript "nix-gc" ''
     set -euo pipefail
 
@@ -209,7 +210,7 @@ let
         /tmp/* | /private/tmp/* | */result | */result-*)
           if [ ! -L "$target" ]; then
             /bin/rm -f "$root"
-          elif [ -n "$(/usr/bin/find "$target" -maxdepth 0 -mtime +3 2>/dev/null)" ]; then
+          elif [ -n "$(/usr/bin/find "$target" -maxdepth 0 -mmin +1440 2>/dev/null)" ]; then
             /bin/rm -f "$target" "$root"
           fi
           ;;
@@ -223,11 +224,11 @@ let
         case "$profile" in
           *-link) continue ;;
         esac
-        ${pkgs.nix}/bin/nix-env --profile "$profile" --delete-generations 3d || true
+        ${pkgs.nix}/bin/nix-env --profile "$profile" --delete-generations old || true
       done
     fi
 
-    exec ${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 3d
+    exec ${pkgs.nix}/bin/nix-collect-garbage --delete-old
   '';
 in
 {
@@ -271,7 +272,7 @@ in
   #
   # nix-darwin's built-in `nix.gc.automatic` is unavailable because `nix.enable = false`
   # is enforced by Determinate Nix (see docs/decisions/0003-determinate-owns-nix-on-macos.md).
-  # We define a dedicated launchd daemon to prune system generations older than 3 days,
+  # We define a dedicated launchd daemon to drop all non-current generations (keeping only the active one),
   # dropping stale GC roots so unreferenced store paths can be reclaimed.
   #
   # Automated store optimisation (`nix-store --optimise` via launchd) is deliberately
