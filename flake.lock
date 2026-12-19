@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797647536,
-        "narHash": "sha256-ty8WIk1tRub+37Qdu8nstVaBclqy3rf0eyP25NqaOsg=",
+        "lastModified": 1797669654,
+        "narHash": "sha256-pyy+qw8o61uUI7woo+DRJ4d16zjMU6Jtr/XWBZPFHds=",
         "ref": "refs/heads/main",
-        "rev": "28f5b646621cecfd9b632d0064ca1f1bd9cb5076",
+        "rev": "46fe6de8d5e75961bf8c950f2b6126ca9044c7a6",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797654968,
-        "narHash": "sha256-h08YA2cjM8vuHrilpfy0pElgF+sleyO4tg/0AeLjbFE=",
+        "lastModified": 1797673239,
+        "narHash": "sha256-NWKFV0ZldL28sVD3VtExf3woUAgvxLBnt3+BWFI80ZQ=",
         "ref": "refs/heads/main",
-        "rev": "556c16fbbf65fad13c359d1009e64dab0f280e8d",
+        "rev": "2e706c66d91674e7c2fb5de9dcfa934e5549c054",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "556c16fbbf65fad13c359d1009e64dab0f280e8d",
+        "rev": "2e706c66d91674e7c2fb5de9dcfa934e5549c054",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -614,10 +614,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1797580610,
-        "narHash": "sha256-yTvztENzFoHl44aZNdsOdNxVQ5RQfOhcO7C7+hGAviA=",
+        "lastModified": 1797666009,
+        "narHash": "sha256-gPhZtT84P9Pfr4iiGoQPn3jgxgXrdl/mejqc9wBjgiU=",
         "ref": "master",
-        "rev": "7fa794cf6ea35b7d64455be9972fdd967d5748d5",
+        "rev": "de366177c8e99842f0abb5cc74fcff8dadda5e9e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
