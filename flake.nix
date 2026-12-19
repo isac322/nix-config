@@ -269,7 +269,6 @@
             config.allowUnfreePredicate =
               pkg:
               builtins.elem (nixpkgs.lib.getName pkg) [
-                "omo"
                 "sentry"
                 "grok-cli"
               ];
@@ -294,7 +293,6 @@
             supabase-cli
             argocd
             omp-bin
-            omo
             grok-cli
             tempo-cli
             cf

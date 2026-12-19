@@ -688,10 +688,6 @@ in
     pkgs.herdr-core
   ]
   ++ [
-    # OmO Native (`omo`), the standalone OmO agent harness, from its official
-    # release binaries rather than the `bun add -g omo-ai` install path.
-    pkgs.omo
-
     # Deterministic destination routing and artifact validation for coding-agent
     # writing drafts. It never initializes or synchronizes external destinations.
     pkgs.jevify-writing

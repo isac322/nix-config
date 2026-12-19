@@ -604,16 +604,6 @@ def snapshot_tasks(previous_releases: dict[str, Any]) -> dict[str, Callable[[], 
         ),
         "langfuse": lambda: npm_latest("langfuse-cli", include_dependencies=True),
         "ntn": lambda: ntn_release(previous_releases.get("ntn")),
-        "omo": latest(
-            "omo",
-            "code-yeongyu/oh-my-openagent",
-            "v",
-            lambda _version: [
-                "omo-darwin-arm64",
-                "omo-linux-arm64",
-                "omo-linux-x64",
-            ],
-        ),
         "omp": latest(
             "omp",
             "can1357/oh-my-pi",
