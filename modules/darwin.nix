@@ -275,10 +275,12 @@ in
   # We define a dedicated launchd daemon to drop all non-current generations (keeping only the active one),
   # dropping stale GC roots so unreferenced store paths can be reclaimed.
   #
-  # Automated store optimisation (`nix-store --optimise` via launchd) is deliberately
-  # omitted on macOS: background hardlinking on APFS during active builds risks Nix
-  # store corruption (NixOS/nix#14599). Store optimisation should be run manually
-  # when the system is idle.
+  # Store optimisation (`nix-store --optimise`) must NOT be run on macOS, either
+  # automatically or manually: besides the APFS store-corruption risk during active
+  # builds (NixOS/nix#14599), replacing executable inodes with `/nix/store/.links`
+  # hard links invalidates `syspolicyd`'s `ExecPolicy` cache and triggers mass
+  # `AppleSystemPolicy` execution blocks/hangs (nix-darwin#1307), even when run
+  # manually while no Nix builds are active.
   launchd.daemons.nix-gc = {
     command = "${nixGc}";
     serviceConfig = {
