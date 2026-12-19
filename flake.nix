@@ -392,7 +392,6 @@
           hostname = "bhyoo-macbook-pro";
           role = "server";
           extraModules = [ (import ./modules/borg-backup.nix { platform = "darwin"; }) ];
-          extraHomeModules = [ ./hosts/bhyoo-macbook-pro/home.nix ];
         };
       };
 
