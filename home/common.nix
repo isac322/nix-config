@@ -828,6 +828,9 @@ in
     # home/darwin.nix; nobody has asked for it away from a Mac.
     pkgs.actionlint
 
+    # Interactive disk-usage analyzer alongside `dust` and `duf`.
+    pkgs.dua
+
     # The 1Password CLI is on every machine, including headless servers. `op` is
     # a standalone binary and can use a service-account token without the desktop
     # app.
