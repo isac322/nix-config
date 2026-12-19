@@ -51,24 +51,24 @@
     "bun": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-aarch64.zip",
-          "digest": "sha256:b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10",
+          "browser_download_url": "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip",
+          "digest": "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67",
           "name": "bun-darwin-aarch64.zip"
         },
         {
-          "browser_download_url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64.zip",
-          "digest": "sha256:18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84",
+          "browser_download_url": "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64.zip",
+          "digest": "sha256:24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159",
           "name": "bun-linux-aarch64.zip"
         },
         {
-          "browser_download_url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip",
-          "digest": "sha256:94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb",
+          "browser_download_url": "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip",
+          "digest": "sha256:a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e",
           "name": "bun-linux-x64.zip"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "bun-v1.4.5"
+      "tag_name": "bun-v1.5.0"
     },
     "camoufox": {
       "assets": [
@@ -122,24 +122,24 @@
     "grok": {
       "assets": [
         {
-          "browser_download_url": "https://x.ai/cli/grok-1.0.112-macos-aarch64.zst",
-          "digest": "sha256:e6e77d31d8bd049387d4697b14f44b1313eea58c5c5e73a817fd974c91cdeee3",
+          "browser_download_url": "https://x.ai/cli/grok-1.0.116-macos-aarch64.zst",
+          "digest": "sha256:502070569458b6b45a6e5ae79865e342686cf93e0af0eaef749167a8d515f7e4",
           "name": "grok-macos-aarch64.zst"
         },
         {
-          "browser_download_url": "https://x.ai/cli/grok-1.0.112-linux-aarch64.zst",
-          "digest": "sha256:49c291b0de50610e531328a4babcf4ccf3cdfc515b5895d0542ca75653d43400",
+          "browser_download_url": "https://x.ai/cli/grok-1.0.116-linux-aarch64.zst",
+          "digest": "sha256:b15edc3cea94037cfb0804fa295c76c3b044690d7e78daca3b7f6bb4e512caeb",
           "name": "grok-linux-aarch64.zst"
         },
         {
-          "browser_download_url": "https://x.ai/cli/grok-1.0.112-linux-x86_64.zst",
-          "digest": "sha256:ede13c7b31361b31a1151747810c4df2d3e577d55de46464863ca03c4f8df521",
+          "browser_download_url": "https://x.ai/cli/grok-1.0.116-linux-x86_64.zst",
+          "digest": "sha256:44d281d1f64afc1f877db908403bcf51edeac501f828d6f293d572dc33581233",
           "name": "grok-linux-x86_64.zst"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v1.0.112"
+      "tag_name": "v1.0.116"
     },
     "herdrApp": {
       "assets": [
@@ -284,46 +284,46 @@
     "omo": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.154/omo-darwin-arm64",
-          "digest": "sha256:6f53e55123d4c49db17b8aad6c834eb5e0de7506421af47f9a838edacdef529f",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.155/omo-darwin-arm64",
+          "digest": "sha256:8062ce4ab5d823771df165f9dc028801453c71cce6ceace29c44eca2a1a9ba97",
           "name": "omo-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.154/omo-linux-arm64",
-          "digest": "sha256:ec2a8fb3e5957238f79c03700e41321e4e609fe1dd4814abb2bd61186c2688e3",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.155/omo-linux-arm64",
+          "digest": "sha256:7f56705ed646617f2c8d957c17ae37c0bacad8a51ad036973d128ff4127aed52",
           "name": "omo-linux-arm64"
         },
         {
-          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.154/omo-linux-x64",
-          "digest": "sha256:11736076d869e35d5e8dd08933436f16c7c884eb9d00a3f1ec6e973d544a5188",
+          "browser_download_url": "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v5.1.155/omo-linux-x64",
+          "digest": "sha256:cedba1133378c687b6ba43c55569943adc9aaa3066a690fc828a238016a7cf1c",
           "name": "omo-linux-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v5.1.154"
+      "tag_name": "v5.1.155"
     },
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.2/omp-darwin-arm64",
-          "digest": "sha256:61591508ef698dbf9c6c1a88873187a98c7ad61d0874bab2812cdb2e7ca4e943",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.3/omp-darwin-arm64",
+          "digest": "sha256:50354d1121e3ee41b79b9144f11917e7449c6325a7b8aa614c7ee14a59365815",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.2/omp-linux-musl-arm64",
-          "digest": "sha256:1b79e5fbfdb32e717db992144b8b70872602927e4fc8b269b55d1e216ac4c48a",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.3/omp-linux-musl-arm64",
+          "digest": "sha256:564fb605561d52347645dceec4a063abbfeb043b801e57ca78c706c939e931fa",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.2/omp-linux-musl-x64",
-          "digest": "sha256:f83cfdd0c9e9fc5dbbe5418db167f3b7111bf334fe9f46eedf6118058c2e47e4",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.3/omp-linux-musl-x64",
+          "digest": "sha256:3a70d7efd28a3e8e7e08f24a1c55f2f55ec8f3a62f4d4aa52e5035cf1b4a93ac",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.8.2"
+      "tag_name": "v19.8.3"
     },
     "posthog": [
       {
@@ -379,24 +379,24 @@
     "slack": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.16.0/slack_cli_4.16.0_macOS_arm64.tar.gz",
-          "digest": "sha256:8042a77a7fe7a71621a426b11113c1db47d146f90a61525c653861797bfe9766",
-          "name": "slack_cli_4.16.0_macOS_arm64.tar.gz"
+          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.17.0/slack_cli_4.17.0_macOS_arm64.tar.gz",
+          "digest": "sha256:c97fe66080a2e93c9b62a6cee0bd59139e943573bd1e4ba5b2fad685c266b7df",
+          "name": "slack_cli_4.17.0_macOS_arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.16.0/slack_cli_4.16.0_linux_arm64.tar.gz",
-          "digest": "sha256:8728f5c0a16d8c6ff6f9963bf2166dbe3df3ee06971a7ef4a8c658073db3b308",
-          "name": "slack_cli_4.16.0_linux_arm64.tar.gz"
+          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.17.0/slack_cli_4.17.0_linux_arm64.tar.gz",
+          "digest": "sha256:65ebbae420d8fe1ab8dbfb77204a9742453c052f7b110353174b6d0927869505",
+          "name": "slack_cli_4.17.0_linux_arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.16.0/slack_cli_4.16.0_linux_amd64.tar.gz",
-          "digest": "sha256:b18170ee1b76b3650f2640790965a5d5b8c5339a04dc6103c7666341d8dc050c",
-          "name": "slack_cli_4.16.0_linux_amd64.tar.gz"
+          "browser_download_url": "https://github.com/slackapi/slack-cli/releases/download/v4.17.0/slack_cli_4.17.0_linux_amd64.tar.gz",
+          "digest": "sha256:989e059911e5862a1c6587066788bea6bf4f745e5899356f49f25158bb43f078",
+          "name": "slack_cli_4.17.0_linux_amd64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v4.16.0"
+      "tag_name": "v4.17.0"
     },
     "supabase": {
       "assets": [
@@ -422,24 +422,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-vMyrY3oaeFOCaX4/cD8x1wAk3tZlJhaO8/m5raEfOCN4nYaMws/Qy9h5c2iDtrxIM1mhKiPCUie+liHIAoIOow==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.5.0.tgz"
+        "integrity": "sha512-2mtE+jSwW8YwErU0p+juRgZ2mOaRgK7XuJme8p5ta8kQsRRb4L7P3s+Gi7xVcWCLqtThEcAMcYLja+PgwlMCLQ==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.5.1.tgz"
       },
-      "version": "69.5.0"
+      "version": "69.5.1"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-HfKIhHzgIgw2o4w5eHC8qq36fyJg4VJCwfsBikaeenDSdEZuX3qJNWzDl+wamEHvYqeZg6BOy3TKTsbLvVw5dA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.5.0.tgz"
+        "integrity": "sha512-7q10ZUurE4qjjKrgNfY8CK5j5/3b0vOdAnYy+y0GSPPxFEb9iA1dk1sFLVlDtU2x2upf5A3Hc2+1DVlc6GlD0g==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.5.1.tgz"
       },
-      "version": "69.5.0"
+      "version": "69.5.1"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-O2UpbCzcEO2ehbUe+3lCzysd3C8IH7xytRVCFnZ3tkekZufQJbvnE5m0VuAZ4UKoIaTWQ1nPWPC3H7HiMObsqA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.5.0.tgz"
+        "integrity": "sha512-qW6C39r8mLlzYqc6R3VSkYaigu07RA9t8hMDLgfqTSD29MMkMvck80+uuGLkE5s2h4sYgEpXx1IIkuc6i07Snw==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.5.1.tgz"
       },
-      "version": "69.5.0"
+      "version": "69.5.1"
     }
   },
   "schema": 1
