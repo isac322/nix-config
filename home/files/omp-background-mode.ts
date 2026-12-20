@@ -66,7 +66,7 @@ const BUILTIN_OMP_TOOLS: Record<string, true> = {
 // - `openai/codex` (`219674a394f68f29af6b2a10225c5bd176c9b74c`) `codex-rs/models-manager/models.json` (`slug: "gpt-6.2-sol"`, identical for `gpt-6.2-astra`; `instructions_template`): the last `# Autonomy and persistence` paragraph, `## Writing style` without the unsolicited-recommendations clause, the first and last `## Final answer` paragraphs, the second through fourth `# Rules for getting work done` paragraphs, `# Coding Style` without `(c)`, and the last `# Other instructions:` bullet
 // - the same commit (`slug: "gpt-6.3-astra"`, `model_messages.instructions_template`): `## Writing style`, `## Final answer`, `## Writing for others`, `# Rules for getting work done` without the shell-naming paragraph, `# Completing the user's task`, and `# Autonomy and persistence` without the paragraph that waives approval for exceptions in Markdown and skill files. `## Intermediate commentary` and `# When to ask for permission` stay out because they conflict with OMP's progress model and our approval guards.
 // - the former `isac-decision-brief` skill (DBR-06, DBR-07, DBR-09, now kept only here for GPT `/bg`)
-// - `## Analysis and reporting`: our own rules for GPT-6.3 Astra, which tended to stop analyses with unverified items and to answer with report-shaped tables and code locations. Softer wording ("as short as the question allows", "first paragraph readable on its own") did not change that shape. The explicit word budget and the no-heading, no-table limits did.
+// - `## Analysis and reporting`: our own rules for GPT-6.3 Astra, which tended to stop analyses with unverified items and to answer at too low a level
 const GPT_ASK_RULES = [
 	"## 사용자 결정이 필요할 때의 `ask` 규칙",
 	"",
@@ -155,7 +155,7 @@ const ASTRA_63_SCOPE = [
 	"",
 	"For analysis, investigation, and review requests, finish the analysis before answering. Run every remaining check that the available tools and the granted authorization allow. Leave an item unverified only when a specific blocker prevents checking it, such as a missing permission, a rate limit, an unreachable system, or a decision only the user can make. Name that blocker and the evidence that is still missing.",
 	"",
-	"Unless the user asks for detail, keep the final answer under about 150 words. Write a short lead sentence, then plain sentences or a few bullets. Do not use headings. Use a table only when the user asks for a comparison. Mention only findings that are problems, risks, or surprises, and fold everything that works as expected into one clause. Leave out file paths, line numbers, function names, and how you checked, unless the user asks for them. These limits take precedence over general formatting guidance for final answers.",
+	"Keep the final answer as short as the question allows. Start with the conclusion at the level the user asked about, then give only the evidence the user needs to trust it and any action the user must take. Leave out restated questions, background the user already knows, and closing summaries. Add implementation detail, raw measurements, and identifiers only when the user asks for them or a decision depends on them.",
 	"",
 	...GPT_ASK_RULES,
 	"",
