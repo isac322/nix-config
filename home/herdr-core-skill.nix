@@ -16,6 +16,19 @@ let
     a different harness, a background server or long-running process, another
     machine, or Herdr window/layout control.
 
+    ## Session cleanup
+
+    When a `hc` session you started is done and will not be needed again, clean it
+    up immediately instead of leaving it idling:
+
+    1. If it is an agent session, first instruct it (`hc send --wait <t>`) to clean
+       up any temporary resources it created (cleanup-ledger entries, scratch
+       files, worktrees, background processes, containers) and report back. For a
+       plain shell/command session, clean up any temporary artifacts it left.
+    2. Once cleanup is confirmed (or if it created no temporary resources), close
+       and remove the session with `hc kill <t>` followed by `hc rm <t>`.
+    3. Only close sessions you started; never touch other terminals in `hc ls`.
+
     ---
   '';
 

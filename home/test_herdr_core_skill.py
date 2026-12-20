@@ -50,6 +50,10 @@ def check_common(content: str) -> None:
     assert "For ordinary sub-agent delegation inside a multi-agent harness" in content
     assert "## Local delegation preference" in content
     assert "Even when `$HC_TERMINAL_ID` is set" in content
+    assert "## Session cleanup" in content
+    assert "hc send --wait <t>" in content
+    assert "hc kill <t>" in content
+    assert "hc rm <t>" in content
     assert content.endswith("\n") and not content.endswith("\n\n")
 
 
