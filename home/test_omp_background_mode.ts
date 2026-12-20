@@ -212,7 +212,13 @@ test("background Sol delegation guides only the parent and restores task setting
 		expect(settings.has("task.enableEffort")).toBe(false);
 		expect(parent.join(" ")).toContain("which files it owns");
 		expect(parent.join(" ")).not.toContain("`lo`");
-		expect(parent.join(" ").includes("# Autonomy and persistence")).toBe(mode === "sol" || mode === "astra");
+		const joined = parent.join(" ");
+		expect(joined.includes("# Autonomy and persistence")).toBe(mode === "sol" || mode === "astra");
+		expect(joined.includes("DBR-06")).toBe(mode === "sol" || mode === "astra");
+		// Sol keeps its 6.2 excerpts. Astra gets the 6.3 excerpts plus the analysis and reporting rules.
+		expect(joined.includes("# Coding Style")).toBe(mode === "sol");
+		expect(joined.includes("# Completing the user's task")).toBe(mode === "astra");
+		expect(joined.includes("## Analysis and reporting")).toBe(mode === "astra");
 		expect(await prompt(model, "main", parent)).toEqual(parent);
 
 		expect(await prompt(sol, "task", "base")).toBe("base");
