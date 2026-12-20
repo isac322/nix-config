@@ -284,24 +284,24 @@
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.4/omp-darwin-arm64",
-          "digest": "sha256:cf46730001de879bbceafdfbd7f1d915bf09ba3be5df55bb8c8eee8b42687bc8",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-darwin-arm64",
+          "digest": "sha256:de4fa2003e334dcf82eaef09349a62117fb0d822e4d280b785dfa7560f52e26f",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.4/omp-linux-musl-arm64",
-          "digest": "sha256:3eff354b0d103cd64d2da0bcf90c0b325d98f6fa006229a402a96b6ccf4afed1",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-linux-musl-arm64",
+          "digest": "sha256:5cdf7ada1f740daa840b324d1bc2d4b81719ce5d02df8fbacbd612af64620c25",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.4/omp-linux-musl-x64",
-          "digest": "sha256:15c158a2a3e87452e268b907070e5e3f960402bb201c7d02d5b1502f561ca529",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-linux-musl-x64",
+          "digest": "sha256:15b6c17bb84d03010cf2fc77a3cf2ad1ad95f3a7794a6286e6d589cd3f97ed87",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.8.4"
+      "tag_name": "v19.8.6"
     },
     "posthog": [
       {
@@ -400,24 +400,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-2mtE+jSwW8YwErU0p+juRgZ2mOaRgK7XuJme8p5ta8kQsRRb4L7P3s+Gi7xVcWCLqtThEcAMcYLja+PgwlMCLQ==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.5.1.tgz"
+        "integrity": "sha512-y4dt3lHFg1l4+hjGoFedlIopowM97UkmQ/XS0PDw8inyZL9sJSWdRcJomVpkfDsvhsrh7qVTLailDH1uwogZ9Q==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.6.0.tgz"
       },
-      "version": "69.5.1"
+      "version": "69.6.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-7q10ZUurE4qjjKrgNfY8CK5j5/3b0vOdAnYy+y0GSPPxFEb9iA1dk1sFLVlDtU2x2upf5A3Hc2+1DVlc6GlD0g==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.5.1.tgz"
+        "integrity": "sha512-QPpshoiK4cY+nhBxHsorJlK0ga4c5ybThzwyd65UMaaJdRP2WJ9qHDw0rY6HUYtNaelSIOuC1VGsrZFHlOBwGw==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.6.0.tgz"
       },
-      "version": "69.5.1"
+      "version": "69.6.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-qW6C39r8mLlzYqc6R3VSkYaigu07RA9t8hMDLgfqTSD29MMkMvck80+uuGLkE5s2h4sYgEpXx1IIkuc6i07Snw==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.5.1.tgz"
+        "integrity": "sha512-8GG6HFXBwabvKbak+vynpnIwZ2oHfy29mBl4fjFgj2EPIDjCSCY6Irulq3rOSdN8JsLyAhDj2vDl8Pk59xmciA==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.6.0.tgz"
       },
-      "version": "69.5.1"
+      "version": "69.6.0"
     }
   },
   "schema": 1
