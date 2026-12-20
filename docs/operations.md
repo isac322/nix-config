@@ -300,7 +300,7 @@ OMP 상태줄 미반영(`⚠switch`) 감지기와 세그먼트 매니페스트 �
 `~/.agents/skills`와 `~/.claude/skills`에 각각 복사한다.
 
 - `Gentleman-Programming/gentle-ai`: `comment-writer`
-- `herdrdev/herdr-core`: `herdr-core`
+- `herdrdev/herdr-core`: `herdr-core` (`home/herdr-core-skill.nix`로 frontmatter `description`과 본문 상단 로컬 sub-agent 우선 안내를 래핑해 설치)
 - `blader/humanizer`: `humanizer`
 - `softaworks/agent-toolkit`: `writing-clearly-and-concisely`
 - `pbakaus/impeccable`: `impeccable` (`~/.agents/skills`에는 upstream `.agents`

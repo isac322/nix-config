@@ -23,7 +23,9 @@ let
   );
   externalSkillSources = {
     comment-writer = "${inputs.gentle-ai}/skills/comment-writer";
-    herdr-core = "${inputs.herdr-core}/skills/herdr-core";
+    herdr-core = pkgs.callPackage ./herdr-core-skill.nix {
+      src = "${inputs.herdr-core}/skills/herdr-core";
+    };
     humanizer = inputs.humanizer;
     i-have-adhd = "${inputs.i-have-adhd}/skills/i-have-adhd";
     remotion-best-practices = "${inputs.remotion-skills}/skills/remotion-best-practices";
