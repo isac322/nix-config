@@ -186,16 +186,21 @@ test("background Sol delegation guides only the parent and restores task setting
 	const opus = "anthropic/claude-opus-5-5";
 	const neon = "google-ai-ultra/gemini-4-neon";
 	let state: { mode: string; roles?: Record<string, string> } = { mode: "off" };
-	async function prompt(model: string, name = "main", systemPrompt: string[] | string = ["base"]) {
+	async function start(model: string, name = "main", systemPrompt: string[] | string = ["base"]) {
 		const [provider, id] = model.split("/");
 		const ctx = {
 			agent: { kind: name === "main" ? "main" : "sub", name },
 			model: { provider, id },
 			sessionManager: { getBranch: () => [{ type: "custom", customType: "bg-mode", data: state }] },
 		};
-		const result = await handlers.get("before_agent_start")({ systemPrompt }, ctx);
-		return result?.systemPrompt ?? systemPrompt;
+		return handlers.get("before_agent_start")({ systemPrompt }, ctx);
 	}
+	async function prompt(model: string, name = "main", systemPrompt: string[] | string = ["base"]) {
+		return (await start(model, name, systemPrompt))?.systemPrompt ?? systemPrompt;
+	}
+	const astra = "openai-codex/gpt-6.3-astra";
+	const answerStyle = async (model: string, name = "main") =>
+		(await start(model, name))?.message?.content?.includes("Answer style for this reply") ?? false;
 
 	for (const [mode, model] of [
 		["on", opus],
@@ -220,6 +225,9 @@ test("background Sol delegation guides only the parent and restores task setting
 		expect(joined.includes("# Completing the user's task")).toBe(mode === "astra");
 		expect(joined.includes("## Analysis and reporting")).toBe(mode === "astra");
 		expect(await prompt(model, "main", parent)).toEqual(parent);
+		// The per-reply reading rules reach only the Astra main agent.
+		expect(await answerStyle(model)).toBe(mode === "astra");
+		expect(await answerStyle(astra, "task")).toBe(false);
 
 		expect(await prompt(sol, "task", "base")).toBe("base");
 		expect(await prompt(sol, "task")).toEqual(["base"]);
@@ -234,6 +242,7 @@ test("background Sol delegation guides only the parent and restores task setting
 	await prompt(opus);
 	state = { mode: "off" };
 	expect(await prompt(opus)).toEqual(["base"]);
+	expect(await answerStyle(astra)).toBe(false);
 	expect(await prompt(sol)).toEqual(["base"]);
 	expect(await prompt(sol, "task")).toEqual(["base"]);
 	expect(settings.has("task.enableEffort")).toBe(false);

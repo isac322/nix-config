@@ -67,6 +67,7 @@ const BUILTIN_OMP_TOOLS: Record<string, true> = {
 // - the same commit (`slug: "gpt-6.3-astra"`, `model_messages.instructions_template`): `## Writing style`, `## Final answer`, `## Writing for others`, `# Rules for getting work done` without the shell-naming paragraph, `# Completing the user's task`, and `# Autonomy and persistence` without the paragraph that waives approval for exceptions in Markdown and skill files. `## Intermediate commentary` and `# When to ask for permission` stay out because they conflict with OMP's progress model and our approval guards.
 // - the former `isac-decision-brief` skill (DBR-06, DBR-07, DBR-09, now kept only here for GPT `/bg`)
 // - `## Analysis and reporting`: our own rules for GPT-6.3 Astra, which tended to stop analyses with unverified items and to answer at too low a level
+// - `ASTRA_ANSWER_STYLE`: our own per-reply reading rules for GPT-6.3 Astra, sent as a hidden message after each prompt
 const GPT_ASK_RULES = [
 	"## 사용자 결정이 필요할 때의 `ask` 규칙",
 	"",
@@ -190,6 +191,21 @@ const ASTRA_63_SCOPE = [
 	"When progress stalls, reconsider your assumptions and explore other ways to achieve the user’s goal. A failed approach, an inconclusive result, or a missing piece of information may still leave substantial useful work available. Pursue promising alternatives and make progress on whatever remains independently achievable before returning to the user.",
 	"",
 	"Do not let an earlier refusal or blocker (e.g. to view/edit a webpage, access a data source) decide how you handle later requests in the session. Before ruling out an action, asking for approval again, or narrowing the work, identify the specific permission rule or technical failure that still prevents you from proceeding. If the user has clarified the request, previously granted needed approval, or new evidence shows a permitted way forward, update your decision and proceed.",
+].join("\n");
+
+// Astra writes answers that are hard to follow: unexplained mechanisms, code names, and fixes
+// described only by a label. These rules ride next to every prompt as a hidden message because
+// the same text appended to the system prompt made fixes concrete less often (3/10 vs 6/8) and
+// lost 6 to 18 in blind pairwise readability judging over replays of real questions.
+const ASTRA_ANSWER_STYLE_TYPE = "bg-answer-style";
+const ASTRA_ANSWER_STYLE = [
+	"Answer style for this reply:",
+	"- Start with the conclusion in one or two sentences, then explain it.",
+	"- Answer my question for my situation first. If I described a specific case, explain that case; do not enumerate every other case unless I ask.",
+	"- I know the system at the feature level, not its code. When the answer relies on a feature or mechanism I did not mention, say in a sentence or two what it does, why the system uses it, and how it connects to the rest. Describe code behavior in plain words instead of naming variables, functions, or classes.",
+	'- Be concrete. For a cause, say what actually happens, step by step. For each proposed fix or option, state the actual action (what is kept, skipped, sent, or changed) and walk one example through before and after. A short label like "handle separately" needs that explanation right after it.',
+	"- Cover only what I asked, in a few short parts. Give enough explanation to follow the cause; leave detailed evidence for when I ask. A table or diagram is fine when it is the clearest way to show a comparison or a flow.",
+	"- Leave out file paths, line numbers, and source citations unless I ask or need them to act.",
 ].join("\n");
 
 const ON_PROFILE: Profile = {
@@ -1190,11 +1206,16 @@ export default function (pi: ExtensionAPI) {
 		syncFromSession(ctx);
 		if (!active) return;
 		let prompt = event.systemPrompt;
+		const astra = ctx.model?.id.startsWith("gpt-6.3-astra") ?? false;
 		if (ctx.model?.id.startsWith("gpt-")) {
-			prompt = appendDirective(prompt, ctx.model.id.startsWith("gpt-6.3-astra") ? ASTRA_63_SCOPE : CODEX_62_SCOPE);
+			prompt = appendDirective(prompt, astra ? ASTRA_63_SCOPE : CODEX_62_SCOPE);
 		}
 		if (usesSolTask()) prompt = appendDirective(prompt, SOL_DELEGATION);
-		if (prompt !== event.systemPrompt) return { systemPrompt: prompt };
+		if (prompt === event.systemPrompt && !astra) return;
+		return {
+			systemPrompt: prompt === event.systemPrompt ? undefined : prompt,
+			message: astra ? { customType: ASTRA_ANSWER_STYLE_TYPE, content: ASTRA_ANSWER_STYLE, display: false } : undefined,
+		};
 	});
 
 	// A new user message starts a fresh decision context. `input` fires only for user
