@@ -197,8 +197,11 @@ const ASTRA_63_SCOPE = [
 // described only by a label. These rules sit right after the message that started the current
 // run because the same text appended to the system prompt made fixes concrete less often
 // (3/10 vs 6/8) and lost 6 to 18 in blind pairwise readability judging over replays of real
-// questions. They are rebuilt per request and never stored, so one copy (~290 tokens) stays in
+// questions. They are rebuilt per request and never stored, so one copy (~440 tokens) stays in
 // context instead of one per prompt and wake.
+// The completion rule at the end targets Astra ending a run with requested work left
+// "unverified". Replayed at 17 real premature stops, Astra continued 51% of the time with it
+// versus 22% without (Opus 43%, Neon 39%), while at 10 correct stops it stayed at 33-37%.
 const ASTRA_ANSWER_STYLE_TYPE = "bg-answer-style";
 const ASTRA_ANSWER_STYLE = [
 	"Answer style for this reply:",
@@ -208,6 +211,10 @@ const ASTRA_ANSWER_STYLE = [
 	'- Be concrete. For a cause, say what actually happens, step by step. For each proposed fix or option, state the actual action (what is kept, skipped, sent, or changed) and walk one example through before and after. A short label like "handle separately" needs that explanation right after it.',
 	"- Cover only what I asked, in a few short parts. Give enough explanation to follow the cause; leave detailed evidence for when I ask. A table or diagram is fine when it is the clearest way to show a comparison or a flow.",
 	"- Leave out file paths, line numbers, and source citations unless I ask or need them to act.",
+	"",
+	"Before you end this turn:",
+	"- Check what the user asked for in this run. If any part is still undone, or you are about to report something as unverified, untested, or left to be measured separately, and you can do it now with your tools and the authorization you already have (read code, run commands or tests, set up an isolated environment, call the API or query the system the user asked about), do it now instead of ending the turn.",
+	"- End the turn only when everything asked is done, or when a specific blocker remains that you cannot clear yourself: a missing permission or credential, an approval rule, or a decision only the user can make. Name that blocker.",
 ].join("\n");
 
 const ON_PROFILE: Profile = {
