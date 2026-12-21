@@ -183,29 +183,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keep-client.tar.gz",
-          "digest": "sha256:721a29ca8f12ee6115e46268316aec7e0dd39acea89211039043cea7b99bd95b",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.16.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:39dd34ff7080469b4267accb0aa34119b44437e280a7d2f314b9d712ab9a7834",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:bc268c883bc8f45ebbe780fad66df2a8cab5a7485a89991b0373a663a0e482ab",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.16.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:4028881d6aa2c95e5e3c30cc4c9302bb9621aa2941c63beadebad2a5d0712d59",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:6407c9426215176c0d78c82801d12e68e2de686354bf61a88512288075f0dbe8",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.16.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:b003af078cf4dec0f022f2d45898e10fc0ffd90a27aa4bf32f59f45bce32e0f3",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:1f2fa7230efec239182ff111ee17f3cba80d8f50b1c8cbbdc76392035c357643",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.16.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:dfed2b589054772e89d8723d53b4a3d850a46b25cda418ea0f9f4fef28c2b68f",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.15.0"
+      "tag_name": "v0.16.0"
     },
     "herdrVeil": {
       "assets": [
@@ -232,24 +232,24 @@
     "joern": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.715/joern-cli-macos-arm64.zip",
-          "digest": "sha256:05f81e1f9376cf9a9e4f349d792042e32c3460a3a869633963fdad0fbd8bab0e",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.716/joern-cli-macos-arm64.zip",
+          "digest": "sha256:6c9daf12412dc42b32892ff6fb5587f0ecce5b46cae7c1cc32667867dd417be2",
           "name": "joern-cli-macos-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.715/joern-cli-linux-arm64.zip",
-          "digest": "sha256:c625198583c9089f775d660fdb6029e4c564dcc89697a52e0582c1bd51d53ffd",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.716/joern-cli-linux-arm64.zip",
+          "digest": "sha256:64bf9538bc4046ff10ab048aeaf203f46eae75a96d22a403224a2f3eede01270",
           "name": "joern-cli-linux-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.715/joern-cli-linux-x86_64.zip",
-          "digest": "sha256:632d5568dc8e105d43eeeef36af0600fa2cb902ffc9789a25a2bd99fb2f49aa7",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.716/joern-cli-linux-x86_64.zip",
+          "digest": "sha256:d20953c0157eaecadb9b83d32d2bb5e2063fd90759fbc9f751bb7e38ec38db4a",
           "name": "joern-cli-linux-x86_64.zip"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v4.0.715"
+      "tag_name": "v4.0.716"
     },
     "langfuse": {
       "dependencies": {},
