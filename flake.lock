@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797815796,
-        "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
+        "lastModified": 1797895189,
+        "narHash": "sha256-2V/4Rjnoj03zHPd8u4Y1iREXmCli9cF/SktcbP6Ge4I=",
         "ref": "master",
-        "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
+        "rev": "85679df5b9599b65f9585b2cd0a763839bc3b5e5",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797858947,
-        "narHash": "sha256-x1JgU6zWtkOg6996oWmx9fj6Tz63D109M/GTOTV9Mww=",
+        "lastModified": 1797895724,
+        "narHash": "sha256-Bpl3gYvhJfdnaz51BHrvZsHeCcdsEBYraBORSwLA5lA=",
         "ref": "refs/heads/main",
-        "rev": "cd6468b3fa292d0c1625ebf275e0221d14858b77",
+        "rev": "b89cc62a57037d740d3ce172e12340b1b0a2dac2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797827212,
-        "narHash": "sha256-kH3yOaAsoMD9OuveGpuv0q1bkbr73Rfu18eJtKN04ws=",
+        "lastModified": 1797889543,
+        "narHash": "sha256-6ftYdHFzzwbOXtFf+W6SkzoKixMfJo7+ReRvgvuC1Ao=",
         "ref": "refs/heads/main",
-        "rev": "0514d242fe44cc40c30fc344e2084b05e8ec04fc",
+        "rev": "f740d716ab38d02dad1859acb6651581acf1b861",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "0514d242fe44cc40c30fc344e2084b05e8ec04fc",
+        "rev": "f740d716ab38d02dad1859acb6651581acf1b861",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
