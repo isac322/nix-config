@@ -183,29 +183,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.14.0/herdr-keep-client.tar.gz",
-          "digest": "sha256:bd970e0b45694a9f4c79ba45d762e771c010afef9c96ad30a3f06e86217e19b8",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keep-client.tar.gz",
+          "digest": "sha256:721a29ca8f12ee6115e46268316aec7e0dd39acea89211039043cea7b99bd95b",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.14.0/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:6255d0269ad4f046a489e79fcd6b147d662407ecd9268b52de5f1675efff06b0",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:bc268c883bc8f45ebbe780fad66df2a8cab5a7485a89991b0373a663a0e482ab",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.14.0/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:78eb11790cd78c9b5a7f69f12cef7f05e89a10208ad8a48bf140e678973b08b3",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:6407c9426215176c0d78c82801d12e68e2de686354bf61a88512288075f0dbe8",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.14.0/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:725064fb6dd9cc765e8b35991f0579b49852b851202c17760a998d3df304fa74",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.15.0/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:1f2fa7230efec239182ff111ee17f3cba80d8f50b1c8cbbdc76392035c357643",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.14.0"
+      "tag_name": "v0.15.0"
     },
     "herdrVeil": {
       "assets": [
@@ -400,24 +400,24 @@
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-y4dt3lHFg1l4+hjGoFedlIopowM97UkmQ/XS0PDw8inyZL9sJSWdRcJomVpkfDsvhsrh7qVTLailDH1uwogZ9Q==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.6.0.tgz"
+        "integrity": "sha512-qZskCBij4dpdqCRz+OlxBvbUQPBPUPfPZFgdUX1TJFz0DlpMt89C3JLrmTOi/EMixMRBB/+jUjhtuleCunmIsw==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.6.1.tgz"
       },
-      "version": "69.6.0"
+      "version": "69.6.1"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-QPpshoiK4cY+nhBxHsorJlK0ga4c5ybThzwyd65UMaaJdRP2WJ9qHDw0rY6HUYtNaelSIOuC1VGsrZFHlOBwGw==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.6.0.tgz"
+        "integrity": "sha512-Oi1XREWxFcf704YKVq7CUTE1HOs2eNA97Fdq87z6A24KF1ZQZdfWDQUsnyenNMCNPBvzqssBsMB2k+LOpfsNFQ==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.6.1.tgz"
       },
-      "version": "69.6.0"
+      "version": "69.6.1"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-8GG6HFXBwabvKbak+vynpnIwZ2oHfy29mBl4fjFgj2EPIDjCSCY6Irulq3rOSdN8JsLyAhDj2vDl8Pk59xmciA==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.6.0.tgz"
+        "integrity": "sha512-Q2+iwxzeLjmiT7ZiCCX6pqt/oPcCGWyM0eET0/2od/YPi4v+YAHDo2079Fmpu2lpspa/tPLvmub5Oejg4YLRTw==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.6.1.tgz"
       },
-      "version": "69.6.0"
+      "version": "69.6.1"
     }
   },
   "schema": 1
