@@ -262,6 +262,13 @@ let
                 )
                 return None
 
+        text = text.replace(
+            "## 4. Run the authorized operation and withdraw immediately",
+            "## 4. Run the authorized operation and withdraw when it ends\n\n"
+            "Before treating a failed step as the end of the operation, follow the PAM grant "
+            "lifecycle in the credential and production safety guard.",
+            1,
+        )
         return text.encode("utf-8")
 
 
