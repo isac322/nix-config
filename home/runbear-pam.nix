@@ -199,79 +199,6 @@ let
             atomic_write(dst, payload, 0o755)
 
 
-    def render_nix_skill(raw_bytes):
-        try:
-            text = raw_bytes.decode("utf-8").replace("\r\n", "\n")
-        except UnicodeDecodeError:
-            return None
-
-        text, n1 = re.subn(
-            r"\nIf this skill isn't loaded yet, install or update the plugin first:\n.*?\n(?=## 1\. Check prerequisites\n)",
-            "\n",
-            text,
-            count=1,
-            flags=re.DOTALL,
-        )
-        text, n2 = re.subn(
-            r"- For T3/T4/T5, install \[GitHub CLI\][^\n]*\n(?:  [^\n]*\n)*",
-            "",
-            text,
-            count=1,
-        )
-        text, n3 = re.subn(
-            r"### Install or update pam-req \(T3/T4/T5\)\n.*?(?=\n## 2\. Discover and create a grant\b)",
-            "### `pam-req` binary (Nix-managed)\n\n"
-            "`\"$HOME/.local/bin/pam-req\"` and this skill are installed and updated exclusively by Nix "
-            "(`darwin-rebuild switch` / `nixos-rebuild switch`). Never install, download, or update "
-            "`pam-req` or plugins at runtime; if `\"$HOME/.local/bin/pam-req\"` is missing, stop and "
-            "ask the user to run a Nix switch.\n",
-            text,
-            count=1,
-            flags=re.DOTALL,
-        )
-        text, n4 = re.subn(
-            r"- \*\*HTTP 426 / upgrade required:\*\*[^\n]*\n(?:  [^\n]*\n)*",
-            "- **HTTP 426 / upgrade required:** stop and ask the user to run a Nix switch "
-            "(`darwin-rebuild switch` / `nixos-rebuild switch`) so Nix updates "
-            "`\"$HOME/.local/bin/pam-req\"`. Never download or install `pam-req` dynamically, and "
-            "never try an older approval endpoint as a workaround.\n",
-            text,
-            count=1,
-        )
-
-        if (n1, n2, n3, n4) != (1, 1, 1, 1):
-            print(
-                f"runbear-pam: unexpected pam-access SKILL.md structure (counts={(n1, n2, n3, n4)}); skipping local skill sync",
-                file=sys.stderr,
-            )
-            return None
-
-        forbidden = (
-            "gh release download",
-            "/plugin install",
-            "codex plugin",
-            "Install or update pam-req",
-            "repeat the install procedure",
-            "gh api",
-        )
-        for marker in forbidden:
-            if marker in text:
-                print(
-                    f"runbear-pam: rendered SKILL.md still contains forbidden marker {marker!r}; skipping",
-                    file=sys.stderr,
-                )
-                return None
-
-        text = text.replace(
-            "## 4. Run the authorized operation and withdraw immediately",
-            "## 4. Run the authorized operation and withdraw when it ends\n\n"
-            "Before treating a failed step as the end of the operation, follow the PAM grant "
-            "lifecycle in the credential and production safety guard.",
-            1,
-        )
-        return text.encode("utf-8")
-
-
     def sync_pam_access_skill(home_dir, dry_run):
         try:
             proc = run_gh(
@@ -283,12 +210,21 @@ let
         if proc.returncode != 0 or not proc.stdout:
             return
 
-        if not re.match(rb"^---\r?\n.*?^name:\s*pam-access\b", proc.stdout, re.MULTILINE | re.DOTALL):
+        try:
+            decoded = proc.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            print(
+                "runbear-pam: pam-access SKILL.md is not valid UTF-8; skipping",
+                file=sys.stderr,
+            )
+            return
+        if not decoded.strip():
             return
 
-        content = render_nix_skill(proc.stdout)
-        if content is None:
+        if not re.match(r"^---\r?\n.*?^name:\s*pam-access\b", decoded, re.MULTILINE | re.DOTALL):
             return
+
+        content = proc.stdout
 
         targets = [
             os.path.join(home_dir, ".agents", "skills", "pam-access", "SKILL.md"),
