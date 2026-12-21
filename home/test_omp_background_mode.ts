@@ -199,8 +199,23 @@ test("background Sol delegation guides only the parent and restores task setting
 		return (await start(model, name, systemPrompt))?.systemPrompt ?? systemPrompt;
 	}
 	const astra = "openai-codex/gpt-6.3-astra";
+	const STYLE = "Answer style for this reply";
+	type Msg = { role: string; customType?: string; content: unknown; timestamp: number };
+	async function context(messages: Msg[], model = astra, name = "main"): Promise<Msg[] | undefined> {
+		const [provider, id] = model.split("/");
+		const ctx = {
+			agent: { kind: name === "main" ? "main" : "sub", name },
+			model: { provider, id },
+			sessionManager: { getBranch: () => [{ type: "custom", customType: "bg-mode", data: state }] },
+		};
+		return (await handlers.get("context")({ type: "context", messages }, ctx))?.messages;
+	}
+	const roles = (messages: Msg[] | undefined) =>
+		messages?.map(m => (typeof m.content === "string" && m.content.startsWith(STYLE) ? "style" : m.customType ?? m.role));
 	const answerStyle = async (model: string, name = "main") =>
-		(await start(model, name))?.message?.content?.includes("Answer style for this reply") ?? false;
+		(await context([{ role: "user", content: "q", timestamp: 1 }], model, name))?.some(
+			m => typeof m.content === "string" && m.content.startsWith(STYLE),
+		) ?? false;
 
 	for (const [mode, model] of [
 		["on", opus],
@@ -228,6 +243,24 @@ test("background Sol delegation guides only the parent and restores task setting
 		// The per-reply reading rules reach only the Astra main agent.
 		expect(await answerStyle(model)).toBe(mode === "astra");
 		expect(await answerStyle(astra, "task")).toBe(false);
+		if (mode === "astra") {
+			const loop: Msg[] = [
+				{ role: "user", content: "q1", timestamp: 1 },
+				{ role: "assistant", content: [], timestamp: 2 },
+				{ role: "toolResult", content: [], timestamp: 3 },
+			];
+			// One copy sits right after the prompt for every request of its tool loop.
+			expect(roles(await context(loop))).toEqual(["user", "style", "assistant", "toolResult"]);
+			// A background-job wake starts a run too; copies from earlier requests never pile up.
+			const woken = [
+				...(await context(loop))!,
+				{ role: "assistant", content: [], timestamp: 4 },
+				{ role: "custom", customType: "async-result", content: "done", timestamp: 5 },
+			];
+			expect(roles(await context(woken))).toEqual([
+				"user", "assistant", "toolResult", "assistant", "async-result", "style",
+			]);
+		}
 
 		expect(await prompt(sol, "task", "base")).toBe("base");
 		expect(await prompt(sol, "task")).toEqual(["base"]);

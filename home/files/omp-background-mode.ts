@@ -67,7 +67,7 @@ const BUILTIN_OMP_TOOLS: Record<string, true> = {
 // - the same commit (`slug: "gpt-6.3-astra"`, `model_messages.instructions_template`): `## Writing style`, `## Final answer`, `## Writing for others`, `# Rules for getting work done` without the shell-naming paragraph, `# Completing the user's task`, and `# Autonomy and persistence` without the paragraph that waives approval for exceptions in Markdown and skill files. `## Intermediate commentary` and `# When to ask for permission` stay out because they conflict with OMP's progress model and our approval guards.
 // - the former `isac-decision-brief` skill (DBR-06, DBR-07, DBR-09, now kept only here for GPT `/bg`)
 // - `## Analysis and reporting`: our own rules for GPT-6.3 Astra, which tended to stop analyses with unverified items and to answer at too low a level
-// - `ASTRA_ANSWER_STYLE`: our own per-reply reading rules for GPT-6.3 Astra, sent as a hidden message after each prompt
+// - `ASTRA_ANSWER_STYLE`: our own per-reply reading rules for GPT-6.3 Astra, inserted into each model request after the message that started the run
 const GPT_ASK_RULES = [
 	"## 사용자 결정이 필요할 때의 `ask` 규칙",
 	"",
@@ -194,9 +194,11 @@ const ASTRA_63_SCOPE = [
 ].join("\n");
 
 // Astra writes answers that are hard to follow: unexplained mechanisms, code names, and fixes
-// described only by a label. These rules ride next to every prompt as a hidden message because
-// the same text appended to the system prompt made fixes concrete less often (3/10 vs 6/8) and
-// lost 6 to 18 in blind pairwise readability judging over replays of real questions.
+// described only by a label. These rules sit right after the message that started the current
+// run because the same text appended to the system prompt made fixes concrete less often
+// (3/10 vs 6/8) and lost 6 to 18 in blind pairwise readability judging over replays of real
+// questions. They are rebuilt per request and never stored, so one copy (~290 tokens) stays in
+// context instead of one per prompt and wake.
 const ASTRA_ANSWER_STYLE_TYPE = "bg-answer-style";
 const ASTRA_ANSWER_STYLE = [
 	"Answer style for this reply:",
@@ -1211,11 +1213,27 @@ export default function (pi: ExtensionAPI) {
 			prompt = appendDirective(prompt, astra ? ASTRA_63_SCOPE : CODEX_62_SCOPE);
 		}
 		if (usesSolTask()) prompt = appendDirective(prompt, SOL_DELEGATION);
-		if (prompt === event.systemPrompt && !astra) return;
-		return {
-			systemPrompt: prompt === event.systemPrompt ? undefined : prompt,
-			message: astra ? { customType: ASTRA_ANSWER_STYLE_TYPE, content: ASTRA_ANSWER_STYLE, display: false } : undefined,
-		};
+		if (prompt !== event.systemPrompt) return { systemPrompt: prompt };
+	});
+
+	// Background-job wakes start a run without `before_agent_start`, so the reading rules are
+	// placed per request: after the last message that is not part of the model's own tool loop.
+	pi.on("context", (event, ctx) => {
+		if (isSubagentContext(ctx) || !active || !ctx.model?.id.startsWith("gpt-6.3-astra")) return;
+		const messages = event.messages.filter(
+			m => !(m.role === "custom" && m.customType === ASTRA_ANSWER_STYLE_TYPE),
+		);
+		let at = messages.length;
+		while (at > 0 && (messages[at - 1].role === "assistant" || messages[at - 1].role === "toolResult")) at--;
+		if (at === 0) return;
+		messages.splice(at, 0, {
+			role: "custom",
+			customType: ASTRA_ANSWER_STYLE_TYPE,
+			content: ASTRA_ANSWER_STYLE,
+			display: false,
+			timestamp: messages[at - 1].timestamp,
+		});
+		return { messages };
 	});
 
 	// A new user message starts a fresh decision context. `input` fires only for user
