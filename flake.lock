@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797841504,
-        "narHash": "sha256-CdxT7uc1pfnnxBvEgwQlBNsoObMstxDz1HUtlGS5F+s=",
+        "lastModified": 1797858947,
+        "narHash": "sha256-x1JgU6zWtkOg6996oWmx9fj6Tz63D109M/GTOTV9Mww=",
         "ref": "refs/heads/main",
-        "rev": "509ebf43a9540fce3ce67f904ce05768db76649d",
+        "rev": "cd6468b3fa292d0c1625ebf275e0221d14858b77",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
