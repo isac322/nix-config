@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797560150,
-        "narHash": "sha256-NFTqjpr0E7ujgNrjI2cqhcU2JgM5c0zSfAv4pRrFK44=",
+        "lastModified": 1797865712,
+        "narHash": "sha256-zeOAeSN79dYC9YxAIwN/DrJ1vT6zNE3PFZn7LphWN74=",
         "ref": "refs/heads/master",
-        "rev": "87897769d249586853732804463d7932d8b5fcde",
+        "rev": "fae26f209609bd3207b9eae587444d8d175f91eb",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -575,10 +575,10 @@
     "remotion-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797257881,
-        "narHash": "sha256-qRFwwL7MY3FWElSE3HT77UBLsKYNo2mJlXt2owCGitM=",
+        "lastModified": 1797865874,
+        "narHash": "sha256-wZg9eFbwty6EHX3xzcmNnPocFCG93lLeBXi7D2Z/l54=",
         "ref": "refs/heads/main",
-        "rev": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+        "rev": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/remotion-dev/skills.git"
