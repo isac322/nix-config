@@ -122,7 +122,7 @@ in
       300
     )
     // {
-      description = "Record every temporary resource (including Docker volumes, networks, compose stacks, and failed-command partial resources) in ~/.cache/cleanup-ledgers via cleanup-ledger, and pass cleanup-ledger sweep before reporting cleanup done.";
+      description = "Record every temporary resource (including Docker volumes, networks, compose stacks, and failed-command partial resources) in ~/.cache/cleanup-ledgers via cleanup-ledger, and pass cleanup-ledger finish before reporting cleanup done in one sentence.";
     };
 
   pull-request-creation-approval =
