@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797895724,
-        "narHash": "sha256-Bpl3gYvhJfdnaz51BHrvZsHeCcdsEBYraBORSwLA5lA=",
+        "lastModified": 1797900669,
+        "narHash": "sha256-likzAFR+BTRYqg5D+mO4+akY6qWM249wF8wv55yjftg=",
         "ref": "refs/heads/main",
-        "rev": "b89cc62a57037d740d3ce172e12340b1b0a2dac2",
+        "rev": "c65dbb6b6fa75df118629698b53190564d2e7843",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797889543,
-        "narHash": "sha256-6ftYdHFzzwbOXtFf+W6SkzoKixMfJo7+ReRvgvuC1Ao=",
+        "lastModified": 1797900442,
+        "narHash": "sha256-MS3aw4UQtPSK85AXI+59ND6oyNSQL6DNlGU7KAcAvn8=",
         "ref": "refs/heads/main",
-        "rev": "f740d716ab38d02dad1859acb6651581acf1b861",
+        "rev": "7d5bc99b10c70416faeb2003124c8c4defaee5f2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "f740d716ab38d02dad1859acb6651581acf1b861",
+        "rev": "7d5bc99b10c70416faeb2003124c8c4defaee5f2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
