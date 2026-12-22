@@ -28,6 +28,7 @@ const { checkRepoUnswitched, defaultOmpAgentsPath, defaultOmpRulesPath, parseMan
 type ManifestSegment = NonNullable<ReturnType<typeof parseManifestSegments>>[number];
 
 const BACKGROUND_TASK = "openai-codex/gpt-6.2-sol:medium, anthropic/claude-sonnet-5-6:high";
+const SONNET_TASK = "anthropic/claude-sonnet-5-6:high, openai-codex/gpt-6.2-sol:medium";
 const REAL_NIX_HOME = join(import.meta.dir);
 const LIVE_OMP_DIR = join(homedir(), ".omp/agent");
 const LIVE_OMP_RULES = defaultOmpRulesPath();
@@ -170,7 +171,7 @@ function withCaseDir(
 	}
 }
 
-test("background Sol delegation guides only the parent and restores task settings", async () => {
+test("background delegation guides only the parent and restores task settings", async () => {
 	const settings = new Map<string, unknown>();
 	const handlers = new Map();
 	const schema = () => zod;
@@ -223,10 +224,11 @@ test("background Sol delegation guides only the parent and restores task setting
 		["sol", sol],
 		["astra", "openai-codex/gpt-6.3-astra"],
 		["neon", neon],
+		["sonnet", "anthropic/claude-sonnet-5-6"],
 	]) {
 		state = { mode };
 		const parent = await prompt(model);
-		expect(settings.get("modelRoles")).toMatchObject({ task: BACKGROUND_TASK });
+		expect(settings.get("modelRoles")).toMatchObject({ task: mode === "sonnet" ? SONNET_TASK : BACKGROUND_TASK });
 		if (mode === "neon") {
 			expect(settings.get("modelRoles")).toMatchObject({ default: `${neon}:medium` });
 		}
@@ -366,7 +368,39 @@ function createBgHarness(initialModel = "anthropic/claude-opus-5-6", initialThin
 	};
 }
 
-test("/bg neon keeps base reviewer and skips GPT-only main guards while normalizing Sol subagents", async () => {
+test("switching Sol → Astra → Sonnet replaces profile roles and restores the original model on exit", async () => {
+	const h = createBgHarness();
+	for (const mode of ["sol", "astra"]) {
+		await h.runBg(mode);
+		const agents = h.settings.get("task.agentModelOverrides");
+		if (mode === "sol") expect(agents).toHaveProperty("security-reviewer", "openai-codex/gpt-6.3-astra:max");
+		else expect(agents).not.toHaveProperty("security-reviewer");
+		expect(h.settings.get("modelRoles")).toMatchObject({
+			plan: "openai-codex/gpt-6.3-astra:high",
+			slow: "openai-codex/gpt-6.3-astra:max",
+			advisor: "anthropic/claude-sonnet-5-6:medium",
+		});
+	}
+	await h.runBg("sonnet");
+	await h.sync();
+	expect(h.currentModel).toBe("anthropic/claude-sonnet-5-6");
+	expect(h.thinkingLevel).toBe("medium");
+	expect(h.settings.get("modelRoles")).toEqual({
+		default: "anthropic/claude-sonnet-5-6:medium",
+		plan: "anthropic/claude-sonnet-5-6:high",
+		task: SONNET_TASK,
+	});
+	expect(h.settings.get("task.agentModelOverrides")).toEqual({
+		reviewer: "openai-codex/gpt-6.3-astra:medium, google-ai-ultra/gemini-4-neon:medium, google/gemini-4-neon:medium",
+	});
+	await h.runBg("off");
+	expect(h.currentModel).toBe("anthropic/claude-opus-5-6");
+	expect(h.thinkingLevel).toBe("high");
+	expect(h.settings.has("modelRoles")).toBe(false);
+	expect(h.settings.has("task.agentModelOverrides")).toBe(false);
+});
+
+test("/bg neon excludes Neon from review and skips GPT-only main guards while normalizing Sol subagents", async () => {
 	const h = createBgHarness();
 	try {
 		await h.runBg("on");
@@ -379,9 +413,12 @@ test("/bg neon keeps base reviewer and skips GPT-only main guards while normaliz
 		expect(h.thinkingLevel).toBe("medium");
 		expect(h.settings.get("modelRoles")).toEqual({
 			default: "google-ai-ultra/gemini-4-neon:medium",
+			plan: "google-ai-ultra/gemini-4-neon:high",
 			task: BACKGROUND_TASK,
 		});
-		expect(h.settings.has("task.agentModelOverrides")).toBe(false);
+		expect(h.settings.get("task.agentModelOverrides")).toEqual({
+			reviewer: "openai-codex/gpt-6.3-astra:medium, anthropic/claude-sonnet-5-6:high",
+		});
 		expect(h.registeredTools.filter((n) => n === "ask")).toEqual([]);
 
 		// Main ask without brief and main bash with dummy ready are NOT altered under /bg neon.

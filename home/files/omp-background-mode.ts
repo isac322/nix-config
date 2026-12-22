@@ -6,12 +6,9 @@
 //
 // - `on` (default): Claude Opus 5.6 main agent with GPT-6.2 Sol task subagents, keeping
 //   orchestration on Opus while offloading implementation and review work from Anthropic quota.
-// - `sol`: GPT-6.2 Sol main agent and subagents, spending ChatGPT Codex quota instead of
-//   Anthropic quota wherever a measured equal exists.
-// - `astra`: GPT-6.3 Astra main agent with GPT-6.2 Sol task subagents, spending ChatGPT Codex
-//   quota instead of Anthropic quota.
-// - `neon`: Google Gemini 4 Neon main agent with GPT-6.2 Sol task subagents, keeping the
-//   base config's reviewer and other roles/agents unchanged.
+// - `sol` and `astra`: Sol implementation, Astra planning and Sonnet advice.
+// - `neon`: Neon planning, Sol implementation and Astra review.
+// - `sonnet`: Sonnet planning and implementation with Sol as the backup implementer.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -32,7 +29,8 @@ const OPUS = "anthropic/claude-opus-5-6";
 const SONNET = "anthropic/claude-sonnet-5-6";
 const SOL = "openai-codex/gpt-6.2-sol";
 const SOL_TASK = `${SOL}:medium, ${SONNET}:high`;
-const SOL_DELEGATION =
+const SONNET_TASK = `${SONNET}:high, ${SOL}:medium`;
+const TASK_DELEGATION =
 	"When delegating implementation to `task`, leave only implementation details open and tell each worker which files it owns (a lone worker owns the whole change).";
 const ASTRA = "openai-codex/gpt-6.3-astra";
 const NEON = "google-ai-ultra/gemini-4-neon";
@@ -233,6 +231,13 @@ const ON_PROFILE: Profile = {
 	},
 };
 
+const CODEX_ROLES = {
+	task: SOL_TASK,
+	plan: `${ASTRA}:high`,
+	slow: `${ASTRA}:max`,
+	advisor: `${SONNET}:medium`,
+};
+
 const PROFILES: Record<string, Profile> = {
 	on: ON_PROFILE,
 	sol: {
@@ -240,17 +245,17 @@ const PROFILES: Record<string, Profile> = {
 		mainModel: SOL,
 		mainThinking: "medium",
 		roles: {
-			...ON_PROFILE.roles,
+			...CODEX_ROLES,
 			default: `${SOL}:medium`,
 		},
-		agents: ON_PROFILE.agents,
+		agents: { ...ON_PROFILE.agents, "security-reviewer": `${ASTRA}:max` },
 	},
 	astra: {
 		label: "Astra",
 		mainModel: ASTRA,
 		mainThinking: "medium",
 		roles: {
-			...ON_PROFILE.roles,
+			...CODEX_ROLES,
 			default: `${ASTRA}:medium`,
 		},
 		agents: ON_PROFILE.agents,
@@ -260,10 +265,22 @@ const PROFILES: Record<string, Profile> = {
 		mainModel: NEON,
 		mainThinking: "medium",
 		roles: {
-			...ON_PROFILE.roles,
 			default: `${NEON}:medium`,
+			plan: `${NEON}:high`,
+			task: SOL_TASK,
 		},
-		agents: {},
+		agents: { reviewer: `${ASTRA}:medium, ${SONNET}:high` },
+	},
+	sonnet: {
+		label: "Sonnet",
+		mainModel: SONNET,
+		mainThinking: "medium",
+		roles: {
+			default: `${SONNET}:medium`,
+			plan: `${SONNET}:high`,
+			task: SONNET_TASK,
+		},
+		agents: { reviewer: `${ASTRA}:medium, ${NEON}:medium, ${NEON_API}:medium` },
 	},
 };
 
@@ -271,10 +288,13 @@ const SUBCOMMANDS = [
 	{ name: "on", description: "Opus main agent, Sol implementer, roles re-curated around it" },
 	{ name: "sol", description: "GPT-6.2 Sol main agent, Sol implementer, roles re-curated around it" },
 	{ name: "astra", description: "GPT-6.3 Astra main agent, Sol implementer, roles re-curated around it" },
-	{ name: "neon", description: "Gemini 4 Neon main agent, Sol implementer, base reviewer" },
+	{ name: "neon", description: "Gemini 4 Neon main agent, Sol implementer, Astra reviewer" },
+	{ name: "sonnet", description: "Sonnet 5.6 main agent and implementer, Astra reviewer" },
 	{ name: "off", description: "Restore the base config and the previous model" },
 	{ name: "status", description: "Show the active profile and key roles" },
 ];
+
+const BG_USAGE = `/bg [${SUBCOMMANDS.map(sub => sub.name).join("|")}]`;
 
 function appendDirective(prompt: string[], directive: string, marker?: string): string[];
 function appendDirective(prompt: string, directive: string, marker?: string): string;
@@ -1048,9 +1068,9 @@ function visibleText(content: unknown): string {
 export default function (pi: ExtensionAPI) {
 	const scope = pi.pi.settings;
 
-	function usesSolTask(): boolean {
-		return lookup("modelRoles")?.get(scope).task === SOL_TASK &&
-			!lookup("task.agentModelOverrides")?.get(scope).task;
+	function usesProfileTask(): boolean {
+		const task = lookup("modelRoles")?.get(scope).task;
+		return (task === SOL_TASK || task === SONNET_TASK) && !lookup("task.agentModelOverrides")?.get(scope).task;
 	}
 
 	function applyProfileOverrides(
@@ -1219,7 +1239,7 @@ export default function (pi: ExtensionAPI) {
 		if (ctx.model?.id.startsWith("gpt-")) {
 			prompt = appendDirective(prompt, astra ? ASTRA_63_SCOPE : CODEX_62_SCOPE);
 		}
-		if (usesSolTask()) prompt = appendDirective(prompt, SOL_DELEGATION);
+		if (usesProfileTask()) prompt = appendDirective(prompt, TASK_DELEGATION);
 		if (prompt !== event.systemPrompt) return { systemPrompt: prompt };
 	});
 
@@ -1674,7 +1694,7 @@ export default function (pi: ExtensionAPI) {
 	} as Parameters<typeof pi.registerTool>[0]);
 
 	pi.registerCommand("bg", {
-		description: "Background profile: /bg [on|sol|astra|neon|off|status]",
+		description: `Background profile: ${BG_USAGE}`,
 		getArgumentCompletions: (prefix: string) => {
 			if (prefix.includes(" ")) return null;
 			const typed = prefix.toLowerCase();
@@ -1728,7 +1748,7 @@ export default function (pi: ExtensionAPI) {
 				savedPrevThinking = undefined;
 				pi.appendEntry(BG_ENTRY_TYPE, { mode: "off" });
 			} else if (action !== "status") {
-				ctx.ui.notify("usage: /bg [on|sol|astra|neon|off|status]", "warning");
+				ctx.ui.notify(`usage: ${BG_USAGE}`, "warning");
 				return;
 			}
 

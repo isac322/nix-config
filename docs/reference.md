@@ -290,6 +290,10 @@ macOS의 Developer ID 서명(`Herdr Core.app` 포함)도 그대로 유지한다.
 `pkgs/release-snapshots.json`에 고정되며 `nix run .#update-packages`가 원자적으로
 갱신한다. aarch64-darwin과 x86_64-linux·aarch64-linux를 지원한다.
 
+`/bg sonnet`은 Sonnet 5.6 medium으로 세션을 진행하고 설계와 구현에는 Sonnet 5.6 high를 쓴다.
+구현에 Sonnet을 쓸 수 없으면 Sol medium으로 전환한다. 리뷰는 Astra medium이 먼저 맡는다.
+`/bg off`로 돌아가면 이전 모델과 추론 수준이 복원된다.
+
 `home/files/omp-background-mode.ts`는 하위 에이전트의 부모 세션 질문·메시지를
 허용하고, 전달·깨우기 정책은 OMP 내장 동작에 맡긴다. 결정 브리프를 받는 `ask` 교체는
 GPT `/bg` 프로필이 켜진 세션에만 등록하고, 다른 세션은 OMP 기본 `ask`를 쓴다. OMP 19.2부터
@@ -382,14 +386,14 @@ plugin 밖을 가리키는 symlink를 거부하므로 activation이 tree를 복�
 OMP 전용 custom subagent(`verifier.md`)는
 `home/files/agent-instructions/agents/*.md`에서 읽어 `~/.omp/agent/agents/`에 함께
 배포되며(`~/.local/state/nix-managed-agent/omp-agents` registry로 관리),
-`@verifier` 역할은 Grok 4.7 Build Fast medium을 먼저 사용하고, 사용할 수 없으면
-Sonnet 5.6 high, Ember 1.1 max 순으로 시도한다. `runbear-credential-production-safety`는
+`@verifier` 역할은 Ember 1.1 max를 먼저 사용하고, 사용할 수 없으면
+Grok 4.7 Build Fast medium, Sonnet 5.6 high 순으로 시도한다. `runbear-credential-production-safety`는
 `critical` class로 모든 하네스와 OMP subagent에 상시 적용되고, 순수 접속·라우팅
 절차인 `runbear`와 `two-factor-codes`는 `onDemand` class로 배포된다.
 
 | 하네스 | 위치 | 모델 |
 | --- | --- | --- |
-| OMP | `~/.omp/agent/agents/browser.md` | `@browser` 역할(Ember 1.1 xhigh → Sonnet 5.6 medium → Grok 4.7 Build Fast medium) |
+| OMP | `~/.omp/agent/agents/browser.md` | `@browser` 역할(Ember 1.1 xhigh → Grok 4.7 Build Fast medium → Sonnet 5.6 medium) |
 | Claude Code | `~/.claude/agents/browser.md` | `sonnet`, effort `medium` |
 | Codex | `~/.codex/agents/browser.toml` | `gpt-6.1-terra`, effort `low` |
 | agy | plugin `agents/browser/agent.md` | `flash` |
