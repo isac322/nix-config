@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797895189,
-        "narHash": "sha256-2V/4Rjnoj03zHPd8u4Y1iREXmCli9cF/SktcbP6Ge4I=",
+        "lastModified": 1797920665,
+        "narHash": "sha256-yZuW6rHmTeupJsav/wrLQDd98EelpRHY67BN71h4G/A=",
         "ref": "master",
-        "rev": "85679df5b9599b65f9585b2cd0a763839bc3b5e5",
+        "rev": "69436795f4d77a0db0af50be012a19f746a44517",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797916033,
-        "narHash": "sha256-sDnzaWK1Wq6EgCNcDQl6Dp8tAudpsaaD7yURIrxzEUE=",
+        "lastModified": 1797916864,
+        "narHash": "sha256-zohSIOb8viyt3WkUC53ULtoXBAzXVw8V94k+jARsTMQ=",
         "ref": "refs/heads/main",
-        "rev": "81820845379a45f717f19beb5e9f436c99deadc4",
+        "rev": "863e10a921be9122f24ed11539c09cc093e3e1b6",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -557,10 +557,10 @@
     "pi-codegraph-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1793345877,
-        "narHash": "sha256-TO+D9Rrw1TzB8QEeUztpslN0l8l0+/8tGNDv/TFVxz0=",
+        "lastModified": 1797923567,
+        "narHash": "sha256-T3ZvBGbT1S9lZs95ARAMFruyskakt3wuZwms0MO4xYs=",
         "ref": "main",
-        "rev": "fb3aedb1d9c991251e99870dd7f705369ceabe19",
+        "rev": "f100f202a92dc373e023a46203de5a3fb310e26a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/isac322/pi-codegraph.git"
