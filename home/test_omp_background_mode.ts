@@ -27,6 +27,7 @@ const { checkRepoUnswitched, defaultOmpAgentsPath, defaultOmpRulesPath, parseMan
 
 type ManifestSegment = NonNullable<ReturnType<typeof parseManifestSegments>>[number];
 
+const BACKGROUND_TASK = "openai-codex/gpt-6.2-sol:medium, anthropic/claude-sonnet-5-6:high";
 const REAL_NIX_HOME = join(import.meta.dir);
 const LIVE_OMP_DIR = join(homedir(), ".omp/agent");
 const LIVE_OMP_RULES = defaultOmpRulesPath();
@@ -183,7 +184,7 @@ test("background Sol delegation guides only the parent and restores task setting
 	} as unknown as Parameters<typeof mod.default>[0]);
 
 	const sol = "openai-codex/gpt-6.2-sol";
-	const opus = "anthropic/claude-opus-5-5";
+	const opus = "anthropic/claude-opus-5-6";
 	const neon = "google-ai-ultra/gemini-4-neon";
 	let state: { mode: string; roles?: Record<string, string> } = { mode: "off" };
 	async function start(model: string, name = "main", systemPrompt: string[] | string = ["base"]) {
@@ -225,7 +226,7 @@ test("background Sol delegation guides only the parent and restores task setting
 	]) {
 		state = { mode };
 		const parent = await prompt(model);
-		expect(settings.get("modelRoles")).toMatchObject({ task: `${sol}:medium` });
+		expect(settings.get("modelRoles")).toMatchObject({ task: BACKGROUND_TASK });
 		if (mode === "neon") {
 			expect(settings.get("modelRoles")).toMatchObject({ default: `${neon}:medium` });
 		}
@@ -281,7 +282,7 @@ test("background Sol delegation guides only the parent and restores task setting
 	expect(settings.has("task.enableEffort")).toBe(false);
 });
 
-function createBgHarness(initialModel = "anthropic/claude-opus-5-5", initialThinking = "high") {
+function createBgHarness(initialModel = "anthropic/claude-opus-5-6", initialThinking = "high") {
 	const settings = new Map<string, unknown>();
 	const handlers = new Map<string, (...args: unknown[]) => Promise<unknown> | unknown>();
 	const registeredTools: string[] = [];
@@ -370,7 +371,7 @@ test("/bg neon keeps base reviewer and skips GPT-only main guards while normaliz
 	try {
 		await h.runBg("on");
 		expect(h.settings.get("task.agentModelOverrides")).toEqual({
-			reviewer: "google-ai-ultra/gemini-4-neon:medium, google/gemini-4-neon:medium, anthropic/claude-sonnet-5-5:high",
+			reviewer: "google-ai-ultra/gemini-4-neon:medium, google/gemini-4-neon:medium, anthropic/claude-sonnet-5-6:high",
 		});
 
 		await h.runBg("neon");
@@ -378,7 +379,7 @@ test("/bg neon keeps base reviewer and skips GPT-only main guards while normaliz
 		expect(h.thinkingLevel).toBe("medium");
 		expect(h.settings.get("modelRoles")).toEqual({
 			default: "google-ai-ultra/gemini-4-neon:medium",
-			task: "openai-codex/gpt-6.2-sol:medium",
+			task: BACKGROUND_TASK,
 		});
 		expect(h.settings.has("task.agentModelOverrides")).toBe(false);
 		expect(h.registeredTools.filter((n) => n === "ask")).toEqual([]);
@@ -425,7 +426,7 @@ test("GPT bg profiles keep custom ask brief guard and main strict-schema normali
 });
 
 test("model_change neither auto-enters nor auto-exits bg mode and /bg off restores prevModel", async () => {
-	const h = createBgHarness("anthropic/claude-opus-5-5", "high");
+	const h = createBgHarness("anthropic/claude-opus-5-6", "high");
 	try {
 		// Switching via Alt+P (model_change) to Sol, Astra, or Neon does not activate /bg.
 		for (const selector of [
@@ -441,7 +442,7 @@ test("model_change neither auto-enters nor auto-exits bg mode and /bg off restor
 
 		// Activate /bg on while on Neon: prevModel is Neon/high, /bg switches main to Opus.
 		await h.runBg("on");
-		expect(h.currentModel).toBe("anthropic/claude-opus-5-5");
+		expect(h.currentModel).toBe("anthropic/claude-opus-5-6");
 
 		// Manual Alt+P change to Neon during /bg on keeps /bg active (does not auto-exit) and marks badge (↻/bg).
 		h.entries.push({
@@ -452,7 +453,7 @@ test("model_change neither auto-enters nor auto-exits bg mode and /bg off restor
 		});
 		h.setCurrentModel("google-ai-ultra/gemini-4-neon");
 		await h.sync();
-		expect(h.settings.get("modelRoles")).toMatchObject({ task: "openai-codex/gpt-6.2-sol:medium" });
+		expect(h.settings.get("modelRoles")).toMatchObject({ task: BACKGROUND_TASK });
 		expect(h.statuses.at(-1)?.[1]).toContain("bg:Opus(↻/bg)");
 
 		// /bg off restores the pre-/bg model and thinking level recorded in the bg-mode entry.

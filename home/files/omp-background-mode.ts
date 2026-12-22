@@ -4,7 +4,7 @@
 // inherits it. Overrides live in the runtime settings layer (never mutating config.yml
 // on disk) and are re-applied automatically from the session transcript on resume until `/bg off`.
 //
-// - `on` (default): Claude Opus 5.5 main agent with GPT-6.2 Sol task subagents, keeping
+// - `on` (default): Claude Opus 5.6 main agent with GPT-6.2 Sol task subagents, keeping
 //   orchestration on Opus while offloading implementation and review work from Anthropic quota.
 // - `sol`: GPT-6.2 Sol main agent and subagents, spending ChatGPT Codex quota instead of
 //   Anthropic quota wherever a measured equal exists.
@@ -28,12 +28,12 @@ type Profile = {
 	agents: Record<string, string>;
 };
 
-const OPUS = "anthropic/claude-opus-5-5";
+const OPUS = "anthropic/claude-opus-5-6";
+const SONNET = "anthropic/claude-sonnet-5-6";
 const SOL = "openai-codex/gpt-6.2-sol";
-const SOL_TASK = `${SOL}:medium`;
+const SOL_TASK = `${SOL}:medium, ${SONNET}:high`;
 const SOL_DELEGATION =
 	"When delegating implementation to `task`, leave only implementation details open and tell each worker which files it owns (a lone worker owns the whole change).";
-const SONNET = "anthropic/claude-sonnet-5-5";
 const ASTRA = "openai-codex/gpt-6.3-astra";
 const NEON = "google-ai-ultra/gemini-4-neon";
 const NEON_API = "google/gemini-4-neon";
@@ -226,7 +226,7 @@ const ON_PROFILE: Profile = {
 		task: SOL_TASK,
 	},
 	// Codex-authored work gets a review from Gemini 4 Neon first (subscription, then API
-	// fallback), falling back to Sonnet 5.5 in another model family when Gemini quota is
+	// fallback), falling back to Sonnet 5.6 in another model family when Gemini quota is
 	// depleted; security-reviewer and lightweight roles/agents inherit the base config.
 	agents: {
 		reviewer: `${NEON}:medium, ${NEON_API}:medium, ${SONNET}:high`,
