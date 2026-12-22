@@ -904,10 +904,10 @@ class FinishTests(unittest.TestCase):
     def test_leaves_everything_unsafe_in_place(self) -> None:
         outside = self.root / "outside"
         in_repo = self.repo / "dist"
-        with_env = self.scratch / "with-env"
-        for d in (outside, in_repo, with_env):
+        nested = self.scratch / "nested"
+        for d in (outside, in_repo, nested):
             d.mkdir()
-        (with_env / ".env.local").write_text("S=1\n", encoding="utf-8")
+        self.git("worktree", "add", "-q", "-b", "n", str(nested / "wt"))
         target = self.root / "precious"
         target.mkdir()
         (target / "data").write_text("x", encoding="utf-8")
@@ -920,7 +920,7 @@ class FinishTests(unittest.TestCase):
             [
                 ("dir", outside),
                 ("dir", in_repo),
-                ("dir", with_env),
+                ("dir", nested),
                 ("dir", self.scratch),
                 ("dir", self.root),
                 ("dir", annotated),
@@ -937,7 +937,7 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("not clean: deleted 1, already gone 0, kept 0", out)
         self.assertEqual(out.count("OPEN_ADD"), 10)
-        self.assertTrue(outside.exists() and in_repo.exists() and (with_env / ".env.local").exists())
+        self.assertTrue(outside.exists() and in_repo.exists() and (nested / "wt").exists())
         self.assertFalse(link.is_symlink())
         self.assertTrue((target / "data").exists())
         self.assertEqual(self.removed_containers, [])
@@ -949,8 +949,9 @@ class FinishTests(unittest.TestCase):
         self.git("worktree", "add", "-q", "--detach", str(detached))
         self.git("commit", "-q", "--allow-empty", "-m", "only here", cwd=detached)
         (self.repo / ".git" / "info" / "exclude").write_text(".env\n", encoding="utf-8")
+        (self.repo / ".env").write_text("S=1\n", encoding="utf-8")
         self.git("worktree", "add", "-q", "-b", "c", str(secret))
-        (secret / ".env").write_text("S=1\n", encoding="utf-8")
+        (secret / ".env").write_text("S=2\n", encoding="utf-8")
         for i, wt in enumerate((dirty, detached, secret)):
             self.add("worktree", wt, f"w{i}")
 
@@ -958,7 +959,7 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("has uncommitted changes", out)
         self.assertIn("not reachable from any ref", out)
-        self.assertIn(f"contains {secret}/.env", out)
+        self.assertIn(f"{secret}/.env has no identical copy", out)
         self.assertTrue(dirty.exists() and detached.exists() and secret.exists())
 
     def test_preexisting_path_survives(self) -> None:
@@ -971,13 +972,31 @@ class FinishTests(unittest.TestCase):
         self.assertIn("created before this session's ledger", out)
         self.assertTrue(old.exists())
 
+    def test_session_made_env_and_dependencies_are_deleted(self) -> None:
+        (self.repo / ".git" / "info" / "exclude").write_text(
+            ".env\n.env.link\nnode_modules\n", encoding="utf-8"
+        )
+        (self.repo / ".env").write_text("S=1\n", encoding="utf-8")
+        work, wt = self.scratch / "work", self.scratch / "wt"
+        self.git("worktree", "add", "-q", "-b", "f", str(wt))
+        for base in (work, wt):
+            (base / "node_modules" / "pkg").mkdir(parents=True)
+            (base / "node_modules" / "pkg" / ".env").write_text("shipped\n", encoding="utf-8")
+        (work / ".env.local").write_text("only here\n", encoding="utf-8")
+        (wt / ".env").write_text("S=1\n", encoding="utf-8")
+        (wt / ".env.link").symlink_to(self.repo / ".env")
+        self.add("dir", work, "e1")
+        self.add("git-worktree", wt, "e2")
+        self.assertEqual(self.finish(), (0, "clean: deleted 2, already gone 0, kept 0\n"))
+        self.assertFalse(work.exists() or wt.exists())
+        self.assertEqual((self.repo / ".env").read_text(encoding="utf-8"), "S=1\n")
+
     def test_protected_path_is_kept_and_clean(self) -> None:
         deps = self.repo / "web" / "node_modules"
         deps.mkdir(parents=True)
         self.add("dependency-directory", deps, "e1")
         rc, out = self.finish()
-        self.assertEqual(rc, 0)
-        self.assertIn("kept 1", out)
+        self.assertEqual((rc, out), (0, "clean: deleted 0, already gone 0, kept 1\n"))
         self.assertTrue(deps.exists())
 
     def test_other_sessions_worktree_does_not_block(self) -> None:

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from collections import deque
 import datetime
+import filecmp
 import json
 import os
 import re
@@ -1240,19 +1241,36 @@ def is_protected_name(name: str) -> bool:
     return name.startswith(".env") or name in ("node_modules", ".venv")
 
 
-def find_protected(root: str, tracked: frozenset[str] = frozenset()) -> str | None:
-    """Return the first path below root that a recursive delete must not take along."""
+def raise_walk_error(exc: OSError) -> None:
+    raise exc
 
-    def fail(exc: OSError) -> None:
-        raise exc
 
-    for base, dirs, files in os.walk(root, onerror=fail):
-        for name in dirs + files:
+def find_nested_worktree(root: str) -> str | None:
+    """Return a ".git" file below root: a linked worktree that needs its own review."""
+    for base, _, files in os.walk(root, onerror=raise_walk_error):
+        if base != root and ".git" in files:
+            return os.path.join(base, ".git")
+    return None
+
+
+def find_unique_env(root: str, tracked: frozenset[str], originals: list[str]) -> str | None:
+    """Return an untracked .env* file below root that no original checkout has a copy of."""
+    for base, dirs, files in os.walk(root, onerror=raise_walk_error):
+        # Installed dependencies are reproducible, including any .env files they ship.
+        dirs[:] = [
+            d
+            for d in dirs
+            if d not in ("node_modules", ".venv")
+            and not os.path.isfile(os.path.join(base, d, "pyvenv.cfg"))
+        ]
+        in_env_dir = any(p.startswith(".env") for p in os.path.relpath(base, root).split(os.sep))
+        for name in files:
             full = os.path.join(base, name)
-            if is_protected_name(name) and os.path.relpath(full, root) not in tracked:
-                return full
-            # A ".git" file marks a linked worktree that needs its own review.
-            if name == ".git" and base != root and os.path.isfile(full):
+            rel = os.path.relpath(full, root)
+            if not (in_env_dir or name.startswith(".env")) or rel in tracked or os.path.islink(full):
+                continue
+            copies = (os.path.join(original, rel) for original in originals)
+            if not any(os.path.isfile(c) and filecmp.cmp(full, c, shallow=False) for c in copies):
                 return full
     return None
 
@@ -1297,16 +1315,18 @@ def age_problem(path: str, start: datetime.datetime | None) -> str | None:
 def plan_path(
     path: str, workspace: Path, start: datetime.datetime | None
 ) -> tuple[str, str, Any]:
-    if any(is_protected_name(part) for part in path.split("/")):
-        return "keep", "protected path", None
     real = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
     problem = location_problem(real, workspace)
     if problem:
         return "open", problem, None
-    if is_within(real, str(workspace)):
-        return "open", "inside the workspace", None
-    if not any(real != root and is_within(real, root) for root in disposable_roots()):
-        return "open", "outside temporary roots", None
+    in_workspace = is_within(real, str(workspace))
+    if in_workspace or not any(
+        real != root and is_within(real, root) for root in disposable_roots()
+    ):
+        # Working checkouts keep their environment files and installed dependencies.
+        if any(is_protected_name(part) for part in real.split("/")):
+            return "keep", "belongs to a working checkout", None
+        return "open", "inside the workspace" if in_workspace else "outside temporary roots", None
     problem = age_problem(real, start)
     if problem:
         return "open", problem, None
@@ -1314,9 +1334,9 @@ def plan_path(
         return "delete", "", lambda: os.unlink(real)
     if os.path.isfile(os.path.join(real, ".git")):
         return "open", "is a linked git worktree", None
-    protected = find_protected(real)
-    if protected:
-        return "open", f"contains {protected}", None
+    nested = find_nested_worktree(real)
+    if nested:
+        return "open", f"contains a linked git worktree: {nested}", None
     return "delete", "", lambda: shutil.rmtree(real)
 
 
@@ -1348,9 +1368,13 @@ def plan_worktree(
     rc_ls, listed, _ = run_cmd([*git, "ls-files", "-z"])
     if rc != 0 or rc_ls != 0:
         return "open", "cannot read git metadata", None
-    protected = find_protected(real, frozenset(listed.split("\0")))
-    if protected:
-        return "open", f"contains {protected}", None
+    nested = find_nested_worktree(real)
+    if nested:
+        return "open", f"contains a linked git worktree: {nested}", None
+    originals = [str(workspace), os.path.dirname(common.strip())]
+    unique_env = find_unique_env(real, frozenset(listed.split("\0")), originals)
+    if unique_env:
+        return "open", f"{unique_env} has no identical copy in the original checkout; ask the user", None
 
     def remove() -> None:
         # Without --force, git itself refuses a worktree that became dirty or is locked.
@@ -1779,7 +1803,6 @@ def cmd_finish(args: argparse.Namespace) -> int:
         return 2 if kind in PATH_KINDS else 1 if kind in WORKTREE_KINDS else 0
 
     counts = {"delete": 0, "gone": 0, "keep": 0}
-    kept: list[str] = []
     reasons: dict[tuple[str, Any], str] = {}
     for add in sorted(graph["adds"], key=order):
         source = add["ledger"]
@@ -1802,7 +1825,6 @@ def cmd_finish(args: argparse.Namespace) -> int:
         record: dict[str, Any] = {"time": utc_now_iso(), "entry": add["entry"], "id": add["id"]}
         if action == "keep":
             record.update({"type": "kept", "reason": reason})
-            kept.append(f"{add['id']} ({reason})")
         else:
             record.update({"type": "removed", "source": source})
         append_jsonl(ledger_path, record)
@@ -1818,8 +1840,6 @@ def cmd_finish(args: argparse.Namespace) -> int:
         f"{'clean' if report['clean'] else 'not clean'}: deleted {counts['delete']},"
         f" already gone {counts['gone']}, kept {counts['keep']}"
     )
-    for item in kept:
-        print(f"  KEPT {item}")
     print_findings(report, reasons)
     return report["exit_code"]
 
