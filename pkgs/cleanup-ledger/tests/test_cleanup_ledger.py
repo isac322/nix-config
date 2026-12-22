@@ -1,10 +1,12 @@
+import datetime
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -781,6 +783,269 @@ class CleanupLedgerTests(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual(data["probes"]["docker"]["status"], "error")
         self.assertEqual(len(data["malformed_lines"]), 1)
+
+
+class FinishTests(unittest.TestCase):
+    """Run finish against real files and git; only Docker, ps, and Camofox are faked."""
+
+    SESSION = "01a2aaaa-0000-7000-8000-000000000001"
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve()
+        self.scratch = self.root / "tmp"
+        self.scratch.mkdir()
+        self.repo = self.root / "repo"
+        self.repo.mkdir()
+        self.ledgers = self.root / "ledgers"
+        self.ledgers.mkdir()
+        self.ledger = self.ledgers / f"repo--{self.SESSION}--widget.jsonl"
+        self.start = datetime.datetime.now(datetime.timezone.utc)
+        self.containers: dict[str, str] = {}
+        self.removed_containers: list[str] = []
+        real_run = cleanup_ledger.run_cmd
+
+        def fake_run(cmd: list[str], timeout: float = 10.0) -> tuple[int, str, str]:
+            if cmd[0] == "ps":
+                return 0, "", ""
+            if cmd[0] != "docker":
+                return real_run(cmd, timeout)
+            if cmd[1:3] == ["container", "inspect"]:
+                if cmd[3] not in self.containers:
+                    return 1, "", f"Error response from daemon: No such container: {cmd[3]}"
+                return 0, json.dumps([{"Id": cmd[3], "Created": self.containers[cmd[3]]}]), ""
+            if cmd[1] == "rm":
+                del self.containers[cmd[-1]]
+                self.removed_containers.append(cmd[-1])
+            return 0, "", ""
+
+        for patcher in (
+            mock.patch.dict(
+                os.environ,
+                {
+                    "TMPDIR": str(self.scratch),
+                    "HOME": str(self.root / "home"),
+                    "GIT_CONFIG_GLOBAL": os.devnull,
+                    "GIT_CONFIG_SYSTEM": os.devnull,
+                },
+            ),
+            mock.patch.object(cleanup_ledger, "SYSTEM_TMP_ROOTS", ()),
+            mock.patch.object(cleanup_ledger, "DEFAULT_LEDGER_DIR", str(self.ledgers)),
+            mock.patch.object(cleanup_ledger, "run_cmd", side_effect=fake_run),
+            mock.patch.object(cleanup_ledger, "probe_camofox", return_value=({"status": "ok"}, [])),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+        self.git("init", "-q", "-b", "main")
+        (self.repo / ".env.example").write_text("A=\n", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "init")
+
+    def git(self, *args: str, cwd: Path | None = None) -> None:
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+            cwd=cwd or self.repo,
+            check=True,
+            capture_output=True,
+        )
+
+    def add(self, kind: str, rid: object, entry: str, **extra: str) -> None:
+        cleanup_ledger.append_jsonl(
+            self.ledger,
+            {
+                "time": self.start.isoformat(),
+                "type": "add",
+                "entry": entry,
+                "kind": kind,
+                "id": str(rid),
+                "session": self.SESSION,
+                **extra,
+            },
+        )
+
+    def run_main(self, *argv: str) -> tuple[int, str]:
+        buf = io.StringIO()
+        with redirect_stdout(buf), redirect_stderr(buf):
+            rc = cleanup_ledger.main(list(argv))
+        return rc, buf.getvalue()
+
+    def finish(self, *extra: str) -> tuple[int, str]:
+        return self.run_main(
+            "finish", "--ledger", str(self.ledger), "--workspace", str(self.repo), *extra
+        )
+
+    def test_deletes_owned_resources_and_prints_one_line(self) -> None:
+        work = self.scratch / "work"
+        (work / "sub").mkdir(parents=True)
+        wt = self.scratch / "wt"
+        self.git("worktree", "add", "-q", "-b", "feature", str(wt))
+        dead = subprocess.Popen(["true"])
+        dead.wait()
+        self.containers["qa"] = self.start.isoformat()
+        self.add("scratch_dir", work, "e1")
+        self.add("git-worktree", wt, "e2")
+        self.add("container", "qa", "e3")
+        self.add("container", "vanished", "e4")
+        self.add("process", dead.pid, "e5")
+
+        rc, out = self.finish("--dry-run")
+        self.assertEqual(rc, 0)
+        self.assertTrue(work.exists() and wt.exists() and "qa" in self.containers)
+
+        rc, out = self.finish()
+        self.assertEqual((rc, out), (0, "clean: deleted 3, already gone 2, kept 0\n"))
+        self.assertFalse(work.exists() or wt.exists())
+        self.assertEqual(self.removed_containers, ["qa"])
+        self.git("rev-parse", "--verify", "refs/heads/feature")
+        self.assertEqual(self.finish(), (0, "clean: deleted 0, already gone 0, kept 0\n"))
+
+    def test_leaves_everything_unsafe_in_place(self) -> None:
+        outside = self.root / "outside"
+        in_repo = self.repo / "dist"
+        with_env = self.scratch / "with-env"
+        for d in (outside, in_repo, with_env):
+            d.mkdir()
+        (with_env / ".env.local").write_text("S=1\n", encoding="utf-8")
+        target = self.root / "precious"
+        target.mkdir()
+        (target / "data").write_text("x", encoding="utf-8")
+        link = self.scratch / "link"
+        link.symlink_to(target)
+        self.containers["old"] = "2020-01-01T00:00:00Z"
+        annotated = f"{self.scratch}/gone (branch x)"
+        remote = self.scratch / "remote"
+        for i, (kind, rid) in enumerate(
+            [
+                ("dir", outside),
+                ("dir", in_repo),
+                ("dir", with_env),
+                ("dir", self.scratch),
+                ("dir", self.root),
+                ("dir", annotated),
+                ("container", "old"),
+                ("process", os.getpid()),
+                ("git-branch", "feature"),
+            ]
+        ):
+            self.add(kind, rid, f"u{i}")
+        self.add("dir", remote, "u9", delete=f"ssh host rm -rf {remote}")
+        self.add("file", link, "ok")
+
+        rc, out = self.finish()
+        self.assertEqual(rc, 1)
+        self.assertIn("not clean: deleted 1, already gone 0, kept 0", out)
+        self.assertEqual(out.count("OPEN_ADD"), 10)
+        self.assertTrue(outside.exists() and in_repo.exists() and (with_env / ".env.local").exists())
+        self.assertFalse(link.is_symlink())
+        self.assertTrue((target / "data").exists())
+        self.assertEqual(self.removed_containers, [])
+
+    def test_worktree_with_unsaved_work_survives(self) -> None:
+        dirty, detached, secret = (self.scratch / n for n in ("dirty", "detached", "secret"))
+        self.git("worktree", "add", "-q", "-b", "a", str(dirty))
+        (dirty / "new.txt").write_text("x", encoding="utf-8")
+        self.git("worktree", "add", "-q", "--detach", str(detached))
+        self.git("commit", "-q", "--allow-empty", "-m", "only here", cwd=detached)
+        (self.repo / ".git" / "info" / "exclude").write_text(".env\n", encoding="utf-8")
+        self.git("worktree", "add", "-q", "-b", "c", str(secret))
+        (secret / ".env").write_text("S=1\n", encoding="utf-8")
+        for i, wt in enumerate((dirty, detached, secret)):
+            self.add("worktree", wt, f"w{i}")
+
+        rc, out = self.finish()
+        self.assertEqual(rc, 1)
+        self.assertIn("has uncommitted changes", out)
+        self.assertIn("not reachable from any ref", out)
+        self.assertIn(f"contains {secret}/.env", out)
+        self.assertTrue(dirty.exists() and detached.exists() and secret.exists())
+
+    def test_preexisting_path_survives(self) -> None:
+        old = self.scratch / "old"
+        old.mkdir()
+        self.start += datetime.timedelta(hours=1)
+        self.add("dir", old, "e1")
+        rc, out = self.finish()
+        self.assertEqual(rc, 1)
+        self.assertIn("created before this session's ledger", out)
+        self.assertTrue(old.exists())
+
+    def test_protected_path_is_kept_and_clean(self) -> None:
+        deps = self.repo / "web" / "node_modules"
+        deps.mkdir(parents=True)
+        self.add("dependency-directory", deps, "e1")
+        rc, out = self.finish()
+        self.assertEqual(rc, 0)
+        self.assertIn("kept 1", out)
+        self.assertTrue(deps.exists())
+
+    def test_other_sessions_worktree_does_not_block(self) -> None:
+        self.add("dir", self.scratch / "gone", "e1")
+        self.start -= datetime.timedelta(hours=1)
+        self.add("dir", self.scratch / "gone2", "e2")
+        self.git("worktree", "add", "-q", "-b", "x", str(self.scratch / "keep-other"))
+        self.assertEqual(self.finish()[0], 0)
+        rc, out = self.run_main(
+            "sweep", "--ledger", str(self.ledger), "--workspace", str(self.repo), "--json"
+        )
+        self.assertEqual([Path(c["id"]).name for c in json.loads(out)["informational"]], ["keep-other"])
+
+        # A forgotten worktree named after this session or its task still blocks.
+        for name in ("fix-01a2aaaa", "widget-check"):
+            self.git("worktree", "add", "-q", "-b", name, str(self.root / name))
+        rc, out = self.finish()
+        self.assertEqual(rc, 1)
+        self.assertEqual(out.count("CANDIDATE [git-worktree]"), 2)
+        for name in ("fix-01a2aaaa", "widget-check"):
+            self.run_main(
+                "mark", "--ledger", str(self.ledger), "--status", "foreign", "--id", str(self.root / name)
+            )
+        self.assertEqual(self.finish()[0], 0)
+
+    def test_mark_fills_from_entry_and_rejects_existing_path(self) -> None:
+        path = self.scratch / "f"
+        path.write_text("x", encoding="utf-8")
+        self.add("scratch-file", path, "e1")
+        mark = ("mark", "--ledger", str(self.ledger), "--entry", "e1", "--status")
+        rc, out = self.run_main(*mark, "removed")
+        self.assertEqual(rc, 2)
+        self.assertIn("still exists", out)
+        path.unlink()
+        self.assertEqual(self.run_main(*mark, "removed")[0], 0)
+        self.assertEqual(cleanup_ledger.load_ledger_graph(self.ledger)["adds"], [])
+
+        self.add("git-branch", "b", "e2")
+        rc, _ = self.run_main(
+            "mark", "--ledger", str(self.ledger), "--entry", "e2", "--status", "kept", "--reason", "user"
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(cleanup_ledger.load_ledger_graph(self.ledger)["adds"], [])
+        rc, _ = self.run_main("mark", "--ledger", str(self.ledger), "--entry", "nope", "--status", "removed")
+        self.assertEqual(rc, 2)
+
+    def test_child_ledger_resources_close_from_parent(self) -> None:
+        child_session = "01a2bbbb-0000-7000-8000-000000000002"
+        child = self.ledgers / f"repo--{child_session}--sub.jsonl"
+        work = self.scratch / "child-work"
+        work.mkdir()
+        self.add("dir", self.scratch / "gone", "e1")
+        self.run_main(
+            "link", "--ledger", str(self.ledger), "--mode", "child",
+            "--target-ledger", str(child), "--session", child_session,
+        )
+        self.run_main(
+            "link", "--ledger", str(child), "--mode", "parent",
+            "--target-ledger", str(self.ledger), "--session", self.SESSION,
+        )
+        self.run_main(
+            "add", "--ledger", str(child), "--kind", "dir", "--id", str(work), "--session", child_session
+        )
+        before = child.read_text(encoding="utf-8")
+        rc, out = self.finish()
+        self.assertEqual((rc, out), (0, "clean: deleted 1, already gone 1, kept 0\n"))
+        self.assertFalse(work.exists())
+        self.assertEqual(child.read_text(encoding="utf-8"), before)
 
 
 if __name__ == "__main__":

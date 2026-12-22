@@ -25,7 +25,7 @@ DEFAULT_CAMOFOX_USER = "omp"
 SYSTEM_TMP_ROOTS = ("/tmp", "/data/tmp")
 
 KNOWN_RECORD_TYPES = frozenset(
-    {"add", "removed", "link", "unreported", "resolved", "unresolved", "kept"}
+    {"add", "removed", "link", "unreported", "resolved", "unresolved", "kept", "foreign"}
 )
 VALID_LINK_MODES = frozenset({"child", "parent", "takeover"})
 BUILTIN_DOCKER_NETWORKS = frozenset({"bridge", "host", "none"})
@@ -41,6 +41,48 @@ COMPOSE_NAME_RE = re.compile(
     r"^name\s*:\s*['\"]?([A-Za-z0-9][A-Za-z0-9_.-]*)['\"]?\s*(?:#.*)?$"
 )
 WILDCARD_TOKEN_MIN_LEN = 4
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
+
+PATH_KINDS = frozenset(
+    {
+        "dependency-directory",
+        "dir",
+        "directory",
+        "file",
+        "generated-artifact",
+        "generated-path",
+        "generated-validation-artifact",
+        "path",
+        "qa-output",
+        "scratch",
+        "scratch-dir",
+        "scratch-directory",
+        "scratch-file",
+        "scratch-path",
+        "temp-dir",
+        "temp-directory",
+        "temp-file",
+        "tmp-dir",
+        "tmp-file",
+        "verification-artifact",
+        "verification-directory",
+    }
+)
+WORKTREE_KINDS = frozenset({"git-worktree", "worktree"})
+CONTAINER_KINDS = frozenset({"container", "docker-container"})
+DOCKER_OBJECT_KINDS = {
+    "docker-volume": "volume",
+    "docker-network": "network",
+    "docker-image": "image",
+}
+PROCESS_KINDS = frozenset({"process", "background-process", "preview-server"})
+# Free text appended to a path ("/repo#branch", "/wt (branch x)", "/a /b") makes it inexact.
+ANNOTATED_PATH_RE = re.compile(r"\s[(/&+]|\s->|[#;,]")
+# A delete hint that points off this host, or asks to retain, needs a human-level decision.
+MANUAL_DELETE_RE = re.compile(r"\b(?:ssh|kubectl|podman|gcloud|gsutil|keep)\b|--context|\s-H\s", re.I)
+# Resources are recorded "in the same command", so creation may slightly precede the record.
+CREATION_SLACK = datetime.timedelta(minutes=5)
+DELETE_TIMEOUT = 300.0
 
 
 def utc_now_iso() -> str:
@@ -207,6 +249,9 @@ def load_ledger_graph(root_ledger: Path) -> dict[str, Any]:
             "unresolved": [],
             "malformed_lines": [],
             "unaccepted_links": [],
+            "closed_ids": set(),
+            "entries": [],
+            "ledger_start": {},
             "first_timestamp": None,
             "sessions": set(),
             "tasks": set(),
@@ -255,6 +300,9 @@ def load_ledger_graph(root_ledger: Path) -> dict[str, Any]:
                     "unresolved": [],
                     "malformed_lines": [],
                     "unaccepted_links": unaccepted_links,
+                    "closed_ids": set(),
+                    "entries": [],
+                    "ledger_start": {},
                     "first_timestamp": None,
                     "sessions": set(),
                     "tasks": set(),
@@ -387,9 +435,12 @@ def load_ledger_graph(root_ledger: Path) -> dict[str, Any]:
 
     removed_pairs: set[tuple[str, str]] = set()
     removed_entries: set[str] = set()
-    kept_entries: set[str] = set()
-    kept_ids: set[str] = set()
+    # "kept" and "foreign" both settle an entry without deleting the resource.
+    settled_entries: set[str] = set()
+    settled_pairs: set[tuple[str, str]] = set()
+    closed_ids: set[str] = set()
     resolved_entries: set[str] = set()
+    ledger_start: dict[str, datetime.datetime] = {}
     first_ts: datetime.datetime | None = None
     sessions: set[str] = set()
     tasks: set[str] = set()
@@ -403,8 +454,11 @@ def load_ledger_graph(root_ledger: Path) -> dict[str, Any]:
             tasks.add(fn_task)
         for rec in recs:
             ts = parse_iso_utc(rec.get("time"))
-            if ts is not None and (first_ts is None or ts < first_ts):
-                first_ts = ts
+            if ts is not None:
+                if first_ts is None or ts < first_ts:
+                    first_ts = ts
+                if ledger_key not in ledger_start or ts < ledger_start[ledger_key]:
+                    ledger_start[ledger_key] = ts
             sess = rec.get("session")
             if isinstance(sess, str) and sess:
                 sessions.add(sess)
@@ -417,33 +471,42 @@ def load_ledger_graph(root_ledger: Path) -> dict[str, Any]:
                 removed_entries.add(entry)
                 if isinstance(rec.get("source"), str):
                     removed_pairs.add((entry, normalize_path_key(rec["source"])))
-            elif rtype == "kept" and isinstance(entry, str):
-                kept_entries.add(entry)
+            elif rtype in ("kept", "foreign") and isinstance(entry, str):
+                settled_entries.add(entry)
+                settled_pairs.add((entry, ledger_key))
                 kid = rec.get("id")
                 if isinstance(kid, str) and kid:
-                    kept_ids.add(kid)
+                    settled_pairs.add((entry, f"id:{kid}"))
+                    closed_ids.add(kid)
                     if kid.startswith("/"):
-                        kept_ids.add(normalize_path_key(kid))
+                        closed_ids.add(normalize_path_key(kid))
             elif rtype == "resolved" and isinstance(entry, str):
                 resolved_entries.add(entry)
 
     open_adds: list[dict[str, Any]] = []
     open_unreported: list[dict[str, Any]] = []
     open_unresolved: list[dict[str, Any]] = []
+    entries: list[dict[str, Any]] = []
 
     for ledger_key, recs in ledger_records.items():
         for rec in recs:
             rtype = rec.get("type")
             entry = rec.get("entry")
+            if rtype in ("add", "unresolved") and isinstance(entry, str):
+                entries.append({**rec, "ledger": ledger_key})
             if rtype == "add":
-                if not isinstance(entry, str) or (entry, ledger_key) not in removed_pairs:
+                if not isinstance(entry, str) or not (
+                    (entry, ledger_key) in removed_pairs
+                    or (entry, ledger_key) in settled_pairs
+                    or (entry, f"id:{rec.get('id')}") in settled_pairs
+                ):
                     open_adds.append({"ledger": ledger_key, **rec})
             elif rtype == "unreported":
                 if not isinstance(entry, str) or entry not in resolved_entries:
                     open_unreported.append({"ledger": ledger_key, **rec})
             elif rtype == "unresolved":
                 is_removed = isinstance(entry, str) and entry in removed_entries
-                if not isinstance(entry, str) or (not is_removed and entry not in kept_entries):
+                if not isinstance(entry, str) or (not is_removed and entry not in settled_entries):
                     open_unresolved.append({"ledger": ledger_key, **rec})
 
     return {
@@ -454,7 +517,9 @@ def load_ledger_graph(root_ledger: Path) -> dict[str, Any]:
         "unresolved": open_unresolved,
         "malformed_lines": malformed_lines,
         "unaccepted_links": unaccepted_links,
-        "kept_ids": kept_ids,
+        "closed_ids": closed_ids,
+        "entries": entries,
+        "ledger_start": ledger_start,
         "first_timestamp": first_ts,
         "sessions": sessions,
         "tasks": tasks,
@@ -836,9 +901,18 @@ def probe_filesystem(
     return {"status": "ok", "roots_checked": [str(r) for r, _ in search_roots]}, candidates
 
 
+def session_name_tokens(session_ids: set[str]) -> set[str]:
+    """Return the strings that tie a resource name to one of these sessions."""
+    tokens = {s.lower() for s in session_ids if len(s) >= 6}
+    # Agents usually shorten a UUID session to its first group when naming resources.
+    tokens.update(s[:8].lower() for s in session_ids if UUID_RE.match(s))
+    return tokens
+
+
 def probe_git(
     workspace: Path | None,
-    tokens: set[str],
+    session_ids: set[str],
+    tasks: set[str],
     open_ids: set[str],
     first_ts: datetime.datetime | None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -850,9 +924,17 @@ def probe_git(
 
     candidates: list[dict[str, Any]] = []
     ws_real = str(workspace.resolve())
-    valid_tokens = [t.lower() for t in tokens if len(t) >= WILDCARD_TOKEN_MIN_LEN]
+    session_tokens = session_name_tokens(session_ids)
+    task_tokens = {t.lower() for t in tasks if len(t) >= WILDCARD_TOKEN_MIN_LEN}
 
-    # Extra git worktrees created during this session or matching session/task tokens
+    def names_this_session(text: str, created_after: bool) -> bool:
+        # Task names can be generic, so they count only for resources from this session's window.
+        return any(t in text for t in session_tokens) or (
+            created_after and any(t in text for t in task_tokens)
+        )
+
+    # Worktrees and stashes are shared by every session of the repository. Only a name that
+    # points at this session makes one a finding; the rest are informational.
     rc_wt, out_wt, err_wt = run_cmd(["git", "-C", str(workspace), "worktree", "list", "--porcelain"])
     if rc_wt != 0:
         return {"status": "error", "reason": err_wt.strip()}, []
@@ -878,7 +960,6 @@ def probe_git(
             continue
         wt_branch = wt.get("branch", "")
         hay = f"{Path(wt_path).name} {wt_branch}".lower()
-        token_hit = any(tok in hay for tok in valid_tokens)
         created_after = False
         try:
             git_marker = Path(wt_path) / ".git"
@@ -888,13 +969,15 @@ def probe_git(
                 created_after = True
         except OSError:
             pass
-        if token_hit or created_after:
+        named = names_this_session(hay, created_after)
+        if named or created_after:
             candidates.append(
                 {
                     "kind": "git-worktree",
                     "id": wt_path,
                     "branch": wt_branch or None,
                     "ownership": "unproven",
+                    "informational": not named,
                     "preexisting_likely": bool(first_ts and not created_after),
                 }
             )
@@ -926,7 +1009,7 @@ def probe_git(
                 }
             )
 
-    # Stashes created during session or matching tokens
+    # Stashes created during the session or named after it
     rc_st, out_st, _ = run_cmd(
         ["git", "-C", str(workspace), "stash", "list", "--format=%gd|%ct|%gs"]
     )
@@ -938,7 +1021,6 @@ def probe_git(
             ref, ct_raw, msg = parts
             if ref in open_ids:
                 continue
-            token_hit = any(tok in msg.lower() for tok in valid_tokens)
             created_after = False
             try:
                 ct = datetime.datetime.fromtimestamp(int(ct_raw), tz=datetime.timezone.utc)
@@ -946,13 +1028,15 @@ def probe_git(
                     created_after = True
             except ValueError:
                 pass
-            if token_hit or created_after:
+            named = names_this_session(msg.lower(), created_after)
+            if named or created_after:
                 candidates.append(
                     {
                         "kind": "git-stash",
                         "id": ref,
                         "message": msg,
                         "ownership": "unproven",
+                        "informational": not named,
                         "preexisting_likely": bool(first_ts and not created_after),
                     }
                 )
@@ -1117,6 +1201,243 @@ def probe_workspace_advisory(
     return {"status": "ok"}, advisory
 
 
+def normalize_kind(kind: Any) -> str:
+    return str(kind or "").strip().lower().replace("_", "-")
+
+
+def is_exact_path(raw: Any) -> bool:
+    return (
+        isinstance(raw, str)
+        and raw.startswith("/")
+        and os.path.normpath(raw) == (raw.rstrip("/") or "/")
+        and not ANNOTATED_PATH_RE.search(raw)
+    )
+
+
+def path_state(raw: str) -> str:
+    """Return "present", "missing", or "unknown" without following a final symlink."""
+    try:
+        os.lstat(raw)
+        return "present"
+    except (FileNotFoundError, NotADirectoryError):
+        # An unmounted volume must not look like a completed deletion.
+        return "missing" if os.path.exists("/".join(raw.split("/")[:2])) else "unknown"
+    except OSError:
+        return "unknown"
+
+
+def created_at(path: str) -> datetime.datetime | None:
+    birth = getattr(os.lstat(path), "st_birthtime", None)
+    if birth is None:
+        rc, out, _ = run_cmd(["stat", "-c", "%W", "--", path])
+        if rc != 0 or not out.strip().isdigit() or int(out) == 0:
+            return None
+        birth = int(out)
+    return datetime.datetime.fromtimestamp(birth, tz=datetime.timezone.utc)
+
+
+def is_protected_name(name: str) -> bool:
+    return name.startswith(".env") or name in ("node_modules", ".venv")
+
+
+def find_protected(root: str, tracked: frozenset[str] = frozenset()) -> str | None:
+    """Return the first path below root that a recursive delete must not take along."""
+
+    def fail(exc: OSError) -> None:
+        raise exc
+
+    for base, dirs, files in os.walk(root, onerror=fail):
+        for name in dirs + files:
+            full = os.path.join(base, name)
+            if is_protected_name(name) and os.path.relpath(full, root) not in tracked:
+                return full
+            # A ".git" file marks a linked worktree that needs its own review.
+            if name == ".git" and base != root and os.path.isfile(full):
+                return full
+    return None
+
+
+def is_within(path: str, parent: str) -> bool:
+    return path == parent or path.startswith(parent.rstrip("/") + "/")
+
+
+def location_problem(real: str, workspace: Path) -> str | None:
+    ledger_dir = normalize_path_key(DEFAULT_LEDGER_DIR)
+    for label, anchor in (
+        ("workspace", str(workspace)),
+        ("current directory", os.path.realpath(os.getcwd())),
+        ("home directory", os.path.realpath(os.path.expanduser("~"))),
+        ("ledger directory", ledger_dir),
+    ):
+        if is_within(anchor, real):
+            return f"contains the {label}"
+    if is_within(real, ledger_dir):
+        return "inside the ledger directory"
+    if os.path.ismount(real):
+        return "mount point"
+    return None
+
+
+def disposable_roots() -> list[str]:
+    home = os.path.realpath(os.path.expanduser("~"))
+    raw_roots = [*SYSTEM_TMP_ROOTS, os.environ.get("TMPDIR", ""), os.path.join(home, ".cache")]
+    roots = {os.path.realpath(r) for r in raw_roots if r and os.path.isdir(r)}
+    return [r for r in roots if not is_within(home, r)]
+
+
+def age_problem(path: str, start: datetime.datetime | None) -> str | None:
+    created = created_at(path)
+    if start is None or created is None:
+        return "creation time unknown"
+    if created < start - CREATION_SLACK:
+        return "created before this session's ledger"
+    return None
+
+
+def plan_path(
+    path: str, workspace: Path, start: datetime.datetime | None
+) -> tuple[str, str, Any]:
+    if any(is_protected_name(part) for part in path.split("/")):
+        return "keep", "protected path", None
+    real = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
+    problem = location_problem(real, workspace)
+    if problem:
+        return "open", problem, None
+    if is_within(real, str(workspace)):
+        return "open", "inside the workspace", None
+    if not any(real != root and is_within(real, root) for root in disposable_roots()):
+        return "open", "outside temporary roots", None
+    problem = age_problem(real, start)
+    if problem:
+        return "open", problem, None
+    if os.path.islink(real) or not os.path.isdir(real):
+        return "delete", "", lambda: os.unlink(real)
+    if os.path.isfile(os.path.join(real, ".git")):
+        return "open", "is a linked git worktree", None
+    protected = find_protected(real)
+    if protected:
+        return "open", f"contains {protected}", None
+    return "delete", "", lambda: shutil.rmtree(real)
+
+
+def plan_worktree(
+    path: str, workspace: Path, start: datetime.datetime | None
+) -> tuple[str, str, Any]:
+    real = os.path.realpath(path)
+    problem = location_problem(real, workspace)
+    if problem:
+        return "open", problem, None
+    if not os.path.isfile(os.path.join(real, ".git")):
+        return "open", "not a linked git worktree", None
+    problem = age_problem(real, start)
+    if problem:
+        return "open", problem, None
+
+    git = ["git", "-C", real]
+    rc, status, err = run_cmd([*git, "status", "--porcelain", "--untracked-files=normal"])
+    if rc != 0:
+        return "open", f"git status failed: {err.strip()}", None
+    if status.strip():
+        return "open", "has uncommitted changes", None
+    rc, refs, _ = run_cmd(
+        [*git, "for-each-ref", "--count=1", "--contains", "HEAD", "refs/heads", "refs/remotes", "refs/tags"]
+    )
+    if rc != 0 or not refs.strip():
+        return "open", "HEAD is not reachable from any ref", None
+    rc, common, _ = run_cmd([*git, "rev-parse", "--path-format=absolute", "--git-common-dir"])
+    rc_ls, listed, _ = run_cmd([*git, "ls-files", "-z"])
+    if rc != 0 or rc_ls != 0:
+        return "open", "cannot read git metadata", None
+    protected = find_protected(real, frozenset(listed.split("\0")))
+    if protected:
+        return "open", f"contains {protected}", None
+
+    def remove() -> None:
+        # Without --force, git itself refuses a worktree that became dirty or is locked.
+        rc_rm, _, err_rm = run_cmd(
+            ["git", f"--git-dir={common.strip()}", "worktree", "remove", real], timeout=DELETE_TIMEOUT
+        )
+        if rc_rm != 0:
+            raise OSError(err_rm.strip() or f"git exited {rc_rm}")
+
+    return "delete", "", remove
+
+
+def plan_docker(
+    kind: str, name: str, start: datetime.datetime | None
+) -> tuple[str, str, Any]:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_./:@-]*", name):
+        return "open", "id is not an exact docker name", None
+    obj = "container" if kind in CONTAINER_KINDS else DOCKER_OBJECT_KINDS[kind]
+    rc, out, err = run_cmd(["docker", obj, "inspect", name])
+    if rc != 0:
+        if re.search(r"no such|not found", err, re.I):
+            return "gone", "", None
+        return "open", f"docker inspect failed: {err.strip()}", None
+    if obj != "container":
+        return "open", f"docker {obj} still exists", None
+    try:
+        info = json.loads(out)[0]
+        cid = info["Id"]
+        created = parse_iso_utc(info["Created"])
+    except (json.JSONDecodeError, LookupError, TypeError):
+        return "open", "unreadable docker inspect output", None
+    if start is None or created is None:
+        return "open", "creation time unknown", None
+    if created < start - CREATION_SLACK:
+        return "open", "created before this session's ledger", None
+
+    def remove() -> None:
+        # --volumes drops only anonymous volumes; named volumes stay.
+        rc_rm, _, err_rm = run_cmd(["docker", "rm", "--force", "--volumes", cid], timeout=60.0)
+        if rc_rm != 0:
+            raise OSError(err_rm.strip() or f"docker exited {rc_rm}")
+
+    return "delete", "", remove
+
+
+def plan_add(
+    add: dict[str, Any], workspace: Path, start: datetime.datetime | None
+) -> tuple[str, str, Any]:
+    """Decide "gone", "keep", "delete", or "open" for one open add. Unsure means "open"."""
+    kind = normalize_kind(add.get("kind"))
+    rid = add.get("id")
+    if not isinstance(add.get("entry"), str) or not isinstance(rid, str):
+        return "open", "add record lacks an entry or id", None
+    if MANUAL_DELETE_RE.search(str(add.get("delete") or "").replace(rid, "")):
+        return "open", "delete hint needs manual handling", None
+
+    if kind in PROCESS_KINDS:
+        m = re.fullmatch(r"(?:pid:)?([1-9]\d*)", rid)
+        if not m:
+            return "open", "not checked automatically", None
+        try:
+            os.kill(int(m.group(1)), 0)
+        except ProcessLookupError:
+            return "gone", "", None
+        except (PermissionError, OverflowError):
+            pass
+        return "open", "process id is still in use", None
+    if kind in CONTAINER_KINDS or kind in DOCKER_OBJECT_KINDS:
+        return plan_docker(kind, rid, start)
+    if kind in PATH_KINDS or kind in WORKTREE_KINDS:
+        if not is_exact_path(rid):
+            return "open", "id is not an exact path", None
+        state = path_state(rid)
+        if state == "missing":
+            return "gone", "", None
+        if state == "unknown":
+            return "open", "path is not accessible", None
+        path = rid.rstrip("/")
+        try:
+            if kind in WORKTREE_KINDS:
+                return plan_worktree(path, workspace, start)
+            return plan_path(path, workspace, start)
+        except OSError as exc:
+            return "open", str(exc), None
+    return "open", "not checked automatically", None
+
+
 def cmd_init(args: argparse.Namespace) -> int:
     ws_base = slugify_segment(Path(args.workspace).expanduser().resolve().name)
     sess = slugify_segment(args.session)
@@ -1176,20 +1497,47 @@ def cmd_mark(args: argparse.Namespace) -> int:
     ledger_path = Path(args.ledger).expanduser()
     status = args.status
     record: dict[str, Any] = {"time": utc_now_iso(), "type": status}
+    if args.source and not os.path.isabs(args.source):
+        raise ValueError(f"--source must be an absolute path: {args.source!r}")
+
+    known: dict[str, Any] | None = None
+    if args.entry and status in ("removed", "kept", "foreign", "unresolved"):
+        matches = [r for r in load_ledger_graph(ledger_path)["entries"] if r["entry"] == args.entry]
+        if args.source:
+            source_key = normalize_path_key(args.source)
+            matches = [r for r in matches if r["ledger"] == source_key]
+        if len({r["ledger"] for r in matches}) > 1:
+            raise ValueError(f"entry {args.entry} exists in several ledgers; pass --source")
+        # Prefer the add: an unresolved note may reuse its entry.
+        known = next((r for r in matches if r["type"] == "add"), matches[0] if matches else None)
+        if known is None and not args.id:
+            raise ValueError(f"entry {args.entry} is not in this ledger; pass --id")
+        if known is not None and not args.id:
+            args.id = str(known.get("id") or "")
 
     if status == "removed":
         if not args.entry:
             raise ValueError("--entry is required for --status removed")
         validate_exact_id(args.id, "id")
-        source = args.source or str(ledger_path.resolve())
-        if not os.path.isabs(source):
-            raise ValueError(f"--source must be an absolute path: {source!r}")
+        if (
+            known is not None
+            and normalize_kind(known.get("kind")) in PATH_KINDS | WORKTREE_KINDS
+            and is_exact_path(known.get("id"))
+            and path_state(known["id"]) == "present"
+        ):
+            raise ValueError(f"{known['id']} still exists; delete it first or mark it kept/foreign")
+        source = args.source or (known["ledger"] if known else str(ledger_path.resolve()))
         record.update({"entry": args.entry, "id": args.id, "source": source})
     elif status == "kept":
         if not args.entry or not args.reason:
             raise ValueError("--entry and --reason are required for --status kept")
         validate_exact_id(args.id, "id")
         record.update({"entry": args.entry, "id": args.id, "reason": args.reason})
+    elif status == "foreign":
+        validate_exact_id(args.id, "id")
+        record.update({"entry": args.entry or secrets.token_hex(4), "id": args.id})
+        if args.reason:
+            record["reason"] = args.reason
     elif status == "resolved":
         if not args.entry:
             raise ValueError("--entry is required for --status resolved")
@@ -1222,7 +1570,7 @@ def cmd_mark(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_sweep(args: argparse.Namespace) -> int:
+def build_sweep_report(args: argparse.Namespace) -> dict[str, Any]:
     ledger_path = Path(args.ledger).expanduser()
     workspace = Path(args.workspace).expanduser().resolve() if args.workspace else None
     allow_unavailable = {
@@ -1231,17 +1579,12 @@ def cmd_sweep(args: argparse.Namespace) -> int:
 
     graph = load_ledger_graph(ledger_path)
     if graph["error"] is not None:
-        report = {
+        return {
             "clean": False,
             "exit_code": 2,
             "error": graph["error"],
             "probes": {},
         }
-        if args.json:
-            print(json.dumps(report, indent=2, ensure_ascii=False))
-        else:
-            print(f"ERROR: {graph['error']}", file=sys.stderr)
-        return 2
 
     ws_fn, sess_fn, task_fn = parse_ledger_filename(ledger_path)
     tokens: set[str] = set()
@@ -1296,7 +1639,12 @@ def cmd_sweep(args: argparse.Namespace) -> int:
     probes["filesystem"] = p_fs
     candidates.extend(c_fs)
 
-    p_git, c_git = probe_git(workspace, tokens, open_ids_all, graph["first_timestamp"])
+    all_tasks = set(graph["tasks"])
+    if task_fn:
+        all_tasks.add(task_fn)
+    p_git, c_git = probe_git(
+        workspace, all_sessions, all_tasks, open_ids_all, graph["first_timestamp"]
+    )
     probes["git"] = p_git
     candidates.extend(c_git)
 
@@ -1313,7 +1661,7 @@ def cmd_sweep(args: argparse.Namespace) -> int:
     p_adv, advisory = probe_workspace_advisory(workspace, graph["first_timestamp"])
     probes["workspace_advisory"] = p_adv
 
-    suppressed_ids: set[str] = set(graph["kept_ids"])
+    suppressed_ids: set[str] = set(graph["closed_ids"])
     for item in graph["unresolved"]:
         uid = item.get("id")
         if isinstance(uid, str) and uid:
@@ -1322,12 +1670,16 @@ def cmd_sweep(args: argparse.Namespace) -> int:
                 suppressed_ids.add(normalize_path_key(uid))
 
     filtered_candidates: list[dict[str, Any]] = []
+    informational: list[dict[str, Any]] = []
     for cand in candidates:
         cid = str(cand.get("id") or "")
         c_norm = normalize_path_key(cid) if cid.startswith("/") else cid
         if cid in suppressed_ids or c_norm in suppressed_ids:
             continue
-        filtered_candidates.append(cand)
+        if cand.pop("informational", False):
+            informational.append(cand)
+        else:
+            filtered_candidates.append(cand)
     candidates = filtered_candidates
 
     blocking_probe_failures = [
@@ -1352,7 +1704,7 @@ def cmd_sweep(args: argparse.Namespace) -> int:
     else:
         exit_code = 0
 
-    report = {
+    return {
         "clean": exit_code == 0,
         "exit_code": exit_code,
         "read_ledgers": graph["read_ledgers"],
@@ -1362,26 +1714,121 @@ def cmd_sweep(args: argparse.Namespace) -> int:
         "malformed_lines": graph["malformed_lines"],
         "unaccepted_links": graph["unaccepted_links"],
         "candidates": candidates,
+        "informational": informational,
         "advisory": advisory,
         "probes": probes,
         "blocking_probe_failures": blocking_probe_failures,
     }
 
+
+def print_findings(report: dict[str, Any], reasons: dict[tuple[str, Any], str]) -> None:
+    for item in report["open_adds"]:
+        reason = reasons.get((item["ledger"], item.get("entry")))
+        suffix = f": {reason}" if reason else ""
+        print(f"  OPEN_ADD [{item.get('kind')}] {item.get('id')} (entry={item.get('entry')}){suffix}")
+    for item in report["open_unresolved"]:
+        print(f"  UNRESOLVED {item.get('id')} (entry={item.get('entry')}): {item.get('evidence')}")
+    for item in report["open_unreported"]:
+        print(f"  UNREPORTED {item.get('agent')} (entry={item.get('entry')})")
+    for item in report["malformed_lines"]:
+        print(f"  MALFORMED {item['ledger']}:{item['line']}: {item['error']}")
+    for item in report["unaccepted_links"]:
+        print(f"  LINK {item.get('ledger')}: {item.get('reason')}")
+    for item in report["candidates"]:
+        print(
+            f"  CANDIDATE [{item.get('kind')}] {item.get('id')} ownership={item.get('ownership')} preexisting={item.get('preexisting_likely')}"
+        )
+    for name in report["blocking_probe_failures"]:
+        print(f"  PROBE_FAILED [{name}] {report['probes'][name].get('reason')}")
+
+
+def cmd_sweep(args: argparse.Namespace) -> int:
+    report = build_sweep_report(args)
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
+    elif report.get("error"):
+        print(f"ERROR: {report['error']}", file=sys.stderr)
     else:
-        print(f"clean={report['clean']} exit={exit_code} open_adds={len(graph['adds'])} candidates={len(candidates)} advisory={len(advisory)}")
-        for item in graph["adds"]:
-            print(f"  OPEN_ADD [{item.get('kind')}] {item.get('id')} (entry={item.get('entry')})")
-        for item in candidates:
-            print(
-                f"  CANDIDATE [{item.get('kind')}] {item.get('id')} ownership={item.get('ownership')} preexisting={item.get('preexisting_likely')}"
-            )
-        for item in advisory:
+        print(
+            f"clean={report['clean']} exit={report['exit_code']} open_adds={len(report['open_adds'])}"
+            f" candidates={len(report['candidates'])} informational={len(report['informational'])}"
+            f" advisory={len(report['advisory'])}"
+        )
+        print_findings(report, {})
+        for item in report["informational"]:
+            print(f"  INFO [{item.get('kind')}] {item.get('id')}")
+        for item in report["advisory"]:
             print(f"  ADVISORY [{item.get('kind')}] {item.get('id')}")
-        for name in blocking_probe_failures:
-            print(f"  PROBE_FAILED [{name}] {probes[name].get('reason')}")
-    return exit_code
+    return report["exit_code"]
+
+
+def cmd_finish(args: argparse.Namespace) -> int:
+    """Close or delete every provably owned add, then report the sweep in one line."""
+    ledger_path = Path(args.ledger).expanduser()
+    workspace = Path(args.workspace).expanduser().resolve()
+    if not workspace.is_dir():
+        raise ValueError(f"workspace is not a directory: {workspace}")
+    graph = load_ledger_graph(ledger_path)
+    if graph["error"] is not None:
+        print(f"ERROR: {graph['error']}", file=sys.stderr)
+        return 2
+
+    def order(add: dict[str, Any]) -> int:
+        # Worktrees may live inside a scratch directory, so they go before plain paths.
+        kind = normalize_kind(add.get("kind"))
+        return 2 if kind in PATH_KINDS else 1 if kind in WORKTREE_KINDS else 0
+
+    counts = {"delete": 0, "gone": 0, "keep": 0}
+    kept: list[str] = []
+    reasons: dict[tuple[str, Any], str] = {}
+    for add in sorted(graph["adds"], key=order):
+        source = add["ledger"]
+        action, reason, remove = plan_add(add, workspace, graph["ledger_start"].get(source))
+        if args.dry_run:
+            print(f"  {action.upper()} [{add.get('kind')}] {add.get('id')}" + (f": {reason}" if reason else ""))
+            continue
+        if action == "delete":
+            try:
+                remove()
+                verified = plan_add(add, workspace, graph["ledger_start"].get(source))[0] == "gone"
+                reason = "" if verified else "still present after deletion"
+            except OSError as exc:
+                reason = f"deletion failed: {exc}"
+            if reason:
+                action = "open"
+        if action == "open":
+            reasons[(source, add.get("entry"))] = reason
+            continue
+        record: dict[str, Any] = {"time": utc_now_iso(), "entry": add["entry"], "id": add["id"]}
+        if action == "keep":
+            record.update({"type": "kept", "reason": reason})
+            kept.append(f"{add['id']} ({reason})")
+        else:
+            record.update({"type": "removed", "source": source})
+        append_jsonl(ledger_path, record)
+        counts[action] += 1
+    if args.dry_run:
+        return 0
+
+    report = build_sweep_report(args)
+    if report.get("error"):
+        print(f"ERROR: {report['error']}", file=sys.stderr)
+        return 2
+    print(
+        f"{'clean' if report['clean'] else 'not clean'}: deleted {counts['delete']},"
+        f" already gone {counts['gone']}, kept {counts['keep']}"
+    )
+    for item in kept:
+        print(f"  KEPT {item}")
+    print_findings(report, reasons)
+    return report["exit_code"]
+
+
+def add_sweep_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--camofox-url", default=DEFAULT_CAMOFOX_URL)
+    parser.add_argument("--camofox-user", default=DEFAULT_CAMOFOX_USER)
+    parser.add_argument("--camofox-session-key")
+    parser.add_argument("--allow-unavailable", action="append", default=[])
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1411,12 +1858,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_link.add_argument("--session", required=True)
     p_link.add_argument("--json", action="store_true")
 
-    p_mark = sub.add_parser("mark", help="Append removed/kept/resolved/unresolved/unreported")
+    p_mark = sub.add_parser(
+        "mark", help="Append a status record; --id and --source default to the recorded entry"
+    )
     p_mark.add_argument("--ledger", required=True)
     p_mark.add_argument(
         "--status",
         required=True,
-        choices=["removed", "kept", "resolved", "unresolved", "unreported"],
+        choices=["removed", "kept", "foreign", "resolved", "unresolved", "unreported"],
     )
     p_mark.add_argument("--entry")
     p_mark.add_argument("--id", default="")
@@ -1430,11 +1879,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_sweep = sub.add_parser("sweep", help="Read ledger graph and sweep unrecorded candidates")
     p_sweep.add_argument("--ledger", required=True)
     p_sweep.add_argument("--workspace")
-    p_sweep.add_argument("--camofox-url", default=DEFAULT_CAMOFOX_URL)
-    p_sweep.add_argument("--camofox-user", default=DEFAULT_CAMOFOX_USER)
-    p_sweep.add_argument("--camofox-session-key")
-    p_sweep.add_argument("--allow-unavailable", action="append", default=[])
+    add_sweep_options(p_sweep)
     p_sweep.add_argument("--json", action="store_true")
+
+    p_finish = sub.add_parser(
+        "finish", help="Delete provably owned resources, close vanished ones, then sweep"
+    )
+    p_finish.add_argument("--ledger", required=True)
+    p_finish.add_argument("--workspace", required=True)
+    p_finish.add_argument("--dry-run", action="store_true", help="Print the plan and change nothing")
+    add_sweep_options(p_finish)
 
     return parser
 
@@ -1453,6 +1907,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_mark(args)
         if args.command == "sweep":
             return cmd_sweep(args)
+        if args.command == "finish":
+            return cmd_finish(args)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
