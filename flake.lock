@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1797752992,
-        "narHash": "sha256-syz3zwjhdXoXUFyCP325XjVJmPOhaxIYdpHGrBSsv/I=",
+        "lastModified": 1797944754,
+        "narHash": "sha256-/irErIghcWY0O7rcJfSgZ6IQ7dlLVdk9vg81INpE3iI=",
         "ref": "refs/heads/main",
-        "rev": "ea03701d1b352667ffb129846b79c7a2354f8f34",
+        "rev": "1f40e2392d532349cc6077df6b090aab8a60e036",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797943092,
-        "narHash": "sha256-xalJOdQFrvUWdDFjJ5c6wsHzd2RP+xmPUhsUkIJttK0=",
+        "lastModified": 1797945872,
+        "narHash": "sha256-XAX/hhXSzfy7mMMzBIRD0DLcfMt9W8RMW/WlexvJIas=",
         "ref": "refs/heads/main",
-        "rev": "55f7edda71f07aabab7855a65166841a25442dfe",
+        "rev": "ac0f0b594bf1e2a704d8629cfa7b3e4f0b347f9f",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
