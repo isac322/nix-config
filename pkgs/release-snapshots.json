@@ -183,29 +183,29 @@
     "herdrKeep": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.0/herdr-keep-client.tar.gz",
-          "digest": "sha256:713868ed2e565c0ee5e5186b843a4ca29377d54213a4eccf69c515833832f014",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.1/herdr-keep-client.tar.gz",
+          "digest": "sha256:600351f417447c4c85cdd679f3a865cd47399a4e567b0996a3e27c99698b6c1b",
           "name": "herdr-keep-client.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.0/herdr-keepd-macos-aarch64.tar.gz",
-          "digest": "sha256:20db314729bee440592c9626bdcce7b9159a7783cbefa67ca4f9e2a5f76c6489",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.1/herdr-keepd-macos-aarch64.tar.gz",
+          "digest": "sha256:8bd551582ca2d15c424d6da21d6c5734a7fcfac7ea492ef8e73d45b8fe481a0d",
           "name": "herdr-keepd-macos-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.0/herdr-keepd-linux-aarch64.tar.gz",
-          "digest": "sha256:dfea68938782531b2a7c0036838814f3679a71f9cd474f84193a2a4d02187caa",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.1/herdr-keepd-linux-aarch64.tar.gz",
+          "digest": "sha256:93c0094d4d66fb22698b2a3cbf218a74134a9188bf2d4e8e29448db57f905754",
           "name": "herdr-keepd-linux-aarch64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.0/herdr-keepd-linux-x86_64.tar.gz",
-          "digest": "sha256:6d1df760e5cb55e4f338046494f389bc3202a308a570122bfdeba7b6dad642ed",
+          "browser_download_url": "https://github.com/isac322/herdr-keep/releases/download/v0.19.1/herdr-keepd-linux-x86_64.tar.gz",
+          "digest": "sha256:a1bad0fe2ef62c9adf9c4b71617195cb62bc4fd7b59228d399fc07d03e72d2c9",
           "name": "herdr-keepd-linux-x86_64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v0.19.0"
+      "tag_name": "v0.19.1"
     },
     "herdrVeil": {
       "assets": [
@@ -232,24 +232,24 @@
     "joern": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.717/joern-cli-macos-arm64.zip",
-          "digest": "sha256:3b2ff7a5d6b2219c635151edf106c3cabb51f74b7a91edcaa48e1dc8a2e93c5a",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.718/joern-cli-macos-arm64.zip",
+          "digest": "sha256:5a702c275870846918df81ebcac7ba42facfe721bd93aabb5b5af62c33ae4f3c",
           "name": "joern-cli-macos-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.717/joern-cli-linux-arm64.zip",
-          "digest": "sha256:bdae57ac380bf65537c8311bf6cb501fb800c6a421f21866c8772ee29f724837",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.718/joern-cli-linux-arm64.zip",
+          "digest": "sha256:286871aea02f4ad4e1fa65567038124e9b9b1ed7ec7b9ef9a49a45992b9c6672",
           "name": "joern-cli-linux-arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.717/joern-cli-linux-x86_64.zip",
-          "digest": "sha256:dff79ddd79db9cfcfc120853a5e2df0138263135a37ede04882d3a33d3a18ba8",
+          "browser_download_url": "https://github.com/joernio/joern/releases/download/v4.0.718/joern-cli-linux-x86_64.zip",
+          "digest": "sha256:f3ce9f26b9809f1d814444c2b31909c1eef2a634892d47ce0c03af12b8dcfa2b",
           "name": "joern-cli-linux-x86_64.zip"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v4.0.717"
+      "tag_name": "v4.0.718"
     },
     "langfuse": {
       "dependencies": {},
@@ -284,24 +284,24 @@
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.9/omp-darwin-arm64",
-          "digest": "sha256:7b297508471e12078e72c4abd7acf020f106075f8f2d3b28504a3d95a6211678",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.11/omp-darwin-arm64",
+          "digest": "sha256:f45be173800c2532ede4e2a087c231743b40756c1541b226c3621aac34f8a649",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.9/omp-linux-musl-arm64",
-          "digest": "sha256:5f932e1f86bcdc42945a37419fe5ad691d510bce813e909c6ff252a9145f63bc",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.11/omp-linux-musl-arm64",
+          "digest": "sha256:cd39f7000e154c82231bdec71f99f5be8eced30a2001cbf85ebc4c85048b7c9c",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.9/omp-linux-musl-x64",
-          "digest": "sha256:fdec2830049043309c3d3a9ae7942f7e5bb404945834390c7bfc0ff5b4463703",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.11/omp-linux-musl-x64",
+          "digest": "sha256:632cf7db8cf9d3f62fb8ece65f3e678e54ca7bbd00a9d4921fb53f6ffa267572",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.8.9"
+      "tag_name": "v19.8.11"
     },
     "posthog": [
       {
@@ -379,45 +379,45 @@
     "supabase": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/supabase/cli/releases/download/v3.7.0/supabase_3.7.0_darwin_arm64.tar.gz",
-          "digest": "sha256:6894dde339ba4b4217a1b6d2336c5cae5d6af0bf632eef1288e503ae19b40ee7",
-          "name": "supabase_3.7.0_darwin_arm64.tar.gz"
+          "browser_download_url": "https://github.com/supabase/cli/releases/download/v3.8.0/supabase_3.8.0_darwin_arm64.tar.gz",
+          "digest": "sha256:47258dedf2e2d59ad8ae4ba6854fd841362b8d942c41289a88998aeb431d0d79",
+          "name": "supabase_3.8.0_darwin_arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/supabase/cli/releases/download/v3.7.0/supabase_3.7.0_linux_arm64.tar.gz",
-          "digest": "sha256:98d9d1c94236349feb9b160625249077d759d66ea79ecadcceec77a493b6b5f3",
-          "name": "supabase_3.7.0_linux_arm64.tar.gz"
+          "browser_download_url": "https://github.com/supabase/cli/releases/download/v3.8.0/supabase_3.8.0_linux_arm64.tar.gz",
+          "digest": "sha256:d2486d8b98861b051b54a68f6e8dfa79248d30eb3cf4902f6e980749324abe90",
+          "name": "supabase_3.8.0_linux_arm64.tar.gz"
         },
         {
-          "browser_download_url": "https://github.com/supabase/cli/releases/download/v3.7.0/supabase_3.7.0_linux_amd64.tar.gz",
-          "digest": "sha256:d2e87eaf79f96dce47c3fbfb116e0e83afdd8d4bc8c5ef83261d4eb074e6b3c1",
-          "name": "supabase_3.7.0_linux_amd64.tar.gz"
+          "browser_download_url": "https://github.com/supabase/cli/releases/download/v3.8.0/supabase_3.8.0_linux_amd64.tar.gz",
+          "digest": "sha256:2400039a779e802bd6b347e153162b6bc22e9961d160e3fabe14d032a9dffc96",
+          "name": "supabase_3.8.0_linux_amd64.tar.gz"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v3.7.0"
+      "tag_name": "v3.8.0"
     },
     "vercelDarwinArm64": {
       "dist": {
-        "integrity": "sha512-iEn5sWP3LRPXZMs5Ejemydpm4GbUEaDGrj3ZD4kge6PfFdhMTciO/f6zwIOLgl092pZMs4hiSuYusS+0U500Ww==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.7.0.tgz"
+        "integrity": "sha512-bYKG7pqY34G3hChoIhrdE9rYc5kwFQACSGCMEuDqE4+1vlzOjUSV4q//y82pYDsnZdHs0IRoE2hquqKC0p7hZw==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-darwin-arm64/-/vc-native-darwin-arm64-69.8.0.tgz"
       },
-      "version": "69.7.0"
+      "version": "69.8.0"
     },
     "vercelLinuxArm64": {
       "dist": {
-        "integrity": "sha512-NMQ8eSGxbdwvbxhmV7cvoHssG7Tgt18uSSMEHlmodwRR9nmM+QZoM5jOZjuW0/uCfeIFDOTZ90YEn52MIqdGmw==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.7.0.tgz"
+        "integrity": "sha512-EqJA7j3Z5GFid/76yeENVhOuq+CtGYzcB7tS98rFzjrbdMflgi7JmAYo+eKnIQNJyAqi+cKX4gAl5u5KzPV6gg==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-arm64/-/vc-native-linux-arm64-69.8.0.tgz"
       },
-      "version": "69.7.0"
+      "version": "69.8.0"
     },
     "vercelLinuxX64": {
       "dist": {
-        "integrity": "sha512-IH7TcD3sary2JBTv/7Ya8gcFD3cEW5nm4IUvmBxWZDwL4Xa4KNMITtdwB9pFZqgIslW26fRmtrydxEpn19ZcDw==",
-        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.7.0.tgz"
+        "integrity": "sha512-/mwJvLKdAEqIlTTJDTK8TcKzaboNTwg6xeVu1RFxJ71uy+EQjieEGopaljvYAeurRqgq3RW8Kus88CsooXLOOA==",
+        "tarball": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.8.0.tgz"
       },
-      "version": "69.7.0"
+      "version": "69.8.0"
     }
   },
   "schema": 1

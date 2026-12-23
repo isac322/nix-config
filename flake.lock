@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1797944754,
-        "narHash": "sha256-/irErIghcWY0O7rcJfSgZ6IQ7dlLVdk9vg81INpE3iI=",
+        "lastModified": 1797999237,
+        "narHash": "sha256-KNagvLuCGmmBhuOzMh2C+uQa8MSxVo1crlXw0sKLqvE=",
         "ref": "refs/heads/main",
-        "rev": "1f40e2392d532349cc6077df6b090aab8a60e036",
+        "rev": "f16046745c032d5a72f47ca55f1e217f1c93a31b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797865712,
-        "narHash": "sha256-zeOAeSN79dYC9YxAIwN/DrJ1vT6zNE3PFZn7LphWN74=",
+        "lastModified": 1797986431,
+        "narHash": "sha256-nsACAj302d+E3hPwjaakgmujYRPs6yxeQfqAtQGXIfc=",
         "ref": "refs/heads/master",
-        "rev": "fae26f209609bd3207b9eae587444d8d175f91eb",
+        "rev": "b7a5ad18f4c96ed49d1242d7aa43dc07abfde70e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797945872,
-        "narHash": "sha256-XAX/hhXSzfy7mMMzBIRD0DLcfMt9W8RMW/WlexvJIas=",
+        "lastModified": 1798007133,
+        "narHash": "sha256-M54r1d2oy5cqzhEu2OTs3wA3deiU4SdV53Omt2I6Fy4=",
         "ref": "refs/heads/main",
-        "rev": "ac0f0b594bf1e2a704d8629cfa7b3e4f0b347f9f",
+        "rev": "ffe5389fa7e3e17b82239604f6837ea1b15e47d6",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797914558,
-        "narHash": "sha256-GfnyDbRNTTvoq4JnLSy+d3jRMTDyklHALmmctLYRoto=",
+        "lastModified": 1798005845,
+        "narHash": "sha256-rIsZCNtX69UwUtzWCSPoAKdZxHiAnJx0MHiueylEz7o=",
         "ref": "refs/heads/main",
-        "rev": "e74d995463b46319bf3099c232e768a1316e562c",
+        "rev": "e5e483bbf77175d7f71e3e656021c6644bd2f774",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "e74d995463b46319bf3099c232e768a1316e562c",
+        "rev": "e5e483bbf77175d7f71e3e656021c6644bd2f774",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
