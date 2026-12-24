@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1798077380,
-        "narHash": "sha256-C3Ad3byYGtdUFlv7Bxsh762PsL3I4IuNvik+sT785vQ=",
+        "lastModified": 1798115079,
+        "narHash": "sha256-fdZdMpwYP4UVddb3F9XGGlOoZa0OSbNteoV/Ps2Z33Y=",
         "ref": "refs/heads/main",
-        "rev": "6015bd883e7952f3c4fffe3fe4076647a29a54da",
+        "rev": "29bc5c9205fb4dfae6eec971613d802be0ee6307",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798100756,
-        "narHash": "sha256-S1WoJhG8Y4eAFGJJiWSXHxQ/5l46vlKNprg/gEvGAxY=",
+        "lastModified": 1798114619,
+        "narHash": "sha256-rt9ZTIafSvjgotz8HZgxmY2nstKW1PSgbgZ3NmNx4VU=",
         "ref": "refs/heads/main",
-        "rev": "c65f6be5dc7addc84d89c3309396a8f73f51b056",
+        "rev": "5a2efdb8338aab1c8a180e99c198f72ffe5e4a43",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "c65f6be5dc7addc84d89c3309396a8f73f51b056",
+        "rev": "5a2efdb8338aab1c8a180e99c198f72ffe5e4a43",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
