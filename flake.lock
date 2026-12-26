@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1798164058,
-        "narHash": "sha256-D4V5ZJtUBtcCTBR7Mhg4fiZ1+CfjSfYovYbmMFAltks=",
+        "lastModified": 1798266396,
+        "narHash": "sha256-7ZtKQnOJR4QqO9TwX1TAB3Wq/FLjz+GbLeL17N/1mRs=",
         "ref": "refs/heads/main",
-        "rev": "0d90998a9ce87d2857f65f583ae283d1aa3d3cf5",
+        "rev": "937e55c7d4fdb781966dbb4ae20b871d204ea3ea",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798081427,
-        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
+        "lastModified": 1798249372,
+        "narHash": "sha256-yM6W4sQ/zq3zhPxuGWHf+3YWEmdH2kLDiOzrBLToFt4=",
         "ref": "master",
-        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
+        "rev": "b6cc56a63aff4bbf35f9b147820d3ff55a4acdce",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1798148380,
-        "narHash": "sha256-UBUUuDLh5920Wh89eUT4qgEMKunxpm6emJSQyAhB6DU=",
+        "lastModified": 1798250576,
+        "narHash": "sha256-RM6ntDhx+pymvQNgUFkJpe64TKHQ1HLrldwMd1wT7/E=",
         "ref": "refs/heads/main",
-        "rev": "dfc1d237aa85aace4f0a0b5d3dfd14a41626803a",
+        "rev": "db524262c0fb5816e768eb54929d5ff7bcd0b143",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798172209,
-        "narHash": "sha256-4WKyfu5aLJGqMKK+vbMgpmVFUO0HDix5ifz749SpQ00=",
+        "lastModified": 1798258892,
+        "narHash": "sha256-zRHO+/v2YGfxzUAY7DZz770Pd1LPRvKrl3ixGqR21Ak=",
         "ref": "refs/heads/main",
-        "rev": "5e4913b73623c8c07ac9a52f55744527f7d4e636",
+        "rev": "4c635b06af5890361fae2f52df04d6831616fa60",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "5e4913b73623c8c07ac9a52f55744527f7d4e636",
+        "rev": "4c635b06af5890361fae2f52df04d6831616fa60",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -475,10 +475,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798171574,
-        "narHash": "sha256-1myZCYBEsYujUJ23FnBj3JTyrNk4QU6YiMer32PorSc=",
+        "lastModified": 1798257788,
+        "narHash": "sha256-iYeN9vyFSFR6eijuQwU/4o5fZx/r2N8C3f2Z9Hyq6yo=",
         "ref": "refs/heads/main",
-        "rev": "7c8ce153f1c5621ae46c107a9a33772d1a19c8ae",
+        "rev": "6d618608b3b56e5770e905f856670b61a9eaa1e7",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
@@ -614,10 +614,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1798141607,
-        "narHash": "sha256-+iYIytyKcriYO5+NlCPa9pNllYLcE+hQg0rSODPBGrI=",
+        "lastModified": 1798188568,
+        "narHash": "sha256-zR9G53h4TAvsmN52sMBS+rL/vtlmomckxqg9Fj0D1aY=",
         "ref": "master",
-        "rev": "d4c16057e15ae2f8bb7111d065bdbb6cd50dfae3",
+        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
