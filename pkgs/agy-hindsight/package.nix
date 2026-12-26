@@ -8,7 +8,7 @@
 python3.pkgs.buildPythonApplication {
   pname = "agy-hindsight";
   version = "1.0.0";
-  format = "other";
+  pyproject = false;
   src = lib.cleanSource ./.;
 
   nativeBuildInputs = [ makeWrapper ];

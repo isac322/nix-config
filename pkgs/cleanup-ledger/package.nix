@@ -8,7 +8,7 @@
 python3.pkgs.buildPythonApplication {
   pname = "cleanup-ledger";
   version = "0.1.0";
-  format = "other";
+  pyproject = false;
   src = lib.cleanSource ./.;
 
   nativeBuildInputs = [ makeWrapper ];

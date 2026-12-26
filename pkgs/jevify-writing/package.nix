@@ -3,7 +3,7 @@
 python3.pkgs.buildPythonApplication {
   pname = "jevify-writing";
   version = "0.1.0";
-  format = "other";
+  pyproject = false;
   src = ./src;
 
   installPhase = ''
