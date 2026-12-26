@@ -1,6 +1,7 @@
 # nix config
 
-`bhyoo`의 기기 전부를 담는 단일 flake. macOS 두 대와 NixOS 서버 한 대.
+`bhyoo`의 기기 전부를 담는 단일 flake. macOS 두 대와 NixOS 서버 한 대, 그리고
+코딩 에이전트 하네스만 받는 Manjaro 데스크톱 한 대.
 
 레포를 하나로 두는 이유는 `flake.lock` 이다 — lock 하나가 nixpkgs 리비전부터
 home-manager, llm-agents 까지 전부 고정한다
@@ -103,6 +104,49 @@ nixos-rebuild switch --flake ~/nix-config#server \
 2. `services.openssh.settings.PasswordAuthentication = false`이므로 설치 시
    `users.users.bhyoo.openssh.authorizedKeys.keys`를 넣어두거나 콘솔로 접근한다.
 3. `sudo nixos-rebuild switch --flake <path>#server`
+
+### 하네스만 받는 리눅스 데스크톱
+
+`bhyoo-desktop`은 OS, 셸, 앱을 배포판이 관리하고 이 레포에서는 에이전트 지침, 스킬,
+MCP, 플러그인, 에이전트 설정만 받는다 (`home/roles/linux-harness.nix`,
+[0034](docs/decisions/0034-harness-only-linux-desktop.md)). `omp`, `claude`, `codex`,
+`agy`, `camofox-browser`, `herdr-core`, Node.js 22.19~24는 배포판 패키지로 먼저 설치한다.
+
+1. **Nix 데몬.** `sudo systemctl enable --now nix-daemon.socket`
+2. **Hindsight token을 KWallet에 저장.** 첫 switch가 `~/.omp/agent/.env`를 덮어쓰므로
+   거기에만 있는 token은 먼저 옮긴다. 나머지 자격증명도 같은 형식으로 넣는다
+   ([운영](docs/operations.md#리눅스-데스크톱의-자격증명)).
+
+   ```sh
+   secret-tool store --label='Hindsight API' service hindsight-api.bhyoo.com account "$USER"
+   ```
+
+3. **Codex 시스템 설정 연결.** Codex는 `/etc/codex`만 시스템 설정으로 읽는다. 한 번
+   연결하면 이후 switch에는 root가 필요 없다.
+
+   ```sh
+   sudo install -d /etc/codex
+   sudo ln -s ~/.config/codex-system/config.toml /etc/codex/config.toml
+   ```
+
+4. **기존 파일 백업.** 지침, 규칙, 스킬, `~/.claude/settings.json`, `~/.omp/agent`의
+   설정은 `hm-backup` 없이 교체된다. `~/.omp/plugins`는 백업한 뒤 비우고, 손으로 설치한
+   `herdr-veil`과 `herdr-veil-watch.service`는 제거한다.
+5. **첫 switch.** `-n`을 붙이면 적용하지 않고 바뀔 내용만 보여준다.
+
+   ```sh
+   nix --extra-experimental-features 'nix-command flakes' run \
+     'git+https://github.com/nix-community/home-manager.git?ref=master&shallow=1' -- \
+     switch -b hm-backup \
+     --flake 'git+https://github.com/isac322/nix-config.git?ref=main&shallow=1#bhyoo@bhyoo-desktop'
+   ```
+
+이후 레포의 최신 상태는 필요할 때 직접 가져온다. clone은 필요 없다.
+
+```sh
+home-manager switch --refresh -b hm-backup \
+  --flake 'git+https://github.com/isac322/nix-config.git?ref=main&shallow=1#bhyoo@bhyoo-desktop'
+```
 
 ## 업데이트
 

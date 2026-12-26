@@ -35,8 +35,9 @@ determinateNixd.builder = {
 OMP는 `HINDSIGHT_API_TOKEN` 환경 변수로 Bearer token을 받는다. `apiToken` 값을
 `config.yml`이나 Nix 선언에 쓰지 않는다. launcher는 macOS에서 login Keychain의
 generic password(`service=hindsight-api.bhyoo.com`, `account=$USER`)를 읽고,
-Linux에서는 `~/.config/hindsight/token.sops.yaml`의 `apiToken`을 SOPS로 복호화한다.
-Linux 파일은 user-owned `0600`으로 두고 해당 사용자의 age identity만 복호화할 수
+NixOS 서버에서는 `~/.config/hindsight/token.sops.yaml`의 `apiToken`을 SOPS로 복호화하고,
+리눅스 데스크톱에서는 같은 service·account를 Secret Service(KWallet)에서 읽는다.
+SOPS 파일은 user-owned `0600`으로 두고 해당 사용자의 age identity만 복호화할 수
 있게 한다. Keychain 항목은 Keychain Access에서 등록한다. 읽는 명령은
 `lib/hindsight.nix`의 `tokenCommand` 하나이고, agy의 Hindsight bridge
 (`home/agy.nix`)도 같은 명령으로 같은 `HINDSIGHT_API_TOKEN`을 채운다. agy는
@@ -61,6 +62,24 @@ launcher 회귀 검사는 `python3 home/test_omp_launcher.py --scratch-dir <scra
 실행하며, 빌드된 store 바이너리는 `--statusline-bin`·`--title-bin`·`--empty-path`로
 격리 환경 동작까지 함께 검증한다. 실제 macOS Keychain 읽기와 authenticated recall은
 token 배포 뒤에 별도로 확인한다.
+
+## 리눅스 데스크톱의 자격증명
+
+`bhyoo-desktop`은 macOS Keychain 대신 KWallet을 Secret Service API로 쓴다. 에이전트
+지침의 Keychain 항목과 같은 이름을 쓰며, 값은 동기화되지 않으므로 한 번씩 직접 넣는다.
+`secret-tool store`는 값을 프롬프트로 받는다.
+
+```sh
+secret-tool store --label='Slack isacbear' service slack:isacbear account isac@runbear.io
+secret-tool store --label='1Password' service op-master-password account isac@runbear.io
+secret-tool store --label='Google' service google-login account isac@runbear.io
+for name in langfuse-{dev,prod}-{public,secret}-key; do
+  secret-tool store --label="$name" service "$name"
+done
+```
+
+KDE에 로그인하지 않은 SSH 세션에서는 지갑이 잠겨 있을 수 있다. 그때 `omp`는 token을 읽지
+못해 시작하지 않으며, `HINDSIGHT_API_TOKEN`을 직접 주면 실행된다.
 
 ## 패키지 릴리스 갱신
 
@@ -734,7 +753,7 @@ open 'https://example.com'
 OMP, Claude Code, Codex의 `camofox`·`codegraph` MCP 등록은 모두 Nix switch가
 선언적으로 관리한다. OMP는 관리되는 registry 파일을 읽고, Claude Code는
 `~/.claude.json`의 관리되는 server set을 쓰며, Codex는 시스템 설정 레이어인
-`/etc/codex/config.toml`(`modules/common.nix`)에 MCP와 정적 provider 설정을 함께
+`/etc/codex/config.toml`(`lib/codex-config.nix`)에 MCP와 정적 provider 설정을 함께
 선언한다. `~/.codex/config.toml`에는 Codex 상태와 사용자 오버라이드만 남기며,
 전환 시 기존 `~/.codex/config.toml`에 `/nix/store/` 경로로 등록돼 있던 구
 `codegraph`/`camofox` 항목만 정리해 `/etc/codex/config.toml`이 가려지지 않게

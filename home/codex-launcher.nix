@@ -6,7 +6,7 @@
 #
 # All static declarative settings (provider definitions, headers, capabilities,
 # `service_tier`, `web_search`, `[features]`, and `[mcp_servers.*]`) live in
-# `/etc/codex/config.toml` (modules/common.nix), leaving `~/.codex/config.toml`
+# `/etc/codex/config.toml` (lib/codex-config.nix), leaving `~/.codex/config.toml`
 # for Codex's mutable state and per-user overrides.
 #
 # Keeping private proxy origins in env / `~/.config/agents/env.sh` keeps them

@@ -42,6 +42,7 @@ rendered = subprocess.run(
 privacy_targets = [
     ("rendered codex-launcher", rendered.stdout),
     ("modules/common.nix", (repo_root / "modules" / "common.nix").read_text()),
+    ("lib/codex-config.nix", (repo_root / "lib" / "codex-config.nix").read_text()),
     ("lib/mcp.nix", (repo_root / "lib" / "mcp.nix").read_text()),
 ]
 for label, content in privacy_targets:

@@ -1,6 +1,6 @@
 # Shared local stdio and remote HTTP MCP server definitions referenced by both
-# system-level Codex configuration (modules/common.nix -> /etc/codex/config.toml)
-# and per-user agent registries (home/common.nix).
+# system-level Codex configuration (lib/codex-config.nix -> /etc/codex/config.toml)
+# and per-user agent registries (home/harness.nix).
 { lib, pkgs }:
 
 {
@@ -59,11 +59,12 @@
   camofox =
     {
       apiPort ? 9377,
+      package ? pkgs.camofox-mcp-session,
       client,
     }:
     {
       type = "stdio";
-      command = lib.getExe pkgs.camofox-mcp-session;
+      command = lib.getExe package;
       args = [ client ];
       env = {
         CAMOFOX_BASE_URL = "http://127.0.0.1:${toString apiPort}";

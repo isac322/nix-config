@@ -251,6 +251,24 @@
           ]
           ++ extraModules;
         };
+
+      # Home Manager alone, on a distribution that keeps owning the system.
+      mkHome =
+        { system, role }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs {
+            inherit system;
+            overlays = [ packageOverlay ];
+          };
+          extraSpecialArgs = { inherit inputs; };
+          modules = [
+            ./home/roles/${role}.nix
+            {
+              home.username = user;
+              home.homeDirectory = "/home/${user}";
+            }
+          ];
+        };
     in
     {
       # pkgs/ is exposed as flake outputs, not just consumed internally, so
@@ -397,6 +415,15 @@
         server = mkNixos {
           hostname = "server";
           extraModules = [ (import ./modules/borg-backup.nix { platform = "linux"; }) ];
+        };
+      };
+
+      # Machines whose OS this flake does not manage. `home-manager switch` looks
+      # up `<user>@<host name>`.
+      homeConfigurations = {
+        "${user}@bhyoo-desktop" = mkHome {
+          system = "x86_64-linux";
+          role = "linux-harness";
         };
       };
     };
