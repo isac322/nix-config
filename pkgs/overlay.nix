@@ -147,6 +147,27 @@ let
         else
           prev.vim-full;
 
+      # Clang 23 rejects an incompatible pointer passed to `__atomic_store` in
+      # gitstatus's libgit2 fork. Keep it a warning, as earlier Clang releases did.
+      gitstatus =
+        if
+          final.stdenv.cc.isClang && final.lib.versionAtLeast (final.lib.getVersion final.stdenv.cc.cc) "23"
+        then
+          prev.gitstatus.override {
+            callPackage =
+              path: args:
+              (prev.callPackage path args).overrideAttrs (old: {
+                env = (old.env or { }) // {
+                  NIX_CFLAGS_COMPILE = toString [
+                    (old.env.NIX_CFLAGS_COMPILE or "")
+                    "-Wno-error=incompatible-pointer-types"
+                  ];
+                };
+              });
+          }
+        else
+          prev.gitstatus;
+
       # mold 3.0.0's build.rs skips mold-wrapper.so on macOS (`mold -run` uses
       # ELF LD_PRELOAD and is unsupported there), while nixpkgs' postInstall
       # unconditionally moves `$out/lib/mold-wrapper.so`. Strip that move only
