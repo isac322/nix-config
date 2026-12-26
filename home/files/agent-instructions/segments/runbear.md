@@ -63,6 +63,7 @@ Pass via `--public-key` / `--secret-key` flags or export as `LANGFUSE_PUBLIC_KEY
   ```sh
   eval "$(/usr/bin/security find-generic-password -s "op-master-password" -a "isac@runbear.io" -w 2>/dev/null | TMPDIR="$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)" op signin --account runbear 2>/dev/null)"
   ```
+- On a Linux desktop, sign in with `eval "$(secret-tool lookup service "op-master-password" account "isac@runbear.io" | op signin --account runbear 2>/dev/null)"`.
 - Never print or commit the master password, session tokens, or plaintext secrets retrieved from 1Password.
 - Shared Runbear service logins live in 1Password rather than in personal accounts; for example, Pylon uses `bear@runbear.io`. Look the item up with `op item list` / `op item get` before asking the user.
 

@@ -20,16 +20,24 @@ sops.write_text('#!/bin/sh\ncase "${QA_SOPS_MODE:-valid}" in valid) printf synth
 sops.chmod(0o700)
 
 
-def render(darwin):
+secret_tool = root / "secret-tool"
+secret_tool.write_text('''#!/bin/sh
+[ "$*" = "lookup service hindsight-api.bhyoo.com account $USER" ] || exit 2
+case "${QA_WALLET_MODE:-valid}" in valid) printf synthetic-wallet-token;; empty) :;; missing) exit 1;; esac
+''')
+secret_tool.chmod(0o700)
+
+
+def render(darwin, wallet=False):
     expression = f'''import {source} {{
       writeText = name: text: "{root}/" + name;
       writeTextFile = attrs: attrs.text;
       isDarwin = {str(darwin).lower()};
-      sops = {json.dumps(str(sops))};
+      sops = {json.dumps(str(sops))}; secretTool = {json.dumps(str(secret_tool)) if wallet else "null"};
     }} {json.dumps(str(target))}'''
     result = subprocess.run(["nix", "eval", "--impure", "--raw", "--expr", expression],
                             text=True, capture_output=True, check=True)
-    launcher = root / ("darwin-launcher" if darwin else "linux-launcher")
+    launcher = root / ("darwin-launcher" if darwin else "wallet-launcher" if wallet else "linux-launcher")
     launcher.write_text(result.stdout)
     subprocess.run(["/bin/sh", "-n", str(launcher)], check=True)
     return launcher
@@ -45,6 +53,13 @@ def run(launcher, overrides):
 
 linux = render(False)
 darwin = render(True)
+wallet = render(False, wallet=True)
+result = run(wallet, {"USER": "qa"})
+assert result.returncode == 0 and "token=synthetic-wallet-token" in result.stdout
+for mode in ("empty", "missing"):
+    result = run(wallet, {"USER": "qa", "QA_WALLET_MODE": mode})
+    assert result.returncode == 1 and not result.stdout
+    assert "token is missing or inaccessible" in result.stderr
 for launcher in (linux, darwin):
     # Outside Herdr, non-nested: token loaded + no-herdr-veil overlay injected
     result = run(launcher, {"HINDSIGHT_API_TOKEN": "explicit-qa-token"})

@@ -12,6 +12,7 @@
 - [0005. 호스트명이 설정을 고른다](0005-hostname-selects-the-configuration.md) — 이름을 설정 안에 두지 않는 이유
 - [0023. `follows` 를 일부러 안 붙인 인풋](0023-inputs-without-follows.md)
 - [0025. activation 이 말을 거는 기준](0025-activation-speaks-only-when-needed.md)
+- [0034. 리눅스 데스크톱은 하네스만 받는다](0034-harness-only-linux-desktop.md) — 앱은 배포판, 설정은 이 레포
 
 ## 자격증명 · 네트워크
 

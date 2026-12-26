@@ -30,6 +30,7 @@
   writeTextFile,
   isDarwin,
   sops,
+  secretTool ? null,
 }:
 target:
 let
@@ -42,7 +43,7 @@ let
       - "mcp:herdr-veil"
       - "skill:herdr-veil"
   '';
-  tokenCommand = (import ../lib/hindsight.nix).tokenCommand { inherit isDarwin sops; };
+  tokenCommand = (import ../lib/hindsight.nix).tokenCommand { inherit isDarwin sops secretTool; };
 in
 writeTextFile {
   name = "omp-launcher";

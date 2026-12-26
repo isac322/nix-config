@@ -27,13 +27,15 @@ hosts/             기기 고유
   bhyoo-macbook-pro/
   server/            + hardware-configuration.nix
 home/              사용자 레벨 (home-manager)
-  common.nix         모든 기기 공통 — 설정의 대부분이 여기 있다
+  common.nix         OS까지 관리하는 기기 공통 — 설정의 대부분이 여기 있다
+  harness.nix        에이전트 하네스 — 지침, 스킬, MCP, 플러그인. 모든 기기 공통
   darwin.nix         모든 macOS
   linux.nix          NixOS 전용
   camofox.nix        두 macOS 역할의 공통 Camofox LaunchAgent
   roles/
     darwin-laptop.nix   데스크톱 앱
     darwin-server.nix   Rust · 언어 서버
+    linux-harness.nix   하네스만 받는 비 NixOS 리눅스 데스크톱
 pkgs/              nixpkgs 에 없거나 쓸 수 없는 형태인 패키지 + overlay.nix
   pinentry-keychain/  키체인을 읽는 pinentry. 콘솔 없는 맥용
   keychain-totp/     login 키체인의 otpauth URI로 TOTP 코드를 만드는 `totp`. MBP 전용
@@ -126,7 +128,7 @@ Parallel 키가 없으면 공개 MCP를 쓰며, 익명 사용량 제한은 서�
 
 ## MCP registry (모든 호스트)
 
-공통 MCP 정의는 `lib/mcp.nix`에 두며, `home/common.nix`와 `modules/common.nix`가
+공통 MCP 정의는 `lib/mcp.nix`에 두며, `home/harness.nix`와 `lib/codex-config.nix`가
 이를 받아 OMP(`~/.omp/agent/mcp.json`), Claude Code(`~/.claude.json`),
 Codex(`/etc/codex/config.toml`), agy(`~/.gemini/config/plugins/nix-managed/mcp_config.json`)에
 동일한 서버 목록을 선언한다.

@@ -189,93 +189,6 @@ let
     apiPort = 9377;
   } osConfig;
 
-  # Shared stdio and remote HTTP MCP definitions live in `lib/mcp.nix` so
-  # modules/common.nix (/etc/codex/config.toml) and Home Manager (OMP, Claude
-  # Code, agy) keep one definition per server.
-  mcpServers = import ../lib/mcp.nix { inherit lib pkgs; };
-  remoteMcpServers = mcpServers.remote;
-  camofoxMcpServer =
-    client:
-    mcpServers.camofox {
-      inherit (camofoxCfg) apiPort;
-      inherit client;
-    };
-  codegraphMcpServer = mcpServers.codegraph;
-  herdrVeilMcpServer = mcpServers.herdrVeil;
-
-  # OMP reads one user-level MCP registry on every host. Remote services stay
-  # here beside plugin-backed stdio servers so a switch produces the complete
-  # registry and removes entries that are no longer declared.
-  #
-  # `timeout` is OMP's own field; Claude Code has no equivalent in a server
-  # entry and takes its budget from `MCP_TIMEOUT` instead, so it is applied
-  # here rather than in the shared definitions.
-  ompMcpServers = lib.mapAttrs (_: server: { timeout = 120000; } // server) (
-    {
-      # Granola is OMP-only and stays disabled by default; activate it
-      # on demand via `/mcp enable granola`.
-      granola = {
-        type = "http";
-        url = "https://mcp.granola.ai/mcp";
-        enabled = false;
-      };
-      "herdr-veil" = herdrVeilMcpServer // {
-        timeout = 330000;
-      };
-    }
-    // remoteMcpServers
-    // lib.optionalAttrs camofoxCfg.enable { camofox = camofoxMcpServer "omp"; }
-  );
-
-  ompMcpConfig = {
-    "$schema" =
-      "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json";
-    mcpServers = ompMcpServers;
-  };
-
-  # Claude Code's user-scope registry. Unlike OMP it has no declarative file to
-  # own: server definitions live only in ~/.claude.json, next to onboarding
-  # state, per-project history and cached account data, so the activation below
-  # merges this set into that file instead of replacing it. The alternative,
-  # a system-wide managed-mcp.json, takes exclusive control of MCP and would
-  # suppress the claude.ai connectors and every plugin-provided server.
-  #
-  # `herdr-veil` is omitted here and injected per-session via `--plugin-dir`
-  # in `claude-launcher.nix` only when `$HC_TERMINAL_ID` is set.
-  claudeMcpServers =
-    remoteMcpServers
-    // {
-      codegraph = codegraphMcpServer;
-    }
-    // lib.optionalAttrs camofoxCfg.enable { camofox = camofoxMcpServer "claude"; };
-
-  herdrVeilClaudePlugin = pkgs.linkFarm "herdr-veil-claude-plugin" [
-    {
-      name = ".claude-plugin/plugin.json";
-      path = pkgs.writeText "herdr-veil-claude-plugin.json" (
-        builtins.toJSON {
-          name = "herdr-veil";
-          version = pkgs.herdr-veil.version;
-          description = "Blind secret handoff through Herdr.app";
-        }
-      );
-    }
-    {
-      name = ".mcp.json";
-      path = pkgs.writeText "herdr-veil-claude-mcp.json" (
-        builtins.toJSON {
-          mcpServers = {
-            "herdr-veil" = herdrVeilMcpServer;
-          };
-        }
-      );
-    }
-    {
-      name = "skills/herdr-veil/SKILL.md";
-      path = "${pkgs.herdr-veil}/share/herdr-veil/agents/SKILL.md";
-    }
-  ];
-
   claudeLauncher =
     import ./claude-launcher.nix
       {
@@ -283,7 +196,7 @@ let
       }
       {
         target = lib.getExe agents.claude-code;
-        herdrVeilPluginDir = herdrVeilClaudePlugin;
+        herdrVeilPluginDir = import ../lib/herdr-veil-claude-plugin.nix { inherit lib pkgs; };
       };
 
   claudePackage =
@@ -310,7 +223,7 @@ let
       '';
 
   # Static Codex settings, provider definitions, features, and MCP servers live
-  # in `/etc/codex/config.toml` (modules/common.nix). `codex-launcher.nix`
+  # in `/etc/codex/config.toml` (lib/codex-config.nix). `codex-launcher.nix`
   # injects only runtime proxy origin URLs (`base_url` and
   # `experimental_realtime_ws_base_url`) from environment variables (or
   # ~/.config/agents/env.sh). Activation hooks below continue invoking the
@@ -345,247 +258,22 @@ let
         ln -s ${lib.escapeShellArg (lib.getExe codexLauncher)} "$out/bin/codex"
       '';
 
-  # Claude Code reads one user-level settings file on every host. Keep only the
-  # explicitly shared UI and safety controls here: machine-local hooks,
-  # credentials, marketplaces and model selection remain outside this file.
-  claudeSettings = {
-    "$schema" = "https://json.schemastore.org/claude-code-settings.json";
-    statusLine = {
-      type = "command";
-      command = "PATH=${
-        lib.makeBinPath [
-          pkgs.bash
-          pkgs.jq
-          pkgs.coreutils
-        ]
-      } ${lib.getExe pkgs.bash} \"$HOME/.claude/statusline-command.sh\"";
-    };
-    language = "한국어";
-    alwaysThinkingEnabled = true;
-    tui = "fullscreen";
-    skipDangerousModePermissionPrompt = true;
-    permissions.defaultMode = "bypassPermissions";
-  };
-
-  # The package exposes versions from each flake-locked upstream manifest, so
-  # updating a plugin source also updates OMP's registry without a second pin.
-  ompPlugins = pkgs.omp-plugins.pluginVersions;
-
-  # omp keeps its own register of which plugins exist, and a package under
-  # node_modules is invisible without an entry here. Found by watching what
-  # `omp plugin link` writes: the symlink alone left `omp plugin list` empty,
-  # and `~/.omp/plugins/package.json` stayed `{"dependencies": {}}` throughout —
-  # this file is the whole registry.
-  ompPluginsLock = {
-    plugins = lib.mapAttrs (_: version: {
-      inherit version;
-      enabledFeatures = null;
-      enabled = true;
-    }) ompPlugins;
-    settings = { };
-  };
-
-  browserAgentSource = import ../lib/browser-agent.nix { inherit lib; };
-
-  # The marker line lets a switch with Camofox disabled remove only the copy it made.
-  codexBrowserAgentMarker = "# Generated by /etc/nix-darwin (home/common.nix); a switch replaces this file.";
-  codexBrowserAgent =
-    pkgs.runCommand "codex-browser-agent.toml"
-      {
-        marker = codexBrowserAgentMarker;
-        body = tomlFormat.generate "codex-browser-agent-body.toml" {
-          name = "browser";
-          inherit (browserAgentSource) description;
-          # Terra is the Codex model built for visual understanding and computer use.
-          model = "gpt-6.1-terra";
-          model_reasoning_effort = "low";
-          developer_instructions = browserAgentSource.procedure {
-            camofoxPrefix = "camofox_";
-            shell = "the shell";
-            channel = "resume";
-          };
-        };
-      }
-      ''
-        { printf '%s\n' "$marker"; cat "$body"; } > "$out"
-      '';
-
 in
 {
   imports = [
-    ./agent-instructions.nix
-    ./agent-skills.nix
-    ./agy.nix
     ./build-caches.nix
     ./cloud-sql-proxy.nix
     ./github-nix-access-token.nix
     ./herdr-keep.nix
-    ./herdr-veil.nix
-    ./runbear-pam.nix
+    ./harness.nix
   ];
 
-  # agy's main agent sees the same services as Claude Code. Camofox belongs to
-  # its browser subagent alone, so the main agent never holds a browser tool.
-  local.agy = {
-    mcpServers = remoteMcpServers // {
-      codegraph = codegraphMcpServer;
-      "herdr-veil" = herdrVeilMcpServer;
-    };
-    camofoxMcpServer = if camofoxCfg.enable then camofoxMcpServer "agy" else null;
-  };
+  local.harness.camofox = { inherit (camofoxCfg) enable apiPort; };
+
   programs.antigravity-cli.package = import ./agy-launcher.nix {
     inherit (pkgs) writeTextFile;
     jq = lib.getExe pkgs.jq;
   } "${agents.antigravity-cli}/bin/agy";
-
-  # Clear what would otherwise make the plugin links below fail on a machine
-  # that has run omp before, or that carries an older generation of this
-  # configuration. Both cases cost a second switch to notice and a third to fix.
-  #
-  # `node_modules` has to be a real directory, because each plugin is linked
-  # *inside* it. An earlier version of this pointed the directory itself at the
-  # store, and a symlink left there makes every per-plugin link fail silently.
-  #
-  # The register is written by omp on its first run, and home-manager never
-  # overwrites a file it did not create — so a machine that has already run omp
-  # keeps omp's copy, and every plugin declared here stays invisible. Removing
-  # it first is what makes this work from an untouched machine in one switch.
-  home.activation.ompPluginsPrepare = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-    plugins="$HOME/.omp/plugins"
-
-    if [ -L "$plugins/node_modules" ]; then
-      $DRY_RUN_CMD rm -f "$plugins/node_modules"
-    fi
-
-    if [ -e "$plugins/omp-plugins.lock.json" ] && [ ! -L "$plugins/omp-plugins.lock.json" ]; then
-      $DRY_RUN_CMD rm -f "$plugins/omp-plugins.lock.json"
-    fi
-  '';
-
-  # Claude Code keeps its user-scope MCP servers in ~/.claude.json, a file it
-  # rewrites itself, so this is a merge rather than a home.file link: the
-  # `mcpServers` key is replaced wholesale and every sibling key — onboarding
-  # state, per-project history, cached account data — is carried through
-  # untouched. Replacing the key rather than merging into it is what makes the
-  # declaration authoritative, the same way the OMP registry is: a server
-  # dropped from Nix leaves Claude Code on the next switch, and a server added
-  # by hand with `claude mcp add --scope user` does not survive one.
-  #
-  # An unchanged registry is left alone rather than rewritten, so a switch
-  # while Claude Code is running does not race it for the file.
-  home.activation.claudeMcpRegistry = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    config="$HOME/.claude.json"
-    servers=${lib.escapeShellArg (builtins.toJSON claudeMcpServers)}
-    jq=${lib.getExe pkgs.jq}
-
-    if [ -f "$config" ] && "$jq" -e --argjson servers "$servers" \
-      '(.mcpServers // {}) == $servers' "$config" > /dev/null; then
-      :
-    elif [ -n "$DRY_RUN_CMD" ]; then
-      echo "claude-mcp-registry: would write mcpServers into $config." >&2
-    else
-      # 0600, matching what Claude Code creates itself: the file holds an
-      # OAuth account record even before any MCP server is declared.
-      umask 077
-      [ -f "$config" ] || echo '{}' > "$config"
-
-      # The rename only happens once jq has produced the whole document, so a
-      # corrupt or unreadable ~/.claude.json fails the switch instead of being
-      # replaced by a truncated one.
-      tmp=$(${pkgs.coreutils}/bin/mktemp "$config.hm-XXXXXX")
-
-      if "$jq" --argjson servers "$servers" '.mcpServers = $servers' "$config" > "$tmp"; then
-        ${pkgs.coreutils}/bin/mv -f "$tmp" "$config"
-      else
-        ${pkgs.coreutils}/bin/rm -f "$tmp"
-        echo "claude-mcp-registry: could not rewrite $config; left unchanged." >&2
-        exit 1
-      fi
-    fi
-  '';
-
-  # Codex's static defaults, provider definitions, features, and Nix-packaged
-  # MCP servers live in `/etc/codex/config.toml` (modules/common.nix). Because
-  # ~/.codex/config.toml outranks the system layer, any legacy `codegraph` or
-  # `camofox` table left behind in ~/.codex/config.toml pointing into /nix/store/
-  # would shadow future package updates; remove only those legacy store-path
-  # entries while keeping user-defined MCPs and Codex state intact.
-  #
-  # The tables are deleted in place rather than with `codex mcp remove`: that
-  # command rewrites the user layer from the merged configuration, so removing
-  # one legacy entry copied the other system-layer server back in, and every
-  # switch traded `camofox` for `codegraph` and back.
-  home.activation.codexMigrateLegacyUserMcp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        config="$HOME/.codex/config.toml"
-
-        if [ -r "$config" ] && ${pkgs.gnugrep}/bin/grep -q '/nix/store/' "$config"; then
-          ${pkgs.python3.withPackages (ps: [ ps.tomlkit ])}/bin/python3 -c '
-    import os, sys, tempfile
-    from collections.abc import MutableMapping
-    import tomlkit
-
-    path, dry_run = sys.argv[1], sys.argv[2] != ""
-    try:
-        with open(path, encoding="utf-8") as f:
-            doc = tomlkit.parse(f.read())
-    except Exception as exc:
-        print(f"codex-migrate-legacy-mcp: skipping unparseable {path}: {exc}", file=sys.stderr)
-        sys.exit(0)
-    servers = doc.get("mcp_servers")
-    if not isinstance(servers, MutableMapping):
-        sys.exit(0)
-    legacy = [
-        name for name in ("codegraph", "camofox", "herdr-veil")
-        if isinstance(servers.get(name), MutableMapping)
-        and str(servers[name].get("command", "")).startswith("/nix/store/")
-    ]
-    if not legacy:
-        sys.exit(0)
-    if dry_run:
-        print(f"codex-migrate-legacy-mcp: would remove legacy /nix/store MCP entries {legacy} from {path}.", file=sys.stderr)
-        sys.exit(0)
-    for name in legacy:
-        del servers[name]
-    if not servers:
-        del doc["mcp_servers"]
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".config.toml.")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(tomlkit.dumps(doc))
-        os.chmod(tmp, os.stat(path).st_mode & 0o777)
-        os.replace(tmp, path)
-    except BaseException:
-        os.unlink(tmp)
-        raise
-    print(f"codex-migrate-legacy-mcp: removed legacy /nix/store MCP entries {legacy} from {path}.", file=sys.stderr)
-    ' "$config" "$DRY_RUN_CMD"
-        fi
-  '';
-
-  # Codex opens agent files with O_NOFOLLOW and reports a symlinked one as "agent
-  # type is currently not available", so its browser agent is copied, not linked.
-  home.activation.codexBrowserAgent = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-    ''
-      target="$HOME/.codex/agents/browser.toml"
-      if [ -L "$target" ]; then
-        run ${pkgs.coreutils}/bin/rm -f "$target"
-      fi
-    ''
-    + (
-      if camofoxCfg.enable then
-        ''
-          if [ ! -f "$target" ] || [ -L "$target" ] || ! ${pkgs.diffutils}/bin/cmp -s ${codexBrowserAgent} "$target"; then
-            run ${pkgs.coreutils}/bin/install -D -m 0644 ${codexBrowserAgent} "$target"
-          fi
-        ''
-      else
-        ''
-          if [ -f "$target" ] && ${pkgs.gnugrep}/bin/grep -qxF ${lib.escapeShellArg codexBrowserAgentMarker} "$target"; then
-            run ${pkgs.coreutils}/bin/rm -f "$target"
-          fi
-        ''
-    )
-  );
 
   home.stateVersion = "26.05";
 
@@ -960,41 +648,11 @@ in
     '';
   };
 
-  # omp's plugins, decided here rather than by `omp plugin install`.
-  #
-  # One symlink per plugin, not one for the whole directory, and the difference
-  # is not stylistic. omp counts an entry under ~/.omp/plugins/node_modules only
-  # when it is a symlink — the shape `omp plugin link` leaves behind. Pointing
-  # the directory itself at a store tree put all 144 packages in place and
-  # `omp plugin list` reported none of them, because they were then ordinary
-  # directories.
-  #
-  # Their dependencies still resolve: Node walks up from the *real* path of the
-  # importing file, which is inside each plugin's own store derivation where its
-  # lockfile-pinned node_modules live. Linking each plugin derivation directly
-  # avoids copying unchanged plugins into a combined store tree on every update.
-  #
-  # The trade, unchanged: these entries are store paths, so `omp plugin install`
-  # cannot replace them. Adding a plugin is a single package entry in
-  # pkgs/omp-plugins/default.nix.
   home.file = {
     # Generated once by p10k's wizard, then shared unchanged by every host.
     # `force` migrates an existing mutable ~/.p10k.zsh to the declarative copy.
     ".p10k.zsh" = {
       source = ./zsh/p10k.zsh;
-      force = true;
-    };
-
-    # Shared Claude Code UI behavior. `force` replaces mutable settings written
-    # by previous Claude/Orca runs, leaving exactly the selected keys above.
-    ".claude/settings.json" = {
-      text = builtins.toJSON claudeSettings;
-      force = true;
-    };
-
-    ".claude/statusline-command.sh" = {
-      source = ./claude/statusline-command.sh;
-      executable = true;
       force = true;
     };
 
@@ -1010,71 +668,5 @@ in
     ".vim/undo/.keep".text = "";
     ".vim/swap/.keep".text = "";
     ".vim/backup/.keep".text = "";
-
-    # pi-codegraph indexes whatever directory an agent session starts in. A
-    # session opened in a temp or home root would index all of it (a /tmp
-    # index once reached 25 GB). Exact roots only: Git worktrees created below
-    # /tmp are still indexed. /data/tmp is the server Mac's TMPDIR; entries
-    # that do not exist on a host are ignored.
-    ".config/pi-codegraph/config.json".text = builtins.toJSON {
-      excludedProjectRoots = [
-        "/tmp"
-        "/var/tmp"
-        "/data/tmp"
-        "~"
-      ];
-    };
-
-  }
-  // {
-    # The complete user-level MCP registry. `force` replaces any mutable file
-    # left behind by manual edits so the Nix declaration stays authoritative.
-    # OAuth credentials are stored separately, so remote authentication never
-    # puts secrets in this world-readable Nix store file.
-    ".omp/agent/mcp.json" = {
-      text = builtins.toJSON ompMcpConfig;
-      force = true;
-    };
-
-    # Agent instruction routing generates the OMP configuration in
-    # home/agent-instructions.nix so ignored policy-skill names cannot drift
-    # from the canonical segment manifest.
-
-    # The register, next to the links it describes. Written whole, so it also
-    # decides what is *not* installed — a plugin dropped from the set above
-    # leaves omp on the next switch rather than lingering.
-    ".omp/plugins/omp-plugins.lock.json".text = builtins.toJSON ompPluginsLock;
-  }
-  # Claude Code and Codex reach Camofox from the main agent too, but delegate
-  # browser workflows to these subagents on a faster model, the way OMP and agy
-  # do. Both carry the OMP procedure with its tool names translated; the Codex
-  # copy is installed by the codexBrowserAgent activation above.
-  // lib.optionalAttrs camofoxCfg.enable {
-    ".claude/agents/browser.md" = {
-      text = ''
-        ---
-        name: browser
-        description: ${browserAgentSource.description}
-        model: sonnet
-        effort: medium
-        tools: ${
-          lib.concatStringsSep ", " (
-            [ "Bash" ] ++ map (tool: "mcp__camofox__${tool}") browserAgentSource.camofoxTools
-          )
-        }
-        ---
-        ${browserAgentSource.procedure {
-          camofoxPrefix = "mcp__camofox__camofox_";
-          shell = "`Bash`";
-          channel = "resume";
-        }}'';
-      force = true;
-    };
-  }
-  // builtins.listToAttrs (
-    map (name: {
-      name = ".omp/plugins/node_modules/${name}";
-      value.source = pkgs.omp-plugins.plugins.${name};
-    }) (builtins.attrNames ompPlugins)
-  );
+  };
 }

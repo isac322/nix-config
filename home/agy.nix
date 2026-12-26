@@ -28,6 +28,8 @@ let
   hindsightTokenCommand = hindsight.tokenCommand {
     inherit (pkgs.stdenv.hostPlatform) isDarwin;
     sops = lib.getExe pkgs.sops;
+    secretTool =
+      if config.local.harness.secretService then lib.getExe' pkgs.libsecret "secret-tool" else null;
   };
   hindsightBridge =
     pkgs.runCommand "agy-hindsight-configured"
