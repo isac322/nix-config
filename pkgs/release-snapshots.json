@@ -73,19 +73,19 @@
     "camoufox": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/daijro/camoucat/releases/download/v152.0.4-beta.30/camoufox-152.0.4-beta.30-mac.arm64.zip",
-          "digest": "sha256:3b43e766574f286a6a63296cf58b660b7a3120952086c869b4df4c9a71604bc3",
-          "name": "camoufox-152.0.4-beta.30-mac.arm64.zip"
+          "browser_download_url": "https://github.com/daijro/camoucat/releases/download/v158.0.1-beta.41/camoufox-158.0.1-beta.41-mac.arm64.zip",
+          "digest": "sha256:9038f86d666c9780b6fff199d488737b8596c01f24e3e517845a0ecfb0cf8add",
+          "name": "camoufox-158.0.1-beta.41-mac.arm64.zip"
         },
         {
-          "browser_download_url": "https://github.com/daijro/camoucat/releases/download/v152.0.4-beta.30/camoufox-152.0.4-beta.30-lin.arm64.zip",
-          "digest": "sha256:60447260af8bebdb0ec3f2aa72f687b879e5598367303de2e3fdbc7a5be8c124",
-          "name": "camoufox-152.0.4-beta.30-lin.arm64.zip"
+          "browser_download_url": "https://github.com/daijro/camoucat/releases/download/v158.0.1-beta.41/camoufox-158.0.1-beta.41-lin.arm64.zip",
+          "digest": "sha256:60e25f6eb95e13d9ec655bc02913d51057e669cb31542e6ace9d2190ab5380af",
+          "name": "camoufox-158.0.1-beta.41-lin.arm64.zip"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v152.0.4-beta.30"
+      "tag_name": "v158.0.1-beta.41"
     },
     "cf": {
       "draft": false,
