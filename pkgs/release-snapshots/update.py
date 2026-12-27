@@ -1288,7 +1288,7 @@ def valid_camoufox_snapshot(release: dict[str, Any] | None) -> bool:
 def camoufox_release(lock: dict[str, Any], previous_release: dict[str, Any] | None) -> dict[str, Any]:
     """Select the Camoufox browser release the locked camofox-browser declares.
 
-    camofox-browser's camoufox-js validates its fingerprint config against the
+    camofox-browser's camoufox package validates its fingerprint config against the
     browser's properties.json, so only the release upstream tests against
     launches. Tracking daijro/camoufox's latest release independently breaks
     the server whenever the two drift apart."""

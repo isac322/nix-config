@@ -2,9 +2,11 @@
 # macOS release is already a complete application, so rebuilding or flattening
 # it would only discard bundle metadata that Aqua and Playwright both use.
 #
-# Camofox accepts an external executable, while camoufox-js expects its
-# properties.json, version.json and fontconfig/ resources beside that
-# executable. Each release contains properties.json and fontconfig; the
+# Camofox accepts an external executable and reads properties.json,
+# version.json and fontconfig/ from Contents/Resources on macOS, or from beside
+# the executable on Linux. Do not link them into Contents/MacOS: Camofox would
+# take that directory for the resources and refuse to launch.
+# Each release contains properties.json and fontconfig; the
 # downloader normally adds version.json beside an unpacked browser. Add that
 # package-time so no process needs a mutable per-user download cache.
 {
@@ -77,7 +79,7 @@ stdenv.mkDerivation {
   patchelfFlags = lib.optionals stdenv.hostPlatform.isLinux [ "--no-clobber-old-sections" ];
 
   # Keep the signed Darwin application byte-for-byte apart from the resources
-  # camoufox-js requires. Linux needs the ordinary fixup phase so autoPatchelf
+  # Camofox requires. Linux needs the ordinary fixup phase so autoPatchelf
   # can make the prebuilt Firefox binaries runnable in the Nix store.
   dontFixup = stdenv.hostPlatform.isDarwin;
 
@@ -90,13 +92,8 @@ stdenv.mkDerivation {
         ${lib.getExe unzip} -q "$src" -d "$out/Applications"
 
         resources="$out/Applications/Camoufox.app/Contents/Resources"
-        macos="$out/Applications/Camoufox.app/Contents/MacOS"
         mkdir -p "$resources/fontconfig"
         printf '%s\n' '${versionJson}' > "$resources/version.json"
-
-        for resource in properties.json version.json fontconfig; do
-          ln -s "../Resources/$resource" "$macos/$resource"
-        done
 
         ln -s ../Applications/Camoufox.app/Contents/MacOS/camoufox \
           "$out/bin/camoufox"
@@ -112,7 +109,7 @@ stdenv.mkDerivation {
         ${lib.getExe unzip} -q "$src" -d "$browser"
         printf '%s\n' '${versionJson}' > "$browser/version.json"
 
-        # camoufox-js launches this binary name and discovers the immutable
+        # Camofox launches this binary name and discovers the immutable
         # properties.json, version.json and fontconfig/ tree beside it.
         ln -s ../lib/camoufox/camoufox-bin "$out/bin/camoufox"
 

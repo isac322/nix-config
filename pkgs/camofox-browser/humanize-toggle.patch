@@ -1,6 +1,8 @@
+diff --git a/server.js b/server.js
+index 3ee57bc..9e767c9 100644
 --- a/server.js
 +++ b/server.js
-@@ -1163,7 +1163,9 @@
+@@ -1381,7 +1381,9 @@ async function launchBrowserInstance() {
          executable_path: externalCamoufox?.executablePath,
          headless: useVirtualDisplay ? false : !useDesktopWindow,
          os: hostOS,

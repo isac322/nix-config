@@ -2,7 +2,7 @@
 # importNpmLock turns every registry tarball into an immutable store reference,
 # so source and dependencies can move together with the upstream revision.
 #
-# The package's postinstall script runs `npx camoufox-js fetch`. Lifecycle
+# The package's postinstall script downloads Camoufox. Lifecycle
 # scripts are deliberately disabled: Camoufox is the separate immutable Nix
 # package below, and downloading another copy during either build or runtime
 # would be both impure and the wrong architecture-selection boundary.
@@ -23,11 +23,6 @@ let
       "${camoufox}/Applications/Camoufox.app/Contents/MacOS/camoufox"
     else
       "${camoufox}/lib/camoufox/camoufox-bin";
-  camoufoxResourceDir =
-    if stdenv.hostPlatform.isDarwin then
-      "${camoufox}/Applications/Camoufox.app/Contents/Resources"
-    else
-      "${camoufox}/lib/camoufox";
   package = builtins.fromJSON (builtins.readFile "${source}/package.json");
   rawNpmDeps = importNpmLock { npmRoot = source; };
   npmDeps = rawNpmDeps.overrideAttrs (previous: {
@@ -55,8 +50,6 @@ let
       mv package.json "$out/package.json"
     '';
   });
-  cachedExecutable =
-    if stdenv.hostPlatform.isDarwin then "Camoufox.app/Contents/MacOS/camoufox" else "camoufox-bin";
 in
 buildNpmPackage {
   pname = "camofox-browser";
@@ -120,44 +113,25 @@ buildNpmPackage {
     ./lazy-storage-persistence.patch
   ];
   postPatch = ''
-    # Upstream 1.17.0 omitted mcp/package.json from package.json "files",
-    # causing ENOENT when mcp/server.mjs reads its version via join(__dirname, "package.json").
-    substituteInPlace package.json \
-      --replace-fail \
-        '"mcp/server.mjs",' \
-        '"mcp/package.json",
-    "mcp/server.mjs",'
-
-    substituteInPlace lib/config.js \
-      --replace-fail \
-        "function camoufoxCacheDir(env = process.env) {" \
-        "function camoufoxCacheDir(env = process.env) { const installDir = (env.CAMOUFOX_INSTALL_DIR || \"\").trim(); if (installDir) return installDir;" \
-
-
-    # A temporary executable symlink outside Camoufox.app breaks macOS
-    # bundle-relative XPCOM lookup. Launch the resolved app binary directly;
-    # Linux keeps the compatibility shim camoufox-js expects.
-    substituteInPlace lib/camoufox-executable.js \
-      --replace-fail \
-        "    executablePath: ensureLaunchShim(resolvedExecutable, resourceDir)," \
-        "    executablePath: platform() === 'darwin'
-      ? realpathSync(resolvedExecutable)
-      : ensureLaunchShim(resolvedExecutable, resourceDir),"
-
     # Passing locale/timezoneId to Playwright's browser.newContext() enables
     # Juggler-level emulation on the main frame while cross-origin iframes
     # (such as Cloudflare Turnstile) read Camoufox's C++ CAMOU_CONFIG, causing
     # iframe/main-frame mismatch blocks. Pass directIdentity.timezoneId into
-    # camoufox-js launchOptions(config) at the C++ layer instead.
+    # camoufox launchOptions(config) at the C++ layer instead.
     substituteInPlace lib/browser-identity.js \
       --replace-fail \
         "  return directIdentity ? { ...directIdentity } : {};" \
         "  return {};"
 
+    # The canvas already renders on this host, so keep Firefox's stock readback:
+    # random data matches private browsing and triggers PRIVATE_BROWSING blocks.
     substituteInPlace server.js \
       --replace-fail \
         "locale: launchLocale({ hasProxy: !!proxyPool, directIdentity: CONFIG.directIdentity })," \
-        "config: { disableInstantAnimations: true, ...(!launchProxy && CONFIG.directIdentity?.timezoneId ? { timezone: CONFIG.directIdentity.timezoneId } : {}) }, firefox_user_prefs: { 'privacy.baselineFingerprintingProtection': false, 'privacy.fingerprintingProtection': false, 'privacy.fingerprintingProtection.pbmode': false, 'privacy.resistFingerprinting': false, 'privacy.resistFingerprinting.pbmode': false, 'toolkit.cosmeticAnimations.enabled': true }, i_know_what_im_doing: true, locale: launchLocale({ hasProxy: !!proxyPool, directIdentity: CONFIG.directIdentity }),"
+        "config: !launchProxy && CONFIG.directIdentity?.timezoneId ? { timezone: CONFIG.directIdentity.timezoneId } : {}, i_know_what_im_doing: true, canvas_noise: false, locale: launchLocale({ hasProxy: !!proxyPool, directIdentity: CONFIG.directIdentity })," \
+      --replace-fail \
+        "firefox_user_prefs: { 'dom.disable_open_during_load': false }," \
+        "firefox_user_prefs: { 'dom.disable_open_during_load': false, 'privacy.baselineFingerprintingProtection': false, 'privacy.fingerprintingProtection': false, 'privacy.fingerprintingProtection.pbmode': false, 'privacy.resistFingerprinting': false, 'privacy.resistFingerprinting.pbmode': false, 'toolkit.cosmeticAnimations.enabled': true },"
   '';
 
   inherit npmDeps;
@@ -179,36 +153,13 @@ buildNpmPackage {
 
   nativeBuildInputs = [ makeWrapper ];
 
-  # Only the REST server launches Camoufox. Give camoufox-js the complete
-  # platform-correct compatibility layout it expects as another immutable store
-  # tree rather than letting it create a per-user download cache. The MCP entry
-  # point only forwards requests to that server and needs none of this browser
-  # environment.
+  # Only the REST server launches Camoufox. The camoufox package reads the
+  # browser's resources beside this executable; the MCP entry point only
+  # forwards requests to that server. The one runtime download left is fpgen's
+  # fingerprint model, pinned by sha256 upstream and cached under $HOME.
   postInstall = ''
-    installDir="$out/share/camoufox-js"
-    mkdir -p "$(dirname "$installDir/${cachedExecutable}")"
-    ln -s ${camoufoxExecutable} "$installDir/${cachedExecutable}"
-    ln -s ${camoufoxResourceDir}/properties.json "$installDir/properties.json"
-    ln -s ${camoufoxResourceDir}/version.json "$installDir/version.json"
-    ln -s ${camoufoxResourceDir}/fontconfig "$installDir/fontconfig"
-
-    # Do not inject canvas:seed / canvas:aaOffset into CAMOU_CONFIG: perturbing
-    # solid fillRect readback matches Firefox Private Browsing canvas poisoning
-    # and triggers Stytch PRIVATE_BROWSING blocks.
-    substituteInPlace "$out/lib/node_modules/@askjo/camofox-browser/node_modules/camoufox-js/dist/utils.js" \
-      --replace-fail \
-        'for (const seed of ["fonts:spacing_seed", "audio:seed", "canvas:seed"]) {' \
-        'for (const seed of ["fonts:spacing_seed"]) {' \
-      --replace-fail \
-        '"canvas:aaOffset": Math.floor(Math.random() * 101) - 50, // nosec' \
-        '"canvas:aaOffset": 0,' \
-      --replace-fail \
-        '"canvas:aaCapOffset": true,' \
-        '"canvas:aaCapOffset": false,'
-
     wrapProgram "$out/bin/camofox-browser" \
       --set CAMOUFOX_EXECUTABLE "${camoufoxExecutable}" \
-      --set CAMOUFOX_INSTALL_DIR "$installDir" \
       --set CAMOFOX_DISABLE_DEFAULT_ADDONS 1 \
       --set CAMOFOX_CRASH_REPORT_ENABLED false \
       --set-default CAMOFOX_LOCALE "en-US" \

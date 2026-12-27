@@ -1,9 +1,11 @@
+diff --git a/server.js b/server.js
+index d4b46d7..e884dfa 100644
 --- a/server.js
 +++ b/server.js
-@@ -3934,6 +3934,48 @@ app.post('/tabs/:tabId/click', async (req, res) => {
-         
-         log('info', 'mouse sequence dispatched', { x: x.toFixed(0), y: y.toFixed(0) });
-       };
+@@ -4962,6 +4962,48 @@ app.post('/tabs/:tabId/click', async (req, res) => {
+         log,
+         withTimeout,
+       });
 +      // Playwright can deliver a click to the page and still fail its own wait:
 +      // on this stack the event has arrived seconds after locator.click gave
 +      // up. Upstream then runs its force/DOM/mouse fallbacks and the page
@@ -46,10 +48,10 @@
 +          await tabState.page.waitForTimeout(100);
 +        }
 +      };
-       
-       const recoverForceClickFailure = async (locator) => {
-         try {
-@@ -3962,12 +4004,22 @@ app.post('/tabs/:tabId/click', async (req, res) => {
+ 
+       // On Google SERPs, skip the normal click attempt (always intercepted by overlays)
+       // and go directly to force click -- saves 5s timeout per click
+@@ -4981,16 +5023,28 @@ app.post('/tabs/:tabId/click', async (req, res) => {
              log('info', 'click constrained selector to visible match', { selector: locatorOrSelector });
            }
          }
@@ -61,58 +63,59 @@
 +          clickWithDownloadGuard(tabState, () =>
 +            locator.click({ timeout: Math.max(1, remainingBudget() - 2500), ...options }));
 +        const witnessed = await armClickWitness();
-         
-         if (onGoogleSerp) {
-           try {
--            await click({ timeout: 3000, force: true });
-+            await click({ force: true });
-           } catch (forceErr) {
-+            if (witnessed && (await clickLandedWithinGrace())) {
-+              log('info', 'google force click landed late; skipping DOM click fallback');
-+              return;
-+            }
-             log('warn', 'google force click failed, trying DOM click fallback');
-             await recoverForceClickFailure(locator);
-           }
-@@ -3976,22 +4028,34 @@ app.post('/tabs/:tabId/click', async (req, res) => {
+         const navigatedSinceClick = createNavigationCheck(tabState.page);
+         const clickNavigated = createClickNavigated(navigatedSinceClick, remainingBudget, log);
++        const clickTookEffect = async (err) => {
++          if (await clickNavigated(err)) return true;
++          if (!witnessed || !(await clickLandedWithinGrace())) return false;
++          log('info', 'click landed late; skipping fallbacks');
++          return true;
++        };
          
          try {
-           // First try normal click (respects visibility, enabled, not-obscured)
--          await click({ timeout: 3000 });
-+          await click();
-         } catch (err) {
-+          if (witnessed && (await clickLandedWithinGrace())) {
-+            log('info', 'click landed late; skipping fallbacks');
-+            return;
-+          }
-           // Fallback 1: If intercepted by overlay, retry with force
-           if (err.message.includes('intercepts pointer events')) {
-             log('warn', 'click intercepted, retrying with force');
+           if (onGoogleSerp) {
              try {
 -              await click({ timeout: 3000, force: true });
 +              await click({ force: true });
              } catch (forceErr) {
-+              if (witnessed && (await clickLandedWithinGrace())) {
-+                log('info', 'force click landed late; skipping DOM click fallback');
-+                return;
-+              }
-               log('warn', 'force click failed, trying DOM click fallback');
+-              if (await clickNavigated(forceErr)) return;
++              if (await clickTookEffect(forceErr)) return;
+               log('warn', 'google force click failed, trying DOM click fallback');
                await recoverForceClickFailure(locator);
              }
-           } else if (err.message.includes('not visible') || err.message.toLowerCase().includes('timeout')) {
-             log('warn', 'click timeout, retrying with force');
-             try {
--              await click({ timeout: Math.max(1, Math.min(3000, remainingBudget())), force: true });
-+              await click({ force: true });
-             } catch (forceErr) {
-+              if (witnessed && (await clickLandedWithinGrace())) {
-+                log('info', 'force click landed late; skipping DOM click fallback');
-+                return;
-+              }
-               log('warn', 'force click failed, trying DOM click fallback');
-               await recoverForceClickFailure(locator);
-             }
-@@ -7277,4 +7341,4 @@ server.on('error', (err) => {
+@@ -4999,25 +5053,25 @@ app.post('/tabs/:tabId/click', async (req, res) => {
+ 
+           try {
+             // First try normal click (respects visibility, enabled, not-obscured)
+-            await click({ timeout: 3000 });
++            await click();
+           } catch (err) {
+-            if (await clickNavigated(err)) return;
++            if (await clickTookEffect(err)) return;
+             // Fallback 1: If intercepted by overlay, retry with force
+             if (err.message.includes('intercepts pointer events')) {
+               log('warn', 'click intercepted, retrying with force');
+               try {
+-                await click({ timeout: 3000, force: true });
++                await click({ force: true });
+               } catch (forceErr) {
+-                if (await clickNavigated(forceErr)) return;
++                if (await clickTookEffect(forceErr)) return;
+                 log('warn', 'force click failed, trying DOM click fallback');
+                 await recoverForceClickFailure(locator);
+               }
+             } else if (err.message.includes('not visible') || err.message.toLowerCase().includes('timeout')) {
+               log('warn', 'click timeout, retrying with force');
+               try {
+-                await click({ timeout: Math.max(1, Math.min(3000, remainingBudget())), force: true });
++                await click({ force: true });
+               } catch (forceErr) {
+-                if (await clickNavigated(forceErr)) return;
++                if (await clickTookEffect(forceErr)) return;
+                 log('warn', 'force click failed, trying DOM click fallback');
+                 await recoverForceClickFailure(locator);
+               }
+@@ -9188,4 +9242,4 @@ server.on('error', (err) => {
    }
    log('error', 'server error', { error: err.message });
    process.exit(1);

@@ -684,10 +684,11 @@ DeskPad 스택의 책임은 디스플레이 제공까지다. 전체 데스크톱
 Camofox browser는 활성 세션이 없으면 상류 기본 idle timeout인 약 5분 뒤 종료된다.
 Node API daemon과 DeskPad 가상 디스플레이는 계속 실행되고 다음 요청이 Camoufox를
 다시 띄운다. 관리되는 server는 Nix store의 Camoufox,
-camoufox-js compatibility layout, download-disabled addon 구성을 쓰며 `HOME`
-아래 browser cache를 만들지 않는다. `~/Library/Caches/camoufox`가 있다면 과거
+download-disabled addon 구성을 쓰며 `HOME` 아래에 browser를 내려받지 않는다.
+예외는 fingerprint model이다. 첫 실행 때 상류가 sha256으로 고정한 약 1.5 MB 파일을
+`~/Library/Caches/camoufox/fpgen`에 받는다. 같은 경로의 `browsers`는 과거
 `npx camoufox-js fetch`가 내려받은 비관리 잔재다. 그 경로에서 실행 중인 process를
-먼저 종료한 뒤 전체 cache를 삭제한다.
+먼저 종료한 뒤 삭제한다.
 
 Camofox API는 loopback 밖에서 접근할 수 없다. OMP가
 `~/.omp/agent/mcp.json`에 선언된 `camofox-browser-mcp-session omp`를 시작하면

@@ -1,13 +1,21 @@
+diff --git a/mcp/lib/tool-contracts.mjs b/mcp/lib/tool-contracts.mjs
+index e4720f1..280a25a 100644
 --- a/mcp/lib/tool-contracts.mjs
 +++ b/mcp/lib/tool-contracts.mjs
-@@ -750,3 +750,3 @@
+@@ -770,7 +770,7 @@ export function buildRequest(name, args, ctx) {
+     case 'camofox_refresh':
+       return { method: 'POST', path: `/tabs/${args.tabId}/refresh`, auth: 'accessKey', responseKind: 'json', body: { userId } };
      case 'camofox_press':
 -      return { method: 'POST', path: `/tabs/${args.tabId}/press`, auth: 'accessKey', responseKind: 'json', body: { userId, key: args.key } };
 +      return { method: 'POST', path: `/tabs/${args.tabId}/press`, auth: 'accessKey', responseKind: 'json', body: { userId, sessionKey, key: args.key } };
      case 'camofox_select':
+       return { method: 'POST', path: `/tabs/${args.tabId}/select`, auth: 'accessKey', responseKind: 'json', body: { ...without(args), userId, sessionKey } };
+     case 'camofox_viewport':
+diff --git a/server.js b/server.js
+index 1fb9d0d..3ee57bc 100644
 --- a/server.js
 +++ b/server.js
-@@ -4567,7 +4567,7 @@
+@@ -5863,7 +5863,7 @@ app.post('/tabs/:tabId/press', async (req, res) => {
    try {
      const { userId, key } = req.body;
      const session = sessions.get(normalizeUserId(userId));

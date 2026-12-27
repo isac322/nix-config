@@ -27,8 +27,8 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [ "network.target" ];
 
-      # Browser code and camoufox-js compatibility resources stay immutable in
-      # the store. Only session state lives below systemd's StateDirectory.
+      # Browser code and its resources stay immutable in the store. Session
+      # state and the fingerprint model live below systemd's StateDirectory.
       environment = {
         CAMOFOX_BIND_HOST = "127.0.0.1";
         CAMOFOX_PORT = toString cfg.apiPort;

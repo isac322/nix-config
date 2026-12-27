@@ -1,6 +1,37 @@
+diff --git a/lib/page-lease.js b/lib/page-lease.js
+index eb41726..96baad8 100644
+--- a/lib/page-lease.js
++++ b/lib/page-lease.js
+@@ -2,6 +2,7 @@
+ // to avoid treating a session as empty during context.newPage().
+ export function acquirePageLease(session) {
+   const leases = session.pageLeases ||= new Set();
++  session.pagesLeased = (session.pagesLeased || 0) + 1;
+   const lease = { page: null, released: false };
+   leases.add(lease);
+   return lease;
+diff --git a/plugins/persistence/index.js b/plugins/persistence/index.js
+index 29dad3b..639554d 100644
+--- a/plugins/persistence/index.js
++++ b/plugins/persistence/index.js
+@@ -164,6 +164,12 @@ export async function register(app, ctx, pluginConfig = {}) {
+     }
+   });
+ 
++  // An empty session is kept open, so save now instead of waiting for teardown.
++  events.on('session:idle', ({ userId }) => {
++    const context = activeSessions.get(userId);
++    if (context) checkpoint(userId, context, 'session_idle').catch(() => {});
++  });
++
+   // On session destroying (pre-close): checkpoint while context is still alive
+   events.on('session:destroying', async ({ userId, reason }) => {
+     const context = activeSessions.get(userId);
+diff --git a/server.js b/server.js
+index 9e767c9..4b00b2e 100644
 --- a/server.js
 +++ b/server.js
-@@ -7739,12 +7739,14 @@
+@@ -8076,12 +8076,14 @@ setInterval(() => {
          session.tabGroups.delete(listItemId);
        }
      }
@@ -21,28 +52,3 @@
      }
    }
    if (sessions.size === 0) scheduleBrowserIdleShutdown();
---- a/lib/page-lease.js
-+++ b/lib/page-lease.js
-@@ -2,6 +2,7 @@
- // to avoid treating a session as empty during context.newPage().
- export function acquirePageLease(session) {
-   const leases = session.pageLeases ||= new Set();
-+  session.pagesLeased = (session.pagesLeased || 0) + 1;
-   const lease = { page: null, released: false };
-   leases.add(lease);
-   return lease;
---- a/plugins/persistence/index.js
-+++ b/plugins/persistence/index.js
-@@ -151,6 +151,12 @@
-     }
-   });
- 
-+  // An empty session is kept open, so save now instead of waiting for teardown.
-+  events.on('session:idle', ({ userId }) => {
-+    const context = activeSessions.get(userId);
-+    if (context) checkpoint(userId, context, 'session_idle').catch(() => {});
-+  });
-+
-   // On session destroying (pre-close): checkpoint while context is still alive
-   events.on('session:destroying', async ({ userId, reason }) => {
-     const context = activeSessions.get(userId);

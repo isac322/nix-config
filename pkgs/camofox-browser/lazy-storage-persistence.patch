@@ -1,15 +1,17 @@
 diff --git a/lib/persistence.js b/lib/persistence.js
-index c8c6ffc..1ba27c1 100644
+index dfc8f9c..943a8bc 100644
 --- a/lib/persistence.js
 +++ b/lib/persistence.js
-@@ -1,7 +1,37 @@
+@@ -1,7 +1,39 @@
  import crypto from 'node:crypto';
  import fs from 'node:fs/promises';
 +import net from 'node:net';
  import path from 'node:path';
  
 +const COOKIES_TIMEOUT_MS = 5_000;
-+const STORAGE_STATE_TIMEOUT_MS = 60_000;
++// Shorter than the server's SESSION_DESTROYING_TIMEOUT_MS, which abandons the
++// teardown checkpoint.
++const DEFAULT_STORAGE_STATE_TIMEOUT_MS = 30_000;
 +const MAX_COOKIE_EXPIRES_SECONDS = 253_402_300_799;
 +const MAX_LOCAL_STORAGE_ENTRY_BYTES = 256 * 1024;
 +const MAX_ORIGIN_STORAGE_BYTES = 1024 * 1024;
@@ -40,7 +42,7 @@ index c8c6ffc..1ba27c1 100644
  function getUserPersistencePaths(profileDir, userId) {
    const rootDir = path.resolve(profileDir);
    const safeUserDir = crypto
-@@ -19,7 +49,271 @@ function getUserPersistencePaths(profileDir, userId) {
+@@ -19,7 +51,275 @@ function getUserPersistencePaths(profileDir, userId) {
    };
  }
  
@@ -302,7 +304,11 @@ index c8c6ffc..1ba27c1 100644
 +  return Promise.race([
 +    guarded,
 +    new Promise((_, reject) => {
-+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
++      timer = setTimeout(() => {
++        const err = new Error(`${label} timed out after ${timeoutMs}ms`);
++        err.code = 'STORAGE_STATE_TIMEOUT';
++        reject(err);
++      }, timeoutMs);
 +    }),
 +  ]).finally(() => {
 +    clearTimeout(timer);
@@ -313,7 +319,7 @@ index c8c6ffc..1ba27c1 100644
    if (!profileDir) return undefined;
  
    const { storageStatePath } = getUserPersistencePaths(profileDir, userId);
-@@ -30,7 +324,8 @@ async function loadPersistedStorageState(profileDir, userId, logger = console) {
+@@ -30,7 +330,8 @@ async function loadPersistedStorageState(profileDir, userId, logger = console) {
      if (!parsed || typeof parsed !== 'object') return undefined;
      if (!Array.isArray(parsed.cookies)) return undefined;
      if (parsed.origins !== undefined && !Array.isArray(parsed.origins)) return undefined;
@@ -323,29 +329,69 @@ index c8c6ffc..1ba27c1 100644
    } catch (err) {
      if (err?.code === 'ENOENT') return undefined;
      logger?.warn?.('failed to load persisted storage state', {
-@@ -42,13 +337,21 @@ async function loadPersistedStorageState(profileDir, userId, logger = console) {
+@@ -42,44 +343,9 @@ async function loadPersistedStorageState(profileDir, userId, logger = console) {
    }
  }
  
+-const DEFAULT_STORAGE_STATE_TIMEOUT_MS = 30000;
+-
+-function raceStorageStateWithTimeout(storageStatePromise, timeoutMs, tmpStoragePath) {
+-  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+-    return storageStatePromise;
+-  }
+-
+-  let timedOut = false;
+-  let timer;
+-  const timeoutPromise = new Promise((_, reject) => {
+-    timer = setTimeout(() => {
+-      timedOut = true;
+-      const err = new Error(`context.storageState timed out after ${timeoutMs}ms`);
+-      err.code = 'STORAGE_STATE_TIMEOUT';
+-      reject(err);
+-    }, timeoutMs);
+-    timer.unref?.();
+-  });
+-
+-  const guarded = storageStatePromise.then(
+-    (value) => {
+-      if (timedOut) {
+-        fs.unlink(tmpStoragePath).catch(() => {});
+-      }
+-      return value;
+-    },
+-    (err) => {
+-      if (timedOut) {
+-        fs.unlink(tmpStoragePath).catch(() => {});
+-        return undefined;
+-      }
+-      throw err;
+-    }
+-  );
+-
+-  return Promise.race([guarded, timeoutPromise]).finally(() => {
+-    clearTimeout(timer);
+-  });
 +async function loadPersistedStorageState(profileDir, userId, logger = console) {
 +  const loaded = await loadPersistedStorageStateData(profileDir, userId, logger);
 +  return loaded?.storageStatePath;
-+}
-+
+ }
+ 
  async function persistStorageState({
-   profileDir,
+@@ -87,9 +353,12 @@ async function persistStorageState({
    userId,
    context,
    storageState,
 +  origins,
    logger = console,
    indexedDB = false,
-+  cookiesTimeoutMs = COOKIES_TIMEOUT_MS,
-+  storageStateTimeoutMs = STORAGE_STATE_TIMEOUT_MS,
+-  timeoutMs = DEFAULT_STORAGE_STATE_TIMEOUT_MS,
++  timeoutMs,
++  cookiesTimeoutMs = timeoutMs ?? COOKIES_TIMEOUT_MS,
++  storageStateTimeoutMs = timeoutMs ?? DEFAULT_STORAGE_STATE_TIMEOUT_MS,
  }) {
    if (!profileDir || (!context && !storageState)) {
      return { persisted: false, reason: 'disabled' };
-@@ -61,11 +364,44 @@ async function persistStorageState({
+@@ -102,14 +371,44 @@ async function persistStorageState({
  
    try {
      await fs.mkdir(userDir, { recursive: true });
@@ -378,21 +424,23 @@ index c8c6ffc..1ba27c1 100644
 +        { indexedDB: true }
 +      );
      } else {
--      await context.storageState(indexedDB ? { path: tmpStoragePath, indexedDB: true } : { path: tmpStoragePath });
+-      const storageStatePromise = context.storageState(
+-        indexedDB ? { path: tmpStoragePath, indexedDB: true } : { path: tmpStoragePath }
 +      const cookies = typeof context.cookies === 'function'
 +        ? await raceWithTimeout(context.cookies(), cookiesTimeoutMs, 'cookies')
 +        : (await raceWithTimeout(context.storageState(), storageStateTimeoutMs, 'storageState'))?.cookies || [];
 +      finalState = sanitizeStorageState(
 +        { cookies, origins: Array.isArray(origins) ? origins : [] },
 +        { indexedDB: false }
-+      );
+       );
+-      await raceStorageStateWithTimeout(storageStatePromise, timeoutMs, tmpStoragePath);
      }
 +
 +    await fs.writeFile(tmpStoragePath, JSON.stringify(finalState));
      await fs.rename(tmpStoragePath, storageStatePath);
      await fs.writeFile(
        tmpMetaPath,
-@@ -80,7 +416,7 @@ async function persistStorageState({
+@@ -124,7 +423,7 @@ async function persistStorageState({
        )
      );
      await fs.rename(tmpMetaPath, metaPath);
@@ -401,7 +449,7 @@ index c8c6ffc..1ba27c1 100644
    } catch (err) {
      await fs.unlink(tmpStoragePath).catch(() => {});
      await fs.unlink(tmpMetaPath).catch(() => {});
-@@ -93,8 +429,245 @@ async function persistStorageState({
+@@ -139,9 +438,245 @@ async function persistStorageState({
    }
  }
  
@@ -628,11 +676,11 @@ index c8c6ffc..1ba27c1 100644
 +}
 +
  export {
+   DEFAULT_STORAGE_STATE_TIMEOUT_MS,
 +  COOKIES_TIMEOUT_MS,
 +  MAX_LOCAL_STORAGE_ENTRY_BYTES,
 +  MAX_ORIGIN_STORAGE_BYTES,
 +  MAX_PERSISTED_ORIGINS,
-+  STORAGE_STATE_TIMEOUT_MS,
 +  applyLocalStorageImportToContext,
 +  getContextLocalStorageSeeder,
    getUserPersistencePaths,
@@ -676,10 +724,10 @@ index a452cb1..174294f 100644
        const origins = Array.isArray(state.origins) ? state.origins.length : 0;
  
 diff --git a/plugins/persistence/index.js b/plugins/persistence/index.js
-index 1e058a9..dd1d2fb 100644
+index 639554d..4fc2305 100644
 --- a/plugins/persistence/index.js
 +++ b/plugins/persistence/index.js
-@@ -1,41 +1,41 @@
+@@ -1,42 +1,41 @@
  /**
   * Persistence plugin for camofox-browser.
   *
@@ -725,8 +773,8 @@ index 1e058a9..dd1d2fb 100644
  
  import fs from 'node:fs/promises';
  import {
+   DEFAULT_STORAGE_STATE_TIMEOUT_MS,
 +  COOKIES_TIMEOUT_MS,
-+  STORAGE_STATE_TIMEOUT_MS,
 +  applyLocalStorageImportToContext,
 +  getContextLocalStorageSeeder,
    getUserPersistencePaths,
@@ -746,9 +794,9 @@ index 1e058a9..dd1d2fb 100644
  async function removeIfExists(p) {
    try {
      await fs.unlink(p);
-@@ -46,6 +46,31 @@ async function removeIfExists(p) {
-   }
- }
+@@ -52,6 +51,31 @@ export const HTTP_ONLY_ROUTES = [
+   { method: 'DELETE', path: '/sessions/:userId/storage_state', reason: 'session admin: wipes saved profile state' },
+ ];
  
 +function safeOriginFromUrl(url) {
 +  const origin = parseHttpOrigin(url);
@@ -778,7 +826,7 @@ index 1e058a9..dd1d2fb 100644
  export async function register(app, ctx, pluginConfig = {}) {
    const { events, config, log } = ctx;
  
-@@ -69,77 +94,347 @@ export async function register(app, ctx, pluginConfig = {}) {
+@@ -81,78 +105,349 @@ export async function register(app, ctx, pluginConfig = {}) {
  
    // Track active sessions and serialize checkpoints per user. Resetting users
    // skip new checkpoints until their live context and saved state are gone.
@@ -904,7 +952,7 @@ index 1e058a9..dd1d2fb 100644
 +    if (indexedDB) {
 +      const captured = await raceWithTimeout(
 +        context.storageState({ indexedDB: true }),
-+        STORAGE_STATE_TIMEOUT_MS,
++        checkpointTimeoutMs,
 +        'storageState'
 +      );
 +      const byOrigin = new Map(mergedOrigins.map((item) => [item.origin, item]));
@@ -923,7 +971,7 @@ index 1e058a9..dd1d2fb 100644
 +    }
 +    const cookies = typeof context.cookies === 'function'
 +      ? await raceWithTimeout(context.cookies(), COOKIES_TIMEOUT_MS, 'cookies')
-+      : (await raceWithTimeout(context.storageState(), STORAGE_STATE_TIMEOUT_MS, 'storageState'))?.cookies || [];
++      : (await raceWithTimeout(context.storageState(), checkpointTimeoutMs, 'storageState'))?.cookies || [];
 +    return sanitizeStorageState({ cookies, origins: mergedOrigins }, { indexedDB: false });
 +  }
 +
@@ -963,6 +1011,9 @@ index 1e058a9..dd1d2fb 100644
 +        origins,
          logger,
          indexedDB,
+-        timeoutMs: checkpointTimeoutMs,
++        cookiesTimeoutMs: Math.min(COOKIES_TIMEOUT_MS, checkpointTimeoutMs),
++        storageStateTimeoutMs: checkpointTimeoutMs,
        });
        if (result.persisted) {
 -        log('info', 'storage state persisted', { userId, reason, path: result.storageStatePath });
@@ -1153,7 +1204,7 @@ index 1e058a9..dd1d2fb 100644
      }
    });
  
-@@ -153,32 +448,44 @@ export async function register(app, ctx, pluginConfig = {}) {
+@@ -166,34 +461,44 @@ export async function register(app, ctx, pluginConfig = {}) {
  
    // An empty session is kept open, so save now instead of waiting for teardown.
    events.on('session:idle', ({ userId }) => {
@@ -1173,12 +1224,14 @@ index 1e058a9..dd1d2fb 100644
 +    if (state) {
        if (reason !== 'storage_reset') {
 -        await checkpoint(userId, context, reason).catch(() => {});
+-      }
+-      if (activeSessions.get(userId) === context) {
+-        activeSessions.delete(userId);
 +        await checkpoint(key, state.context, reason).catch(() => {});
        }
--      activeSessions.delete(userId);
 +      state.closed = true;
 +      await state.seeder?.close().catch(() => {});
-+      userStates.delete(key);
++      if (userStates.get(key) === state) userStates.delete(key);
      }
    });
  
@@ -1208,7 +1261,7 @@ index 1e058a9..dd1d2fb 100644
    });
  
    app.delete('/sessions/:userId/storage_state', ctx.auth(), async (req, res) => {
-@@ -191,6 +498,7 @@ export async function register(app, ctx, pluginConfig = {}) {
+@@ -206,6 +511,7 @@ export async function register(app, ctx, pluginConfig = {}) {
      try {
        const clearedLive = await ctx.destroySession(userId, { reason: 'storage_reset' });
        await checkpointPromises.get(userId)?.catch(() => {});
@@ -2086,10 +2139,10 @@ index 44be533..1d2e2f6 100644
    });
  });
 diff --git a/plugins/vnc/index.js b/plugins/vnc/index.js
-index e17f1ec..85a5dfa 100644
+index 3926138..ffd8432 100644
 --- a/plugins/vnc/index.js
 +++ b/plugins/vnc/index.js
-@@ -144,7 +144,10 @@ export async function register(app, ctx, pluginConfig = {}) {
+@@ -158,7 +158,10 @@ export async function register(app, ctx, pluginConfig = {}) {
          return res.status(404).json({ error: `No active session for userId="${userId}"` });
        }
  
@@ -2102,18 +2155,18 @@ index e17f1ec..85a5dfa 100644
        log('info', 'storage_state exported', {
          reqId: req.reqId,
 diff --git a/server.js b/server.js
-index ff77485..4043084 100644
+index 4b00b2e..10b2b19 100644
 --- a/server.js
 +++ b/server.js
-@@ -15,6 +15,7 @@ import { createFlyHelpers } from './lib/fly.js';
- import { createPluginEvents, loadPlugins, typeEventPayload } from './lib/plugins.js';
+@@ -18,6 +18,7 @@ import { TOOL_NAMES } from './lib/mcp-tool-contracts.mjs';
  import { requireAuth, accessKeyMiddleware, timingSafeCompare as _timingSafeCompare, isLoopbackAddress as _isLoopbackAddress } from './lib/auth.js';
  import { createStorageStateExportHandler } from './lib/storage-state.js';
+ import { newContextRestoringStorage } from './lib/storage-restore.js';
 +import { applyLocalStorageImportToContext, getContextLocalStorageSeeder } from './lib/persistence.js';
  import { MIN_USABLE_POPUP, POPUP_RESIZE_TARGET, shouldResizePopup } from './lib/popup-sizing.js';
  import { windowSnapshot } from './lib/snapshot.js';
  import { extractPageStructure, extractTableRows, attachStructureRefs } from './lib/page-structure.js';
-@@ -115,6 +116,7 @@ reporter.startWatchdog(30_000, () => {
+@@ -124,6 +125,7 @@ reporter.startWatchdog(30_000, () => {
  
  // --- Plugin event bus ---
  const pluginEvents = createPluginEvents();
@@ -2164,7 +2217,7 @@ index ff77485..4043084 100644
      const result = { ok: true, userId: String(req.params.userId), origins: origins.length, entries };
      log('info', 'local storage imported', { reqId: req.reqId, userId: result.userId, origins: result.origins, entries });
      res.json(result);
-@@ -884,6 +875,7 @@ async function withUserLimit(userId, operation) {
+@@ -874,6 +865,7 @@ async function withUserLimit(userId, operation) {
  
  async function safePageClose(page) {
    if (!page || page.isClosed()) return;
@@ -2172,23 +2225,23 @@ index ff77485..4043084 100644
    try {
      await Promise.race([
        page.close({ runBeforeUnload: false }),
-@@ -1549,6 +1541,7 @@ async function closeSessionImpl(userId, session, {
-   }
- 
-   await pluginEvents.emitAsync('session:destroying', { userId: key, reason });
+@@ -1559,6 +1551,7 @@ async function closeSessionImpl(userId, session, {
+   ).catch((err) => {
+     log('warn', 'session:destroying hooks did not settle', { userId: key, reason, error: err.message });
+   });
 +  await getContextLocalStorageSeeder(session.context).close().catch(() => {});
    if (session.tracePath) {
      try {
-       await session.context.tracing.stop({ path: session.tracePath });
-@@ -2441,6 +2434,7 @@ async function withPageLoadDuration(action, fn) {
+       await withTimeout(
+@@ -2468,6 +2461,7 @@ function isDownloadStartingError(err) {
  }
  
  async function navigatePage(page, url, { timeout = 30000 } = {}) {
 +  await pluginEvents.emitAsync('page:before-navigate', { page, targetUrl: url }).catch(() => {});
-   const response = await page.goto(url, { waitUntil: 'commit', timeout });
-   const contentType = response?.headers()?.['content-type']?.toLowerCase() || '';
-   if (!contentType.startsWith('image/')) {
-@@ -3913,6 +3907,7 @@ app.post('/tabs/:tabId/navigate', async (req, res) => {
+   let response;
+   try {
+     response = await page.goto(url, { waitUntil: 'commit', timeout });
+@@ -3978,6 +3972,7 @@ app.post('/tabs/:tabId/navigate', async (req, res) => {
          const navigateAmazonSearch = async () => {
            const amazonHomeUrl = 'https://www.amazon.com/';
            tabState.lastRequestedUrl = targetUrl;
@@ -2196,7 +2249,7 @@ index ff77485..4043084 100644
            const homeResponse = await withPageLoadDuration('navigate', () => tabState.page.goto(amazonHomeUrl, { waitUntil: 'domcontentloaded', timeout: NAVIGATE_TIMEOUT_MS }));
            if (homeResponse && homeResponse.status() >= 500) {
              tabState.lastSnapshot = null;
-@@ -8890,6 +8885,8 @@ const pluginCtx = {
+@@ -9136,6 +9131,8 @@ const pluginCtx = {
    metricsRegistry: getRegister,
    createMetric,
    registerVirtualDisplayProvider: (pluginName, factory) => virtualDisplayRegistry.register(pluginName, factory),
