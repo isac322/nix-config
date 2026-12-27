@@ -120,14 +120,15 @@ in
   environment.systemPackages = [
     pkgs.git
     pkgs.joern
-    pkgs.jdk21
+    pkgs.jdk25
   ];
 
-  # Expose JOERN_HOME and JDK 21 across every host (macOS and NixOS) for
-  # Codicta and interactive CPG analysis.
+  # Expose JOERN_HOME and the default JDK across every host (macOS and NixOS)
+  # for Codicta and interactive CPG analysis. Joern's launchers use their own
+  # JDK 21 regardless of this JAVA_HOME.
   environment.variables = {
     JOERN_HOME = "${pkgs.joern}/share/joern-cli";
-    JAVA_HOME = "${pkgs.jdk21}";
+    JAVA_HOME = "${pkgs.jdk25}";
   };
 
   environment.etc."codex/config.toml".source =

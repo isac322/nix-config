@@ -3,7 +3,8 @@
 # bundled native astgen binaries (`astgen`, `rust_ast_gen`, `goastgen`). Upstream
 # shell wrappers invoke `greadlink` on Darwin and rely on JDK 21 and POSIX/GNU
 # utilities on PATH/JAVA_HOME, so both are wired explicitly for stripped
-# environments such as Codicta.
+# environments such as Codicta. JDK 21 is the only version upstream supports, so
+# it replaces any inherited JAVA_HOME.
 {
   autoPatchelfHook,
   bash,
@@ -95,7 +96,7 @@ stdenvNoCC.mkDerivation {
     jdk21 = sys.argv[3]
     runtime_path = sys.argv[4]
     inject = (
-        f'JAVA_HOME="''${{JAVA_HOME:-{jdk21}}}"\n'
+        f'JAVA_HOME="{jdk21}"\n'
         'export JAVA_HOME\n'
         f'PATH="''${{JAVA_HOME}}/bin''${{PATH:+:$PATH}}:{runtime_path}"\n'
     )
