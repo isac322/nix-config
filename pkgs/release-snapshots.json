@@ -284,24 +284,24 @@
     "omp": {
       "assets": [
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.14/omp-darwin-arm64",
-          "digest": "sha256:47c2af460568b8cab892eae098e7580044b381178ff5e7bf6176e1ae2679dc8d",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.15/omp-darwin-arm64",
+          "digest": "sha256:248c61b5bb3945ded2bfaff37756dbcbd454532b5ccd2150d0c9248c5fe1a19f",
           "name": "omp-darwin-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.14/omp-linux-musl-arm64",
-          "digest": "sha256:2dddc70986f1a634011e77038e20aaafa9eaea995ab0bef88c57f743efef5960",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.15/omp-linux-musl-arm64",
+          "digest": "sha256:e4e5d88bbe178cede22695344bcedc2b71dca5952c17ab6db7c4ecb252cf5a17",
           "name": "omp-linux-musl-arm64"
         },
         {
-          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.14/omp-linux-musl-x64",
-          "digest": "sha256:6f4db3744f008082cd5ca764257ce8521ae4222e7965c06137037d94a8630132",
+          "browser_download_url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.15/omp-linux-musl-x64",
+          "digest": "sha256:b76c35327eba6435fbf779fc74828e7f877be0f68b320ed1771179b16fc9a061",
           "name": "omp-linux-musl-x64"
         }
       ],
       "draft": false,
       "prerelease": false,
-      "tag_name": "v19.8.14"
+      "tag_name": "v19.8.15"
     },
     "posthog": [
       {
