@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798517928,
-        "narHash": "sha256-mlVdvqXn6C3K2P39K1SRnqP00dr2gb5XXGRFWJlgTAo=",
+        "lastModified": 1798526129,
+        "narHash": "sha256-W5ZIZ6rEdn5ZygSnRUCU0VUAXu2Ue6mAqsWQdkTGRAM=",
         "ref": "refs/heads/main",
-        "rev": "5ee68b58d8e1abee083fe60323fc05055efdda99",
+        "rev": "311adb3ed8749c723086f1c4f98704f48fdce370",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "5ee68b58d8e1abee083fe60323fc05055efdda99",
+        "rev": "311adb3ed8749c723086f1c4f98704f48fdce370",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -475,10 +475,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798431037,
-        "narHash": "sha256-LiEGha8b1xCxMljrE3/SWUdQkQ9xI2LGt/eeX64ozvo=",
+        "lastModified": 1798522218,
+        "narHash": "sha256-UXZ7Z+KKSlu01Hgkm1jDV3GX7x7uUmj9f27azpeYWkQ=",
         "ref": "refs/heads/main",
-        "rev": "7aca478e0084a4428092bc0a93fefd3a42afe91b",
+        "rev": "86f10204850fd3301372e90cff05124917ec84a6",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
