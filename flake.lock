@@ -87,10 +87,10 @@
     "camofox-browser-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1798327782,
-        "narHash": "sha256-bfr2BH5zT9IvasDwwm20GQtSG0mldtFiVxLVfSRaO+U=",
+        "lastModified": 1798469217,
+        "narHash": "sha256-xk7oxQzwNlID8I1Sk1Uu5rQ7+F2B32A5xKjZWmG5dPU=",
         "ref": "master",
-        "rev": "451114d42ec1677c550a74ece8591c1815ff8616",
+        "rev": "821845e6a619e3abeae4e8da5361c48a9b7a0302",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/jo-inc/camofox-browser.git"
@@ -263,10 +263,10 @@
     "herdr-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1798326714,
-        "narHash": "sha256-IS2I2gMr9zTDzzOtF5ujDi4EAZXiaxV0KZvXzRmCt0o=",
+        "lastModified": 1798493715,
+        "narHash": "sha256-3IIE9LZgX6RK/AiRwPlDf++7TMaOrgyO31S+x6ppacI=",
         "ref": "refs/heads/master",
-        "rev": "d8bfa75a6a2544c1f15f5fa3525c69c117a8f600",
+        "rev": "5102f7d2bb536746302cafc9976be6b1003f37a3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/herdrdev/herdr-core.git"
@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798411770,
-        "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
+        "lastModified": 1798514847,
+        "narHash": "sha256-3JEi7V0iguDOFAt252uRymEme2RdtOt9zOkLywt3ktw=",
         "ref": "master",
-        "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
+        "rev": "eb92f53d53ba13dfb5066c8441e845a808005fd5",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -302,10 +302,10 @@
     "humanizer": {
       "flake": false,
       "locked": {
-        "lastModified": 1797724065,
-        "narHash": "sha256-Ub/aYsTAucyp0r/bU/Umh+C88Mj8IfJ5SXS0WB3kCyM=",
+        "lastModified": 1798474885,
+        "narHash": "sha256-ASk2SHkneP+Coz3Kpl9CaCEAfbgF3Hq8IODs5K0iZR4=",
         "ref": "refs/heads/main",
-        "rev": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+        "rev": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/blader/humanizer.git"
@@ -336,10 +336,10 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1798421520,
-        "narHash": "sha256-cxYO1/6vMznui9rRUEi2iQsHHgm3o9Imyb1YznQZJKg=",
+        "lastModified": 1798509272,
+        "narHash": "sha256-zSInCK1iykBdQdwFvRxmocukqrfUk7zvc31qER4yoG4=",
         "ref": "refs/heads/main",
-        "rev": "4216d6b1d942f86182a098b63badabaff4019138",
+        "rev": "627cccb231eb9d83bd38ef8bcdbbae0fca7d3048",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pbakaus/impeccable.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798418020,
-        "narHash": "sha256-vKBnO1v8RmYUEDgfzLduhAI84zNa94kIv/URAlBdyes=",
+        "lastModified": 1798517928,
+        "narHash": "sha256-mlVdvqXn6C3K2P39K1SRnqP00dr2gb5XXGRFWJlgTAo=",
         "ref": "refs/heads/main",
-        "rev": "175cb3f4eee2da1d1013c69de25bc2a2eec32e35",
+        "rev": "5ee68b58d8e1abee083fe60323fc05055efdda99",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "175cb3f4eee2da1d1013c69de25bc2a2eec32e35",
+        "rev": "5ee68b58d8e1abee083fe60323fc05055efdda99",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -402,10 +402,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798120042,
-        "narHash": "sha256-OF24AGNBAzo46raRPbYagAlIXutoG8zq9kwn0zvukt0=",
+        "lastModified": 1798434492,
+        "narHash": "sha256-A9vMSKKByiVxMSOTF5G2j41/QRfhVa3Vaa6WtvkOmMc=",
         "ref": "master",
-        "rev": "01dde221faa09bec1d8a34520c7dfba645eacb13",
+        "rev": "2f904fcb274fc2a2e3b297779c995e099ec3375e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-darwin/nix-darwin.git"
@@ -475,10 +475,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798343199,
-        "narHash": "sha256-sG9hYOzSRjvEerSMYkT7qvCMCetwytk15UfqjHp4m3k=",
+        "lastModified": 1798431037,
+        "narHash": "sha256-LiEGha8b1xCxMljrE3/SWUdQkQ9xI2LGt/eeX64ozvo=",
         "ref": "refs/heads/main",
-        "rev": "a9a7cdf7ef2d661af9f1ebaf83557388a115b6cc",
+        "rev": "7aca478e0084a4428092bc0a93fefd3a42afe91b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
@@ -575,10 +575,10 @@
     "remotion-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797865874,
-        "narHash": "sha256-wZg9eFbwty6EHX3xzcmNnPocFCG93lLeBXi7D2Z/l54=",
+        "lastModified": 1798451331,
+        "narHash": "sha256-UZS5XbkCo5IhS+CLvRpZZIZVsVgFUp4j4x9KgZbISdk=",
         "ref": "refs/heads/main",
-        "rev": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
+        "rev": "f5a5c35113cc558a1cadb5c2c1201adbdba368e3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/remotion-dev/skills.git"
@@ -614,10 +614,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1798360360,
-        "narHash": "sha256-o/hgIfdzx63lANwiyxBLifR23vVS6jK6mreNfvka6Fo=",
+        "lastModified": 1798450514,
+        "narHash": "sha256-ZrSXWbTothl+/j00NPIgtsMDZQpQ/SBO/QmHQ6HZhFI=",
         "ref": "master",
-        "rev": "571aca634c15edf0765a67167a4aa999f04324fe",
+        "rev": "59def1d7dacad833286281f8bfa4c8da6a549088",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
