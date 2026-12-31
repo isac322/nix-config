@@ -87,10 +87,10 @@
     "camofox-browser-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1798469217,
-        "narHash": "sha256-xk7oxQzwNlID8I1Sk1Uu5rQ7+F2B32A5xKjZWmG5dPU=",
+        "lastModified": 1798703107,
+        "narHash": "sha256-Dq90WGlNaxuuEOx2/ifpFM7N7LT7P19A5B7mZDuniV8=",
         "ref": "master",
-        "rev": "821845e6a619e3abeae4e8da5361c48a9b7a0302",
+        "rev": "0a8f9f5c4f11165e39542a102218a1f701f419c5",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/jo-inc/camofox-browser.git"
@@ -224,10 +224,10 @@
     "gentle-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1798568775,
-        "narHash": "sha256-998kRywzGXFkvtP+ifE6cYEbigcMUWOiQI1am0/mOj8=",
+        "lastModified": 1798673322,
+        "narHash": "sha256-P5BoqUhHlrkwsTX6AusTC7c8IkyfoW5ozQg71LWkaqM=",
         "ref": "refs/heads/main",
-        "rev": "4c3f6a29eb4453f363a3d2313d0352f0cf5a04b9",
+        "rev": "bd7e37d575f970e30214cf3045da2ead016a598d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Gentleman-Programming/gentle-ai.git"
@@ -284,10 +284,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798573129,
-        "narHash": "sha256-+akzL40jdH0rJhOE1eeWabsnyaHXvb7yHxktn0v2xb4=",
+        "lastModified": 1798625128,
+        "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
         "ref": "master",
-        "rev": "20766afc95ef131102f8711d0f8f3b36afcb716d",
+        "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -302,10 +302,10 @@
     "humanizer": {
       "flake": false,
       "locked": {
-        "lastModified": 1798474885,
-        "narHash": "sha256-ASk2SHkneP+Coz3Kpl9CaCEAfbgF3Hq8IODs5K0iZR4=",
+        "lastModified": 1798641710,
+        "narHash": "sha256-emtPubsXMZjDOIakvxp+jYGBbskPknZaEWQSVnSzw54=",
         "ref": "refs/heads/main",
-        "rev": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
+        "rev": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/blader/humanizer.git"
@@ -358,16 +358,16 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798591932,
-        "narHash": "sha256-inRW780cLXf/HKJIc36nohC/+FEbwHvyKMM4xelxG3k=",
+        "lastModified": 1798693626,
+        "narHash": "sha256-A2Es/buLEWDnLe0tH9He+GGsDXQA98tbVgv5fDJ8MdE=",
         "ref": "refs/heads/main",
-        "rev": "db0755f1ded9795ba4164ece803a1e8b6e42cc6d",
+        "rev": "cf1d4ae3c3f26279ae2cd4029f3e6d12bd70329b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
       },
       "original": {
-        "rev": "db0755f1ded9795ba4164ece803a1e8b6e42cc6d",
+        "rev": "cf1d4ae3c3f26279ae2cd4029f3e6d12bd70329b",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix.git"
@@ -475,10 +475,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798522218,
-        "narHash": "sha256-UXZ7Z+KKSlu01Hgkm1jDV3GX7x7uUmj9f27azpeYWkQ=",
+        "lastModified": 1798604959,
+        "narHash": "sha256-wLPdjNpkcuiMW4Xpj06Vs7eH0mVQeTPMaeytaeHe2GA=",
         "ref": "refs/heads/main",
-        "rev": "86f10204850fd3301372e90cff05124917ec84a6",
+        "rev": "1e8b80fabb84cb48f5772cbe6ef79cfbe5ef243d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/bandithedoge/nixpkgs-firefox-darwin.git"
@@ -539,10 +539,10 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1798438598,
-        "narHash": "sha256-qbAXRZVJl54Pgk4ol2w2Ka0a+jkJB8TfFTIQmeBt7Vc=",
+        "lastModified": 1798613536,
+        "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
         "ref": "nixpkgs-unstable",
-        "rev": "f4b8fa8a823ecf1d03837dc35ddc407cd65b441e",
+        "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
@@ -575,10 +575,10 @@
     "remotion-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1798451331,
-        "narHash": "sha256-UZS5XbkCo5IhS+CLvRpZZIZVsVgFUp4j4x9KgZbISdk=",
+        "lastModified": 1798653788,
+        "narHash": "sha256-BgRAiaDNsymxcs7T9ZWPHkpjiChhjjnzVoYlIxF/6fE=",
         "ref": "refs/heads/main",
-        "rev": "f5a5c35113cc558a1cadb5c2c1201adbdba368e3",
+        "rev": "82b4a2d87e24bab5384976b91a8aa2ed3da4162a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/remotion-dev/skills.git"
@@ -614,10 +614,10 @@
     "rust-overlay-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1798535976,
-        "narHash": "sha256-s2Rb9doqtgLWQ9nxrZ62fyJp6yvMp1mOjMp8+hIFBgU=",
+        "lastModified": 1798621785,
+        "narHash": "sha256-1jZdLsenuY5nvU7+WCqmy65/XgqZNudenUdmkUj7R/0=",
         "ref": "master",
-        "rev": "1f26bb4b0f4cecf7c26719a27b80a581808b037b",
+        "rev": "dc0ed2f6afc305ab037ef68366c83e51af2ad3bf",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
