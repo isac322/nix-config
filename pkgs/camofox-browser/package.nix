@@ -81,10 +81,6 @@ buildNpmPackage {
   # their canonical definitions and request options, adding only sessionKey
   # forwarding and enforcement to preserve isolation between MCP clients.
   #
-  # Camoufox humanizes every cursor path, which costs seconds per click and is
-  # unwanted while measuring UI latency. Keep it on by default and allow
-  # CAMOFOX_HUMANIZE=0 to turn it off for a measurement run.
-  #
   # Typing a password or TOTP code directly through camofox_type puts the
   # plaintext secret into the tool-call arguments and session transcript.
   # Allow camofox_type to read the text from a local file (textFile) and
@@ -108,7 +104,6 @@ buildNpmPackage {
     ./select-tool.patch
     ./press-tool.patch
     ./type-file.patch
-    ./humanize-toggle.patch
     ./keep-empty-session.patch
     ./lazy-storage-persistence.patch
   ];
@@ -116,19 +111,26 @@ buildNpmPackage {
     # Passing locale/timezoneId to Playwright's browser.newContext() enables
     # Juggler-level emulation on the main frame while cross-origin iframes
     # (such as Cloudflare Turnstile) read Camoufox's C++ CAMOU_CONFIG, causing
-    # iframe/main-frame mismatch blocks. Pass directIdentity.timezoneId into
-    # camoufox launchOptions(config) at the C++ layer instead.
+    # iframe/main-frame mismatch blocks. Upstream passes the locale through
+    # CAMOU_CONFIG since 1.21.0; send the timezone the same way.
     substituteInPlace lib/browser-identity.js \
       --replace-fail \
-        "  return directIdentity ? { ...directIdentity } : {};" \
-        "  return {};"
+        "return directIdentity ? { timezoneId: directIdentity.timezoneId } : {};" \
+        "return {};" \
+      --replace-fail \
+        "return { config, i_know_what_im_doing: true, env: launchEnv };" \
+        "return { config: { ...config, timezone: directIdentity.timezoneId }, i_know_what_im_doing: true, env: launchEnv };"
 
+    # Camoufox humanizes every cursor path, which costs seconds per click and
+    # is unwanted while measuring UI latency. Keep it on by default and allow
+    # CAMOFOX_HUMANIZE=0 to turn it off for a measurement run.
+    #
     # The canvas already renders on this host, so keep Firefox's stock readback:
     # random data matches private browsing and triggers PRIVATE_BROWSING blocks.
     substituteInPlace server.js \
       --replace-fail \
-        "locale: launchLocale({ hasProxy: !!proxyPool, directIdentity: CONFIG.directIdentity })," \
-        "config: !launchProxy && CONFIG.directIdentity?.timezoneId ? { timezone: CONFIG.directIdentity.timezoneId } : {}, i_know_what_im_doing: true, canvas_noise: false, locale: launchLocale({ hasProxy: !!proxyPool, directIdentity: CONFIG.directIdentity })," \
+        "humanize: true," \
+        "humanize: process.env.CAMOFOX_HUMANIZE !== '0', canvas_noise: false," \
       --replace-fail \
         "firefox_user_prefs: { 'dom.disable_open_during_load': false }," \
         "firefox_user_prefs: { 'dom.disable_open_during_load': false, 'privacy.baselineFingerprintingProtection': false, 'privacy.fingerprintingProtection': false, 'privacy.fingerprintingProtection.pbmode': false, 'privacy.resistFingerprinting': false, 'privacy.resistFingerprinting.pbmode': false, 'toolkit.cosmeticAnimations.enabled': true },"
